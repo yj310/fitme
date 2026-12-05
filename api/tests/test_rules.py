@@ -86,6 +86,23 @@ def test_season_mismatch_and_shoulder_weeks():
     assert not any(f.startswith("SEASON_MISMATCH") for f in fails)
 
 
+def test_shoulder_weeks_have_no_temperature_gap():
+    spring_fall, winter, summer = {"seasons": ["spring", "fall"]}, {"seasons": ["winter"]}, {"seasons": ["summer"]}
+    # 9–11° in December used to drop every spring/fall item (feedback #14).
+    for t in (5, 8, 9, 10, 11, 12, 22):
+        assert rules.season_ok(spring_fall, "winter", t), t
+    for t in (8, 9, 10, 11):
+        assert rules.season_ok(winter, "fall", t), t
+    assert rules.season_ok(summer, "fall", 21)
+    # Still a mismatch far from the item's season.
+    assert not rules.season_ok(spring_fall, "winter", 0)
+    assert not rules.season_ok(winter, "fall", 16)
+    assert not rules.season_ok(summer, "winter", 10)
+    # Every temperature allows at least one neighbouring season.
+    for t in range(-10, 36):
+        assert any(rules.season_ok({"seasons": [s]}, "fall", t) for s in ("spring", "summer", "winter")), t
+
+
 def test_color_harmony():
     neutral = [it("a", "top", "knit", "ivory"), it("b", "bottom", "denim", "navy")]
     assert rules.color_harmony(neutral) == 100

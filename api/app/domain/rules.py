@@ -36,13 +36,15 @@ def season_ok(item: Item, season: str, temp: float | None) -> bool:
     seasons = item.get("seasons") or []
     if not seasons or season in seasons or len(seasons) == 4:
         return True
-    # Shoulder weeks: a cold fall day may use winter items, a hot spring day summer items.
+    # Shoulder weeks: the temperature wins over the month. The ranges overlap on purpose, so every
+    # temperature allows a neighbouring season (they had a 9–11° gap: a 10° December day dropped every
+    # spring/fall item, feedback #14). Warmth checks still decide what is too light or too warm.
     if temp is not None:
-        if temp <= 8 and "winter" in seasons:
+        if temp <= 11 and "winter" in seasons:
             return True
-        if temp >= 23 and "summer" in seasons:
+        if 5 <= temp <= 22 and ({"spring", "fall"} & set(seasons)):
             return True
-        if 12 <= temp <= 22 and ({"spring", "fall"} & set(seasons)):
+        if temp >= 20 and "summer" in seasons:
             return True
     return False
 
