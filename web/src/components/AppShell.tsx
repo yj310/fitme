@@ -27,6 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { status, me, meError, refreshMe } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const showFeedback = !pathname.startsWith("/admin");
 
   useEffect(() => {
     if (status === "signed_out") router.replace("/welcome");
@@ -82,9 +83,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </aside>
-        <main className="h-full min-h-0 min-w-0 overflow-y-auto">{children}</main>
+        {/* The feedback tab is fixed to the right edge: keep a gutter for it so it never covers content. */}
+        <main className={cx("h-full min-h-0 min-w-0 overflow-y-auto", showFeedback && "pr-10")}>{children}</main>
       </div>
-      {!pathname.startsWith("/admin") && <FeedbackButton />}
+      {showFeedback && <FeedbackButton />}
     </div>
   );
 }
