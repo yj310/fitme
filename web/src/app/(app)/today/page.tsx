@@ -192,7 +192,8 @@ export default function TodayPage() {
               {!place && <p className="text-[13px] text-muted">날씨를 보려면 지역을 정해 주세요.</p>}
               <RegionPicker onSelect={pickRegion} />
             </div>
-          ) : weatherLoading && !weather ? (
+          ) : weatherLoading ? (
+            // Always while loading: the previous answer ("예보가 없어요") flashed before the new one (feedback #13).
             <div className="flex items-center gap-2 text-muted">
               <Spinner /> 예보를 가져오는 중
             </div>
