@@ -399,3 +399,42 @@ def test_few_clothes_with_off_season_tags_still_make_an_outfit(h):
     assert {"tshirt_short", "cardigan", "denim"} <= subs  # the tee only with the cardigan over it
     if rules.season_for(__import__("app.agent.core", fromlist=["today_kst"]).today_kst()) != "summer":
         assert "기온에 맞춰" in r["message"]
+
+
+def test_no_top_says_cardigan_is_outer(h):
+    """Feedback #14: '가디건 있고 청바지 있는데' — say what is missing instead of a generic stop."""
+    from tests.fakes import item
+    run(h.seed(wardrobe=[item("차콜 가디건", "outer", "cardigan", "charcoal", 2),
+                         item("진청 데님", "bottom", "denim", "navy", 2),
+                         item("화이트 스니커즈", "shoes", "sneakers", "white", 2, 1)]))
+    ask = events_of(h.chat("내일 뭐 입을지 추천해줘"), "ask")[0]
+    assert "상의가 없어서" in ask["question"] and "가디건은 아우터" in ask["question"]
+    assert ask["options"] == []  # relaxing conditions can't help: nothing to offer
+
+
+def test_relax_exclusions_button_works(h):
+    """Feedback #16: '제외 조건 풀어줘' used to change nothing and repeat the same answer."""
+    run(h.seed())  # no skirts: without pants there is no bottom
+    conv = events_of(h.chat("내일 학교 코디 짜줘"), "done")[0]["conversation_id"]
+    ask = events_of(h.chat("바지 빼줘", conv), "ask")[0]
+    assert "하의가 없어요" in ask["question"]
+    assert [o["value"] for o in ask["options"]] == ["제외 조건 풀어줘"]
+    evs = h.chat("제외 조건 풀어줘", conv)
+    ev, items = outfit_items(evs)
+    from app.domain import taxonomy as tx
+    assert items and any(i["subcategory"] in tx.GROUPS["pants"] for i in items)
+    assert ev["label"] == "제외 조건 해제"
+
+
+def test_ignore_weather_button_works(h):
+    from tests.fakes import item
+    run(h.seed(wardrobe=[item("두꺼운 니트", "top", "knit", "ivory", 3, seasons=["spring", "summer", "fall", "winter"]),
+                         item("진청 데님", "bottom", "denim", "navy", 2, seasons=["spring", "summer", "fall", "winter"]),
+                         item("화이트 스니커즈", "shoes", "sneakers", "white", 2, 1)]))
+    h.weather.temp = 31
+    conv_evs = h.chat("내일 학교 코디 짜줘")
+    ask = events_of(conv_evs, "ask")[0]
+    assert "기온에 맞는" in ask["question"] and [o["value"] for o in ask["options"]] == ["날씨는 신경 쓰지 마"]
+    conv = events_of(conv_evs, "done")[0]["conversation_id"]
+    _, items = outfit_items(h.chat("날씨는 신경 쓰지 마", conv))
+    assert {"knit", "denim"} <= {i["subcategory"] for i in items}

@@ -275,6 +275,27 @@ async def parse_request(llm: LLMService, message: str, recent: list[str], curren
     return normalize_parse(res.data, today, refs_set, message, refs_by_outfit)
 
 
+_RELAX = re.compile(r"(제외|빼기로 한|뺀)\s*조건.{0,4}(풀|없애|지워|빼)|조건.{0,3}(다\s*)?풀어")
+_NO_WEATHER = re.compile(r"날씨.{0,4}(신경\s*(쓰지|안\s*써|꺼)|상관\s*(없|말)|무시|빼고)")
+
+
+def relax_feedback(message: str) -> str | None:
+    """The two answers offered when no outfit fits: they change conditions the parser has no field for."""
+    if _NO_WEATHER.search(message):
+        return "ignore_weather"
+    if _RELAX.search(message):
+        return "relax_exclusions"
+    return None
+
+
+def apply_relax(p: dict, message: str, has_previous: bool) -> dict:
+    """'제외 조건 풀어줘' / '날씨는 신경 쓰지 마' after a request: a change to it, not a new request."""
+    t = relax_feedback(message)
+    if t and has_previous and p.get("intent") in ("new_request", "feedback", "other"):
+        p = {**p, "intent": "feedback", "feedback": {"type": t, "target": None, "outfit": None}}
+    return p
+
+
 def rule_parse(message: str, today: date, item_refs: set[str]) -> dict | None:
     """Parse without the model: clear removals, a known occasion, 오늘/내일/모레. None if nothing is clear."""
     from datetime import timedelta

@@ -76,6 +76,8 @@ class Constraints:
     notes: list[str] = field(default_factory=list)
     labels: list[str] = field(default_factory=list)   # version badge text, e.g. "슬랙스 제외"
     accent: bool = False                               # "너무 무난해": want one point color/pattern
+    relax_saved: bool = False      # "제외 조건 풀어줘": also skip the 추구미 avoid lists and remembered rules
+    ignore_weather: bool = False   # "날씨는 신경 쓰지 마": no temperature or season checks
 
     def to_state(self) -> dict:
         return {"exclude_item_ids": sorted(self.exclude_item_ids),
@@ -85,7 +87,7 @@ class Constraints:
                 "include_subcategories": sorted(self.include_subcategories),
                 "warmth_delta": self.warmth_delta, "formality_delta": self.formality_delta,
                 "style_tags": self.style_tags, "notes": self.notes[-5:], "labels": self.labels[-3:],
-                "accent": self.accent}
+                "accent": self.accent, "relax_saved": self.relax_saved, "ignore_weather": self.ignore_weather}
 
     @classmethod
     def from_state(cls, s: dict | None) -> Constraints:
@@ -94,12 +96,15 @@ class Constraints:
                    set(s.get("exclude_colors", [])), set(s.get("include_item_ids", [])),
                    set(s.get("include_subcategories", [])), s.get("warmth_delta", 0),
                    s.get("formality_delta", 0), list(s.get("style_tags", [])), list(s.get("notes", [])),
-                   list(s.get("labels", [])), bool(s.get("accent")))
+                   list(s.get("labels", [])), bool(s.get("accent")), bool(s.get("relax_saved")),
+                   bool(s.get("ignore_weather")))
 
 
 def effective_exclusions(c: Constraints, uc: UserContext, occasion: str | None) -> tuple[set, set, set]:
     """Conversation exclusions + the 추구미's avoid lists + persistent rules for this occasion."""
     ids, subs, colors = set(c.exclude_item_ids), set(c.exclude_subcategories), set(c.exclude_colors)
+    if c.relax_saved:
+        return ids, subs - c.include_subcategories, colors
     avoid = uc.attrs.get("avoid") or {}
     subs |= set(avoid.get("subcategories") or [])
     colors |= set(avoid.get("colors") or [])

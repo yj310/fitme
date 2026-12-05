@@ -186,6 +186,7 @@ class AgentRun:
             "include_item": f"{name} 포함", "warmer": "더 따뜻하게", "cooler": "더 시원하게",
             "more_formal": "더 단정하게", "more_casual": "더 편하게", "change_style": "스타일 변경",
             "reroll": "다른 조합", "more_accent": "포인트 컬러", "other": "요청 반영",
+            "relax_exclusions": "제외 조건 해제", "ignore_weather": "날씨 무시",
         }.get(t, "요청 반영")
 
     async def save_feedback(self) -> str:
@@ -234,6 +235,13 @@ class AgentRun:
             self.avoid |= {core.base_key(o["items"]) for o in self.current_outfits}
         elif t == "swap":
             self.swap = {"category": target, "outfit": fb.get("outfit")}
+        elif t == "relax_exclusions":
+            c.exclude_item_ids.clear()
+            c.exclude_subcategories.clear()
+            c.exclude_colors.clear()
+            c.relax_saved = True
+        elif t == "ignore_weather":
+            c.ignore_weather = True
         if self.message and t in ("other", "change_style"):
             c.notes.append(self.message[:120])
         label = self._feedback_label({"type": t, "target": target, "outfit": fb.get("outfit")})
@@ -260,7 +268,7 @@ class AgentRun:
             base_temp = tx.TEMP_BANDS[self.temp_band]["temp"]
         elif self.source == "today":
             base_temp = 17
-        if base_temp is not None:
+        if base_temp is not None and not self.constraints.ignore_weather:
             self.temp = base_temp - 4 * self.constraints.warmth_delta
 
     def weather_summary(self) -> str:
@@ -349,7 +357,9 @@ class AgentRun:
             return {"warmer": "더 따뜻하게 다시 짰어요.", "cooler": "더 가볍게 다시 짰어요.",
                     "more_formal": "더 단정하게 다시 짰어요.", "more_casual": "더 편하게 다시 짰어요.",
                     "more_accent": "포인트 컬러를 넣어서 다시 짰어요.", "reroll": "다른 조합으로 다시 짰어요.",
-                    "change_style": "말씀하신 분위기로 다시 짰어요."}.get(t, "말씀하신 대로 다시 짰어요.")
+                    "change_style": "말씀하신 분위기로 다시 짰어요.",
+                    "relax_exclusions": "빼기로 한 조건을 모두 풀고 다시 짰어요.",
+                    "ignore_weather": "날씨는 보지 않고 다시 짰어요."}.get(t, "말씀하신 대로 다시 짰어요.")
         style = (self.uc.style or {}).get("style_name")
         occ = self.request.get("occasion")
         what = f"{occ} 코디" if occ else "코디"
@@ -357,7 +367,7 @@ class AgentRun:
 
     def _message_text(self, n: int, missing: list[dict]) -> str:
         text = self._head(n) + " " + self._set_summary()
-        if self.any_season:
+        if self.any_season and not self.constraints.ignore_weather:
             text += " 계절이 맞는 옷이 부족해서 계절 태그는 보지 않고 기온에 맞춰 골랐어요."
         if missing:
             cats = ", ".join(tx.CATEGORY_LABEL[m["category"]] for m in missing)

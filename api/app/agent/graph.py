@@ -46,6 +46,7 @@ async def parse_request(state: GraphState, config) -> GraphState:
         return {"intent": r.preparsed.get("intent", "new_request")}
     t = r.step_start("parse_request")
     parsed = await llm_tasks.parse_request(r.llm, r.message, r.recent, r.current_refs, r.today)
+    parsed = llm_tasks.apply_relax(parsed, r.message, has_previous=bool(r.state.get("request")))
     r.apply_parsed(parsed)
     r.step_done(t, "parse_request", r.request_summary(parsed))
     return {"intent": parsed["intent"]}
@@ -87,7 +88,9 @@ async def search_wardrobe(state: GraphState, config) -> GraphState:
     style_tags = set(r.uc.attrs.get("style_tags", [])) | set(r.request.get("style_tags", [])) \
         | set(r.constraints.style_tags)
     colors = set(r.uc.attrs.get("preferred_colors", []))
-    r.search = core.search_wardrobe(items, r.constraints, excl, r.season, r.temp, style_tags, colors)
+    r.any_season = r.constraints.ignore_weather
+    r.search = core.search_wardrobe(items, r.constraints, excl, r.season, r.temp, style_tags, colors,
+                                    any_season=r.any_season)
     if not core.has_base(r.search.candidates):
         # Few clothes, or season tags that don't fit (a summer tee under a cardigan at 10°): rather than
         # stopping, ignore the season tags. The warmth checks still apply (feedback #14).
@@ -96,7 +99,7 @@ async def search_wardrobe(state: GraphState, config) -> GraphState:
         if core.has_base(wide.candidates):
             r.search, r.any_season = wide, True
     s = r.search
-    where = "계절 무관" if r.any_season else tx.SEASON_LABEL[r.season]
+    where = "날씨 무관" if r.constraints.ignore_weather else "계절 무관" if r.any_season else tx.SEASON_LABEL[r.season]
     r.step_done(t, "search_wardrobe", f"{where} 후보 {len(s.candidates)}벌")
 
     if s.missing_include:
@@ -111,11 +114,35 @@ async def search_wardrobe(state: GraphState, config) -> GraphState:
                  or ["알아서 골라줘"]}
         return {"has_ask": True}
     if not core.has_base(s.candidates):
-        r.ask = {"kind": "clarify", "question": "조건에 맞는 상의·하의 조합이 옷장에 없어요. 옷을 더 등록하거나 "
-                 "제외 조건을 줄여 볼까요?", "options": ["제외 조건 풀어줘"]}
+        r.ask = _no_base_ask(r, items)
         return {"has_ask": True}
     r.div_key = core.diversity_key(s)
     return {"need": min(3, core.distinct_looks(s)), "retries": 0, "has_ask": False, "swap": bool(r.swap)}
+
+
+def _no_base_ask(r, items: list[dict]) -> dict:
+    """Say which part is missing and why, and offer only the answers that can help (feedback #14, #16)."""
+    ids, subs, colors = r.excl
+    owned = {i["category"] for i in items}
+    usable = {i["category"] for i in items
+              if i["id"] not in ids and i["subcategory"] not in subs and i["color"] not in colors}
+    missing = [c for c in ("top", "bottom") if c not in usable]
+    names = "와 ".join(tx.CATEGORY_LABEL[c] for c in missing)  # 상의 / 하의 / 상의와 하의 (all take 가)
+    not_owned = [c for c in missing if c not in owned]
+    options: list[str] = []
+    if not_owned:
+        what = "와 ".join(tx.CATEGORY_LABEL[c] for c in not_owned)
+        question = f"옷장에 {what}가 없어서 코디를 만들 수 없어요."
+        if "top" in not_owned and any(i["subcategory"] == "cardigan" for i in items):
+            question += " 가디건은 아우터로 분류돼서 안에 입을 상의가 따로 필요해요."
+        question += " 옷장에서 옷을 등록해 주세요."
+    elif missing:  # owned, but every one is excluded
+        question = f"빼기로 한 조건 때문에 쓸 수 있는 {names}가 없어요. 조건을 풀어 볼까요?"
+        options.append("제외 조건 풀어줘")
+    else:  # left out for the temperature (e.g. only thick knits on a hot day)
+        question = "지금 기온에 맞는 상의·하의 조합이 없어요. 날씨는 빼고 골라 볼까요?"
+        options.append("날씨는 신경 쓰지 마")
+    return {"kind": "clarify", "question": question, "options": options}
 
 
 async def swap_outfits(state: GraphState, config) -> GraphState:
