@@ -7,7 +7,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { RegionPicker } from "@/components/RegionPicker";
 import { Badge, Banner, Button, Card, CardTitle, Chip, EmptyState, PageHeader, Select, Spinner, inputCls, toggleIn } from "@/components/ui";
 import { ApiError, errorMessage, generateOutfits, getWeather, outfitFeedback, patchMe } from "@/lib/api";
-import { addDays, koreanDate, ymd } from "@/lib/format";
+import { addDays, dayLabel, koreanDate, ymd } from "@/lib/format";
 import { TEMP_BANDS, TODAY_MOODS } from "@/lib/taxonomy";
 import type { FeedbackChip, GenerateRequest, MoodCode, OutfitCard, Region, TimeOfDay, TodayResult, Weather } from "@/lib/types";
 
@@ -165,7 +165,7 @@ export default function TodayPage() {
 
       <div className="grid grid-cols-3 gap-4">
         {/* 날씨 */}
-        <Card>
+        <Card className="@container">
           <CardTitle
             right={
               <Button variant="subtle" className="!px-2 !py-0.5 text-xs" onClick={() => setChangingRegion((v) => !v)}>
@@ -175,7 +175,8 @@ export default function TodayPage() {
           >
             날씨 <Badge tone="muted">자동</Badge>
           </CardTitle>
-          <div className="grid grid-cols-2 gap-2">
+          {/* Side by side only when the card is wide enough; the date used to be cut off ("오늘 (12월 5"). */}
+          <div className="grid grid-cols-1 gap-2 @[300px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Select
               ariaLabel="날짜"
               value={date}
@@ -187,7 +188,7 @@ export default function TodayPage() {
               // to picking a temperature band, the same as when the forecast is unavailable.
               options={Array.from({ length: 7 }, (_, i) => {
                 const d = addDays(today, i);
-                const name = i === 0 ? `오늘 (${koreanDate(d)})` : i === 1 ? `내일 (${koreanDate(d)})` : koreanDate(d);
+                const name = i === 0 ? `오늘 · ${dayLabel(d)}` : i === 1 ? `내일 · ${dayLabel(d)}` : dayLabel(d);
                 return { code: d, label: i >= FORECAST_DAYS ? `${name} · 예보 없음` : name };
               })}
             />

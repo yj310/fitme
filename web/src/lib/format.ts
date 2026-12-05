@@ -20,6 +20,12 @@ export function koreanDate(date: string): string {
   return `${m}월 ${d}일 ${WEEKDAYS[dt.getDay()]}요일`;
 }
 
+/** "12/5 (토)": short enough for a select. */
+export function dayLabel(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${m}/${d} (${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
+}
+
 export function shortDate(iso: string | null | undefined): string {
   if (!iso) return "";
   const dt = new Date(iso);

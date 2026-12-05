@@ -73,7 +73,7 @@ export function RegionPicker({ onSelect }: { onSelect: (r: Region) => void }) {
           className={inputCls}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="시·군·구 검색 (예: 마포구)"
+          placeholder="시·군·구 검색"
         />
         <Button variant="ghost" onClick={locate} loading={locating}>
           현재 위치
