@@ -252,7 +252,8 @@ def _today_result(run: AgentRun) -> dict:
     ev = run.result.get("outfits") or {}
     weather = run.weather or {"available": False, "date": run.request.get("date"), "reason": "UNAVAILABLE"}
     message = run.result.get("message") or None
-    if not (run.weather or {}).get("available") and run.temp is not None and not run.temp_band:
+    # Only when something was picked: after "옷장에 상의가 없어서…" it read as if outfits were chosen.
+    if ev.get("outfits") and not (run.weather or {}).get("available") and run.temp is not None and not run.temp_band:
         message = (message or "") + " 예보가 없어 17° 기준으로 골랐어요. 기온 구간을 직접 고를 수 있어요."
     return {"weather": weather, "outfits": ev.get("outfits", []), "missing": ev.get("missing", []),
             "message": message.strip() if message else None, "run_id": run.run_id, "version": ev.get("version"),

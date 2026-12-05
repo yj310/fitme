@@ -438,3 +438,12 @@ def test_ignore_weather_button_works(h):
     conv = events_of(conv_evs, "done")[0]["conversation_id"]
     _, items = outfit_items(h.chat("날씨는 신경 쓰지 마", conv))
     assert {"knit", "denim"} <= {i["subcategory"] for i in items}
+
+
+def test_today_stop_message_has_no_picked_note(h):
+    from tests.fakes import item
+    run(h.seed(wardrobe=[item("진청 데님", "bottom", "denim", "navy", 2)]))
+    h.weather.available = False
+    r = h.client.post("/api/v1/outfits/generate", json={}).json()
+    assert not r["outfits"] and "상의가 없어서" in r["message"]
+    assert "골랐어요" not in r["message"]
