@@ -498,7 +498,8 @@ export function Tile({
       onClick={onClick}
       className={cx(
         "relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[16px] border-2 bg-surface text-center transition-colors",
-        media ? "pb-4" : "p-3 pb-4",
+        // Icon tiles keep their sides narrow so two-word labels ("반팔 티셔츠") stay on one line.
+        media ? "pb-4" : "px-1.5 pb-4 pt-3",
         "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45",
         on ? (avoid ? "border-danger bg-danger-soft" : "border-accent bg-accent-soft") : "border-line hover:border-line-strong",
       )}
@@ -516,7 +517,7 @@ export function Tile({
       )}
       {media && <div className="mb-1.5 w-full">{media}</div>}
       {children}
-      <span className={cx("px-2 text-[15px] font-semibold", on && avoid && "text-danger")}>{label}</span>
+      <span className={cx("text-[15px] font-semibold", media ? "px-2" : "px-0.5", on && avoid && "text-danger")}>{label}</span>
       {desc && <span className="px-2 text-[12.5px] leading-snug text-muted">{desc}</span>}
     </button>
   );
