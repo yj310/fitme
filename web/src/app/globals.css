@@ -131,6 +131,19 @@ body {
   font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  /* Korean wraps between words, not inside one ("골|라요"); a long URL can still break. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+p,
+li,
+dd {
+  text-wrap: pretty; /* no single word left alone on the last line */
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 /* Visible keyboard focus everywhere (spec 14.3). */
