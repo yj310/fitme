@@ -213,7 +213,7 @@ export default function ChatPage() {
               <p className="text-[13px] text-muted">날짜·상황·원하는 느낌을 말해 주시면 날씨를 확인하고 내 옷장에서 3개를 골라요.</p>
               <div className="flex flex-col gap-1.5">
                 {EXAMPLES.map((ex) => (
-                  <Chip key={ex} onClick={() => void send(ex)} className="justify-center">
+                  <Chip key={ex} onClick={() => void send(ex)} className="justify-center !px-4 !py-2 !text-[13px]">
                     {ex}
                   </Chip>
                 ))}

@@ -95,7 +95,7 @@ export function Chip({
   disabled?: boolean;
 }) {
   const cls = cx(
-    "inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-xs whitespace-nowrap transition-colors",
+    "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs leading-4 whitespace-nowrap transition-colors",
     on ? "border-accent bg-accent text-accent-ink" : "border-line-strong bg-surface text-ink",
     onClick && !on && "hover:bg-tile",
     className,
