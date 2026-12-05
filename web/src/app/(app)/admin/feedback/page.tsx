@@ -228,7 +228,8 @@ function Detail({ post, onStatus, onReplied }: { post: BoardPost; onStatus: (s: 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-3">
+        {/* min-w-0 flex-1: without it the title was squeezed into a ~140px column on narrow windows. */}
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex items-center gap-1.5">
             <KindChip kind={post.kind} />
             <StatusChip status={post.status} />
