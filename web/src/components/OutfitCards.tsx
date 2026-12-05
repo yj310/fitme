@@ -139,11 +139,14 @@ export function OutfitGridCard({
   onChange,
   heading,
   showMeta,
+  action,
 }: {
   outfit: OutfitCard;
   onChange?: (o: OutfitCard) => void;
   heading?: string;
   showMeta?: boolean;
+  /** A button for the footer, on the left of the heart (e.g. "메인으로 보기"). */
+  action?: React.ReactNode;
 }) {
   return (
     <article className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-3.5">
@@ -157,9 +160,11 @@ export function OutfitGridCard({
         <ScoreText score={outfit.score} />
       </div>
       <div className="flex items-center justify-between gap-2 text-[11.5px] text-muted">
-        <span className="truncate">
-          {showMeta && [outfit.occasion, outfit.target_date].filter(Boolean).join(" · ")}
-        </span>
+        {action ?? (
+          <span className="truncate">
+            {showMeta && [outfit.occasion, outfit.target_date].filter(Boolean).join(" · ")}
+          </span>
+        )}
         <FavoriteButton outfit={outfit} onChange={onChange} />
       </div>
     </article>

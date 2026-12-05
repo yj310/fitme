@@ -375,12 +375,18 @@ export default function TodayPage() {
                 <EmptyState title="대안 코디가 없어요" description="옷을 더 등록하면 대안도 보여드려요." />
               ) : (
                 alternatives.map((o, i) => (
-                  <div key={o.id} className="flex flex-col gap-1">
-                    <OutfitGridCard outfit={o} onChange={updateOutfit} heading={`대안 ${i + 1}`} />
-                    <Button variant="subtle" className="self-end !py-1 text-xs" onClick={() => setMainIdx(outfits.indexOf(o))}>
-                      이 코디를 메인으로 보기
-                    </Button>
-                  </div>
+                  <OutfitGridCard
+                    key={o.id}
+                    outfit={o}
+                    onChange={updateOutfit}
+                    heading={`대안 ${i + 1}`}
+                    // Inside the card, on the heart's row: it used to float under the card on its own.
+                    action={
+                      <Button variant="subtle" className="!px-2 !py-1 text-xs" onClick={() => setMainIdx(outfits.indexOf(o))}>
+                        메인으로 보기
+                      </Button>
+                    }
+                  />
                 ))
               )}
             </div>
