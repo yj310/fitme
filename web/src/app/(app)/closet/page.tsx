@@ -24,8 +24,7 @@ export default function ClosetPage() {
   const [moreFilters, setMoreFilters] = useState(false);
   const [editing, setEditing] = useState<Item | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
-  const multiRef = useRef<HTMLInputElement>(null);
-  const singleRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // Load the whole closet once and filter on the client: instant for 200 items (spec F03 < 1s).
   const load = useCallback(async () => {
@@ -94,26 +93,17 @@ export default function ClosetPage() {
           sub={counts ? `${counts.all}벌` : undefined}
           right={
             <>
-              <Button variant="ghost" onClick={() => multiRef.current?.click()}>
-                사진 여러 장 올리기
+              {/* One button for one or many photos: the two were easy to confuse (feedback #17). */}
+              <Button onClick={() => fileRef.current?.click()} title={`사진을 한 번에 ${MAX_FILES}장까지 고를 수 있어요`}>
+                + 옷 등록
               </Button>
-              <Button onClick={() => singleRef.current?.click()}>+ 옷 등록</Button>
               <input
-                ref={multiRef}
+                ref={fileRef}
                 type="file"
                 accept="image/*"
                 multiple
                 hidden
-                onChange={(e) => {
-                  pick(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-              <input
-                ref={singleRef}
-                type="file"
-                accept="image/*"
-                hidden
+                aria-label="옷 사진 고르기 (여러 장 가능)"
                 onChange={(e) => {
                   pick(e.target.files);
                   e.target.value = "";
@@ -192,7 +182,7 @@ export default function ClosetPage() {
           <EmptyState
             title="옷을 등록하면 코디를 받을 수 있어요"
             description={`사진을 한 번에 ${MAX_FILES}장까지 올릴 수 있어요. 최소 권장: 상의 5 · 하의 3 · 신발 2`}
-            action={<Button onClick={() => multiRef.current?.click()}>옷 사진 올리기</Button>}
+            action={<Button onClick={() => fileRef.current?.click()}>옷 사진 올리기</Button>}
           />
         ) : visible.length === 0 ? (
           <EmptyState title={showArchived ? "보관한 옷이 없어요" : "조건에 맞는 옷이 없어요"} description="필터를 바꿔 보세요." />
