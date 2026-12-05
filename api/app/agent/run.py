@@ -21,6 +21,11 @@ def eul(word: str) -> str:
     return "을" if 0 <= code < 11172 and code % 28 else "를"
 
 
+def iga(word: str) -> str:
+    code = ord(word[-1]) - 0xAC00 if word else -1
+    return "이" if 0 <= code < 11172 and code % 28 else "가"
+
+
 def eun(word: str) -> str:
     code = ord(word[-1]) - 0xAC00 if word else -1
     return "은" if 0 <= code < 11172 and code % 28 else "는"
@@ -371,7 +376,7 @@ class AgentRun:
             text += " 계절이 맞는 옷이 부족해서 계절 태그는 보지 않고 기온에 맞춰 골랐어요."
         if missing:
             cats = ", ".join(tx.CATEGORY_LABEL[m["category"]] for m in missing)
-            text += f" 옷장에 {cats}이(가) 부족해서 {n}개만 만들었어요."
+            text += f" 옷장에 {cats}{iga(cats)} 부족해서 {n}개만 만들었어요."
         elif n < 3 and self.swap:
             text += f" 바꿔 입을 수 있는 {tx.CATEGORY_LABEL.get(self.swap['category'], '옷')}이 {n}개뿐이에요."
         elif n < 3 and self.search and self.search.must_include:
