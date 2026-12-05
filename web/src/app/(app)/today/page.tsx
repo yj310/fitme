@@ -11,6 +11,9 @@ import { addDays, koreanDate, ymd } from "@/lib/format";
 import { TEMP_BANDS, TODAY_MOODS } from "@/lib/taxonomy";
 import type { FeedbackChip, GenerateRequest, MoodCode, OutfitCard, Region, TimeOfDay, TodayResult, Weather } from "@/lib/types";
 
+/** Days the KMA short-term forecast covers, today included (api/app/services/weather.py FORECAST_DAYS). */
+const FORECAST_DAYS = 5;
+
 const TIMES: { code: TimeOfDay; label: string }[] = [
   { code: "all", label: "하루 전체" },
   { code: "morning", label: "아침" },
@@ -180,9 +183,12 @@ export default function TodayPage() {
                 setDate(v);
                 setTempBand("");
               }}
-              options={Array.from({ length: 5 }, (_, i) => {
+              // A week ahead for planners (feedback #12). The KMA forecast covers 5 days; days 6–7 fall back
+              // to picking a temperature band, the same as when the forecast is unavailable.
+              options={Array.from({ length: 7 }, (_, i) => {
                 const d = addDays(today, i);
-                return { code: d, label: i === 0 ? `오늘 (${koreanDate(d)})` : i === 1 ? `내일 (${koreanDate(d)})` : koreanDate(d) };
+                const name = i === 0 ? `오늘 (${koreanDate(d)})` : i === 1 ? `내일 (${koreanDate(d)})` : koreanDate(d);
+                return { code: d, label: i >= FORECAST_DAYS ? `${name} · 예보 없음` : name };
               })}
             />
             <Select ariaLabel="시간대" value={time} onChange={(v) => setTime(v as TimeOfDay)} options={TIMES} />
