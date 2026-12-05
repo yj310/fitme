@@ -127,7 +127,7 @@ export default function ClosetPage() {
             <Chip on={moreFilters || filtersActive} onClick={() => setMoreFilters((v) => !v)}>
               색·계절{filtersActive ? ` ${colors.length + seasons.length}` : ""}
             </Chip>
-            <Chip on={showArchived} onClick={() => setShowArchived((v) => !v)}>
+            <Chip on={showArchived} onClick={() => setShowArchived((v) => !v)} title="보관한 옷은 코디 추천에서 빠져요">
               보관 {counts?.archived ?? ""}
             </Chip>
           </div>
@@ -165,6 +165,12 @@ export default function ClosetPage() {
               )}
             </div>
           )}
+          {showArchived && (
+            // What 보관 does was unclear (feedback #11).
+            <p className="text-[13px] text-muted">
+              보관한 옷은 옷장에 남지만 코디 추천에서 빠져요. 다시 추천받으려면 옷을 눌러 &lsquo;보관 해제&rsquo;를 고르세요.
+            </p>
+          )}
         </div>
 
         {error ? (
@@ -185,7 +191,10 @@ export default function ClosetPage() {
             action={<Button onClick={() => fileRef.current?.click()}>옷 사진 올리기</Button>}
           />
         ) : visible.length === 0 ? (
-          <EmptyState title={showArchived ? "보관한 옷이 없어요" : "조건에 맞는 옷이 없어요"} description="필터를 바꿔 보세요." />
+          <EmptyState
+            title={showArchived ? "보관한 옷이 없어요" : "조건에 맞는 옷이 없어요"}
+            description={showArchived ? "철 지난 옷이나 당분간 안 입을 옷을 보관하면 추천에서 빠져요." : "필터를 바꿔 보세요."}
+          />
         ) : (
           <ul className="grid grid-cols-6 gap-2.5">
             {visible.map((i) => (
