@@ -381,3 +381,21 @@ def test_gender_saved_and_validated(h):
     assert r.status_code == 200 and r.json()["gender"] == "female" and r.json()["height_cm"] == 158
     assert h.client.patch("/api/v1/me", json={"gender": "other"}).status_code == 422
     assert h.client.get("/api/v1/me").json()["gender"] == "female"
+
+
+def test_few_clothes_with_off_season_tags_still_make_an_outfit(h):
+    """Feedback #14: a summer-only tee, a cardigan and jeans at 10° used to stop with 'no top/bottom'."""
+    from app.domain import rules
+    from tests.fakes import item
+    small = [item("화이트 반팔 티셔츠", "top", "tshirt_short", "white", 1, 1, seasons=["summer"]),
+             item("차콜 가디건", "outer", "cardigan", "charcoal", 2, seasons=["spring", "fall"]),
+             item("진청 데님", "bottom", "denim", "navy", 2, seasons=["spring", "fall"]),
+             item("화이트 스니커즈", "shoes", "sneakers", "white", 2, 1)]
+    run(h.seed(wardrobe=small))
+    h.weather.temp = 10
+    r = h.client.post("/api/v1/outfits/generate", json={"nx": 59, "ny": 127}).json()
+    assert r["outfits"], r.get("ask")
+    subs = {i["subcategory"] for i in r["outfits"][0]["items"]}
+    assert {"tshirt_short", "cardigan", "denim"} <= subs  # the tee only with the cardigan over it
+    if rules.season_for(__import__("app.agent.core", fromlist=["today_kst"]).today_kst()) != "summer":
+        assert "기온에 맞춰" in r["message"]

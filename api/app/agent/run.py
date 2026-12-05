@@ -81,6 +81,7 @@ class AgentRun:
         self.llm_provider: str | None = None
         self.llm_model: str | None = None
         self.used_rules_fill = False
+        self.any_season = False  # season tags relaxed in search_wardrobe
         self.debug_reason = ""
         self.model_ask: dict | None = None  # AI wanted to ask; used only if rules find nothing
         self.swap: dict | None = None       # "신발만 바꿔줘": {"category": "shoes", "outfit": 2 | None}
@@ -316,7 +317,7 @@ class AgentRun:
         s = self.search
         return rules.ValidationContext(owned=s.owned, season=self.season, temp=self.temp, wind=self.wind,
                                        exclude_item_ids=ids, exclude_subcategories=subs, exclude_colors=colors,
-                                       alias=lambda real: s.alias.get(real, "x"))
+                                       alias=lambda real: s.alias.get(real, "x"), any_season=self.any_season)
 
     def sctx(self) -> rules.ScoreContext:
         a = self.uc.attrs
@@ -356,6 +357,8 @@ class AgentRun:
 
     def _message_text(self, n: int, missing: list[dict]) -> str:
         text = self._head(n) + " " + self._set_summary()
+        if self.any_season:
+            text += " 계절이 맞는 옷이 부족해서 계절 태그는 보지 않고 기온에 맞춰 골랐어요."
         if missing:
             cats = ", ".join(tx.CATEGORY_LABEL[m["category"]] for m in missing)
             text += f" 옷장에 {cats}이(가) 부족해서 {n}개만 만들었어요."

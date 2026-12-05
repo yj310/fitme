@@ -134,12 +134,13 @@ class Search:
 
 
 def search_wardrobe(items: list[dict], c: Constraints, excl: tuple[set, set, set], season: str,
-                    temp: float | None, style_tags: set[str], pref_colors: set[str]) -> Search:
+                    temp: float | None, style_tags: set[str], pref_colors: set[str],
+                    any_season: bool = False) -> Search:
     ids, subs, colors = excl
     owned = {i["id"]: i for i in items if i.get("is_active", True)}
     pool = [i for i in owned.values()
             if i["id"] not in ids and i["subcategory"] not in subs and i["color"] not in colors
-            and rules.season_ok(i, season, temp)]
+            and (any_season or rules.season_ok(i, season, temp))]
     if temp is not None:
         band = rules.temp_band(temp)
         pool = [i for i in pool if not _way_off(i, band, temp)]
@@ -166,6 +167,12 @@ def search_wardrobe(items: list[dict], c: Constraints, excl: tuple[set, set, set
                for sub in subs}
     missing = [s for s in c.include_subcategories if s not in owned_subs and s not in covered]
     return Search(chosen, alias, reverse, owned, must, missing)
+
+
+def has_base(items: list[dict]) -> bool:
+    """A dress, or a top and a bottom: the least an outfit needs."""
+    cats = {i["category"] for i in items}
+    return "dress" in cats or {"top", "bottom"} <= cats
 
 
 def _way_off(i: dict, band: rules.TempBand, temp: float) -> bool:

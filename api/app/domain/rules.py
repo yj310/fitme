@@ -114,6 +114,7 @@ class ValidationContext:
     exclude_subcategories: set[str] = field(default_factory=set)
     exclude_colors: set[str] = field(default_factory=set)
     alias: Callable[[str], str] = lambda x: x  # real id → short id for messages
+    any_season: bool = False  # the season tags were relaxed: no top/bottom fit them (warmth still checked)
 
     @property
     def owns_shoes(self) -> bool:
@@ -157,7 +158,7 @@ def validate_outfit(item_ids: list[str], ctx: ValidationContext) -> list[str]:
             fails.append(f"EXCLUDED_SUBCATEGORY:{a(it['id'])}")
         if it["color"] in ctx.exclude_colors:
             fails.append(f"EXCLUDED_COLOR:{a(it['id'])}")
-        if not season_ok(it, ctx.season, ctx.temp):
+        if not ctx.any_season and not season_ok(it, ctx.season, ctx.temp):
             fails.append(f"SEASON_MISMATCH:{a(it['id'])}")
 
     if ctx.temp is not None:

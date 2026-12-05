@@ -86,10 +86,18 @@ async def search_wardrobe(state: GraphState, config) -> GraphState:
     r.excl = excl
     style_tags = set(r.uc.attrs.get("style_tags", [])) | set(r.request.get("style_tags", [])) \
         | set(r.constraints.style_tags)
-    r.search = core.search_wardrobe(items, r.constraints, excl, r.season, r.temp, style_tags,
-                                    set(r.uc.attrs.get("preferred_colors", [])))
+    colors = set(r.uc.attrs.get("preferred_colors", []))
+    r.search = core.search_wardrobe(items, r.constraints, excl, r.season, r.temp, style_tags, colors)
+    if not core.has_base(r.search.candidates):
+        # Few clothes, or season tags that don't fit (a summer tee under a cardigan at 10°): rather than
+        # stopping, ignore the season tags. The warmth checks still apply (feedback #14).
+        wide = core.search_wardrobe(items, r.constraints, excl, r.season, r.temp, style_tags, colors,
+                                    any_season=True)
+        if core.has_base(wide.candidates):
+            r.search, r.any_season = wide, True
     s = r.search
-    r.step_done(t, "search_wardrobe", f"{tx.SEASON_LABEL[r.season]} 후보 {len(s.candidates)}벌")
+    where = "계절 무관" if r.any_season else tx.SEASON_LABEL[r.season]
+    r.step_done(t, "search_wardrobe", f"{where} 후보 {len(s.candidates)}벌")
 
     if s.missing_include:
         sub = s.missing_include[0]
@@ -102,9 +110,7 @@ async def search_wardrobe(state: GraphState, config) -> GraphState:
                  "options": [f"{tx.SUBCATEGORY_LABEL[a]}{ro(tx.SUBCATEGORY_LABEL[a])} 해줘" for a in alts]
                  or ["알아서 골라줘"]}
         return {"has_ask": True}
-    has_base = any(i["category"] == "dress" for i in s.candidates) or (
-        any(i["category"] == "top" for i in s.candidates) and any(i["category"] == "bottom" for i in s.candidates))
-    if not has_base:
+    if not core.has_base(s.candidates):
         r.ask = {"kind": "clarify", "question": "조건에 맞는 상의·하의 조합이 옷장에 없어요. 옷을 더 등록하거나 "
                  "제외 조건을 줄여 볼까요?", "options": ["제외 조건 풀어줘"]}
         return {"has_ask": True}
