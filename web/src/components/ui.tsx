@@ -27,6 +27,7 @@ export function Button({
       type="button"
       {...props}
       disabled={props.disabled || loading}
+      aria-busy={loading || undefined}
       className={cx(buttonBase, buttonVariants[variant], className)}
     >
       {loading && <Spinner size={14} />}

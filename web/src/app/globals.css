@@ -146,6 +146,10 @@ button {
 button:disabled {
   cursor: not-allowed;
 }
+/* A button that is only locked while its own request runs is busy, not forbidden (feedback #10). */
+button[aria-busy="true"]:disabled {
+  cursor: progress;
+}
 
 @keyframes fitme-pulse {
   0%,

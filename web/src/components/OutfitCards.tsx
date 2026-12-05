@@ -53,6 +53,7 @@ export function FavoriteButton({
         title={on ? "저장 해제" : "♥ 저장"}
         onClick={toggle}
         disabled={busy}
+        aria-busy={busy}
         className={cx(
           "inline-flex items-center gap-1 rounded-full border font-semibold transition-colors",
           size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1.5 text-[13px]",

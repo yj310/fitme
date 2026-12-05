@@ -140,6 +140,7 @@ export function SoftButton({
       type="button"
       {...props}
       disabled={props.disabled || loading}
+      aria-busy={loading || undefined}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-xl px-[18px] text-sm font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-40",
         tone === "dark" ? "h-10 bg-tx text-tx-inverse hover:opacity-90" : "h-10 bg-surface text-tx hover:bg-fill-strong",
