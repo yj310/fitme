@@ -12,6 +12,7 @@ export function ItemThumb({
   color,
   className,
   rounded = "rounded-[10px]",
+  fill,
 }: {
   src: string | null | undefined;
   alt: string;
@@ -19,10 +20,12 @@ export function ItemThumb({
   color?: string;
   className?: string;
   rounded?: string;
+  /** Fill the parent's box instead of staying square (for mosaic layouts). */
+  fill?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className={cx("relative aspect-square overflow-hidden bg-tile", rounded, className)}>
+    <div className={cx("relative overflow-hidden bg-tile", fill ? "h-full w-full" : "aspect-square", rounded, className)}>
       {src && !failed ? (
         // Signed Supabase URLs change hourly, so next/image optimisation is not useful here.
         // eslint-disable-next-line @next/next/no-img-element

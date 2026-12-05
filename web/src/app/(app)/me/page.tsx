@@ -27,7 +27,7 @@ import {
   patchMe,
   patchStyleProfile,
 } from "@/lib/api";
-import { shortDate } from "@/lib/format";
+import { cx, shortDate } from "@/lib/format";
 import { PERSONAL_COLORS, label } from "@/lib/taxonomy";
 import type { LearningLog, OutfitCard, StyleProfile, User } from "@/lib/types";
 
@@ -426,11 +426,7 @@ function SavedPreview() {
         <ul className="flex flex-col gap-2">
           {outfits.map((o) => (
             <li key={o.id} className="flex items-center gap-2">
-              <div className="grid w-24 shrink-0 grid-cols-2 gap-0.5">
-                {o.items.slice(0, 4).map((i) => (
-                  <ItemThumb key={i.id} src={i.image_url} alt={i.name} subcategory={i.subcategory} color={i.color} rounded="rounded-[4px]" />
-                ))}
-              </div>
+              <SavedMosaic items={o.items} />
               <div className="min-w-0 text-[12.5px]">
                 <p className="truncate font-semibold">{o.title}</p>
                 <p className="truncate text-muted">{[o.occasion, shortDate(o.created_at)].filter(Boolean).join(" · ")}</p>
@@ -441,5 +437,36 @@ function SavedPreview() {
       )}
       <p className="mt-auto text-xs text-muted">♥ 이력은 다음 추천의 개인 선호도 점수에 반영돼요.</p>
     </Card>
+  );
+}
+
+
+/**
+ * Up to 4 item photos in one square, laid out by how many there are, so a 3-item outfit
+ * (no shoes) doesn't leave an empty quarter (feedback #19).
+ */
+function SavedMosaic({ items }: { items: OutfitCard["items"] }) {
+  const shown = items.slice(0, 4);
+  const n = shown.length;
+  return (
+    <div
+      className={cx(
+        "grid size-24 shrink-0 gap-0.5",
+        n === 1 ? "grid-cols-1" : n === 2 ? "grid-cols-2" : "grid-cols-2 grid-rows-2",
+      )}
+    >
+      {shown.map((i, k) => (
+        <ItemThumb
+          key={i.id}
+          src={i.image_url}
+          alt={i.name}
+          subcategory={i.subcategory}
+          color={i.color}
+          rounded="rounded-[4px]"
+          fill
+          className={n === 3 && k === 0 ? "row-span-2" : undefined}
+        />
+      ))}
+    </div>
   );
 }
