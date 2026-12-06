@@ -151,7 +151,7 @@ def test_parse_reads_json_ld_meta_and_selects():
     assert p["variants"] == [{"label": "블루 / M", "image": "https://shop.example.com/img/blue.jpg"},
                              {"label": "화이트 / L", "image": "https://shop.example.com/img/white.jpg"}]
     groups = {g["name"]: g["values"] for g in p["option_groups"]}
-    assert groups["사이즈"] == ["S", "M", "XL", "L"]  # select first, then the variant sizes
+    assert groups["사이즈"] == ["S", "M", "L", "XL"]  # select + variant sizes, small to large
     assert groups["색상"] == ["블루", "화이트"]
     assert "인기순" not in json.dumps(p, ensure_ascii=False)
 
@@ -269,3 +269,17 @@ def test_parse_reads_streamed_option_pairs():
             f'<script>self.__next_f.push([1,"{chunk}"])</script>')
     p = parse_product_page(html, "https://www.29cm.co.kr/products/1")
     assert p["option_groups"] == [{"name": "색상", "values": ["BLACK", "CHARCOAL"]}]
+
+
+def test_combined_colour_size_options_are_split_and_sizes_sorted():
+    pairs = "".join(
+        f'{{\\"optionItemName\\":\\"COLOR:SIZE\\",\\"optionItemValue\\":\\"{v}\\"}}'
+        for v in ("블랙:M", "블랙:S", "네이비:S", "네이비:M"))
+    sizes = "".join(f'{{\\"optionItemName\\":\\"SIZE\\",\\"optionItemValue\\":\\"{v}\\"}}' for v in ("240", "230", "225"))
+    html = '<meta property="og:image" content="https://cdn.example.com/c.jpg"><script>' + pairs + "</script>"
+    p = parse_product_page(html, "https://www.29cm.co.kr/products/1")
+    groups = {g["name"]: g["values"] for g in p["option_groups"]}
+    assert groups == {"색상": ["블랙", "네이비"], "사이즈": ["S", "M"]}
+    html2 = '<meta property="og:image" content="https://cdn.example.com/s.jpg"><script>' + sizes + "</script>"
+    assert parse_product_page(html2, "https://www.29cm.co.kr/products/2")["option_groups"] == [
+        {"name": "사이즈", "values": ["225", "230", "240"]}]

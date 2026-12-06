@@ -116,6 +116,28 @@ _NEXT_DATA = re.compile(r'<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>', r
 _ITEM_PAIR = re.compile(r'"optionItemName":"([^"\\]{1,30})","optionItemValue":"([^"\\]{1,40})"')
 
 
+def split_option(name: str, value: str) -> list[tuple[str, str]]:
+    """'COLOR:SIZE' + '블랙:S' → [('색상', '블랙'), ('사이즈', 'S')]; a plain pair stays one."""
+    for sep in (":", "/"):
+        names, values = name.split(sep), value.split(sep)
+        if len(names) > 1 and len(names) == len(values):
+            return [(_group_name(n), v.strip()) for n, v in zip(names, values, strict=True) if v.strip()]
+    return [(_group_name(name), value)]
+
+
+_SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL"]
+
+
+def sort_sizes(values: list[str]) -> list[str]:
+    """Shops list sizes in stock order (230, 240, 220 …); show them small to large when we can tell."""
+    if values and all(re.fullmatch(r"\d+(\.\d+)?", v) for v in values):
+        return sorted(values, key=float)
+    upper = [v.upper() for v in values]
+    if values and all(u in _SIZE_ORDER for u in upper):
+        return [v for _, v in sorted(zip(upper, values, strict=True), key=lambda x: _SIZE_ORDER.index(x[0]))]
+    return values
+
+
 def _group_name(raw: str) -> str:
     return "사이즈" if _SIZE_HINT.search(raw) else "색상" if _COLOR_HINT.search(raw) else "옵션"
 
@@ -152,7 +174,7 @@ def _embedded_options(html: str, page_url: str) -> tuple[list[tuple[str, str]], 
             elif isinstance(node, list):
                 stack.extend(node)
     for name, value in _ITEM_PAIR.findall(html.replace('\\"', '"')):
-        pairs.append((_group_name(name), value))
+        pairs += split_option(name, value)
     return pairs, variants, photos
 
 
@@ -263,7 +285,8 @@ def parse_product_page(html: str, page_url: str) -> dict:
             {"label": _clip(v["label"], 60), "image": (_clean_images([v["image"]], page_url) or [""])[0]}
             for v in variants[:MAX_VALUES] if v["label"]
         ],
-        "option_groups": [{"name": n, "values": v[:MAX_VALUES]} for n, v in list(groups.items())[:MAX_GROUPS]],
+        "option_groups": [{"name": n, "values": (sort_sizes(v) if n == "사이즈" else v)[:MAX_VALUES]}
+                          for n, v in list(groups.items())[:MAX_GROUPS]],
     }
 
 
