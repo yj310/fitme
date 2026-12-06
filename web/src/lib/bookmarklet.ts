@@ -23,7 +23,7 @@ imgs=imgs.concat([m("og:image"),m("twitter:image")]);
 function gn(x){return /size|사이즈/i.test(x)?"사이즈":/colou?r|색|컬러/i.test(x)?"색상":"옵션"}
 var nc=0;function nd(o){if(++nc>200000)return;if(o instanceof Array){o.forEach(nd)}else if(o&&typeof o=="object"){if(typeof o.name=="string"&&o.optionValues instanceof Array&&o.optionNo==null){var g=gn(o.name);o.optionValues.forEach(function(v){if(v&&typeof v.name=="string"&&!v.isDeleted)add(g,v.name)})}for(var k in o)nd(o[k])}}
 var ndt=document.getElementById("__NEXT_DATA__");if(ndt){try{nd(JSON.parse(ndt.textContent))}catch(e){}}
-var hs=document.documentElement.innerHTML.replace(/\\\\"/g,'"'),re=/"optionItemName":"([^"\\\\]{1,30})","optionItemValue":"([^"\\\\]{1,40})"/g,mm;while(mm=re.exec(hs))add(gn(mm[1]),mm[2]);
+var hs=document.documentElement.innerHTML.replace(/\\\\"/g,'"'),re=/"optionItemName":"([^"\\\\]{1,30})","optionItemValue":"([^"\\\\]{1,40})"/g,mm;while(mm=re.exec(hs)){var ns=mm[1].split(":"),vs=mm[2].split(":");if(ns.length>1&&ns.length==vs.length){for(var q=0;q<ns.length;q++)add(gn(ns[q]),vs[q])}else add(gn(mm[1]),mm[2])}
 [].forEach.call(document.images,function(i){var w=i.naturalWidth,h=i.naturalHeight;if(w>=300&&h>=300&&h/w<2.2&&w/h<1.6)imgs.push(i.currentSrc||i.src)});
 var seen={},out=[];imgs.forEach(function(u){u=abs(u);if(/^https?:/.test(u)&&u.length<1500&&!seen[u]){seen[u]=1;out.push(u)}});
 var ids=location.pathname.match(/\\d{5,}/g)||[];function own(u){return ids.some(function(x){return u.indexOf(x)>=0})?0:1}out=out.map(function(u,i){return[own(u),i,u]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]});

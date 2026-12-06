@@ -52,11 +52,15 @@ export function ImportModal({
   };
 
   const read = async () => {
-    if (!url.trim()) return;
+    // People paste "www.29cm.co.kr/…" without the scheme: assume https.
+    const typed = url.trim();
+    if (!typed) return;
+    const full = /^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`;
+    setUrl(full);
     setLoading(true);
     setError(null);
     try {
-      const p = await importPage(url.trim());
+      const p = await importPage(full);
       setProduct(p);
       setPhoto(null);
       setOptions({});
@@ -108,6 +112,7 @@ export function ImportModal({
       <div className="flex flex-col gap-4">
         {!product ? (
           <form
+            noValidate
             className="flex flex-col gap-2"
             onSubmit={(e) => {
               e.preventDefault();
@@ -120,7 +125,7 @@ export function ImportModal({
             <div className="flex gap-2">
               <TextInput
                 id="import-url"
-                type="url"
+                type="text"
                 inputMode="url"
                 autoComplete="off"
                 placeholder="https://www.29cm.co.kr/products/…"
@@ -180,7 +185,7 @@ export function ImportModal({
                   {g.name} <span className="font-normal text-muted">(선택)</span>
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {g.values.map((v) => (
+                  {(g.name === "사이즈" ? sortSizes(g.values) : g.values).map((v) => (
                     <Chip
                       key={v}
                       on={options[g.name] === v}
@@ -217,6 +222,16 @@ export function ImportModal({
       </div>
     </Modal>
   );
+}
+
+const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL"];
+
+/** Shops list sizes in stock order (230, 240, 220 …): show them small to large when we can tell. */
+function sortSizes(values: string[]): string[] {
+  if (values.every((v) => /^\d+(\.\d+)?$/.test(v))) return [...values].sort((a, b) => Number(a) - Number(b));
+  if (values.every((v) => SIZE_ORDER.includes(v.toUpperCase())))
+    return [...values].sort((a, b) => SIZE_ORDER.indexOf(a.toUpperCase()) - SIZE_ORDER.indexOf(b.toUpperCase()));
+  return values;
 }
 
 function photoChoices(p: ImportedProduct): { url: string; label: string }[] {
