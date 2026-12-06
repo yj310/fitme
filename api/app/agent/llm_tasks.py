@@ -407,14 +407,35 @@ async def answer_question(llm: LLMService, question: str, outfits: list[dict], o
 
 # ───────────────────────── tag_clothing_image ─────────────────────────
 
-async def tag_clothing_image(llm: LLMService, image: bytes, mime: str) -> tuple[dict, dict]:
+PHOTO_LABEL = {"worn": "사용자가 직접 입은 사진", "model": "쇼핑몰 모델 착용 사진", "product": "상품 사진"}
+
+
+def photo_brief(photos: list[tuple[str, bool]]) -> str:
+    """User text for several photos of one item, in the order they are sent (worn first)."""
+    lines = []
+    for n, (role, other) in enumerate(photos, 1):
+        note = " — 가장 우선하는 기준이에요(실제 핏·길이·색)" if role == "worn" else (
+            " · 다른 색: 핏·모양만 참고하고 색은 이 사진으로 정하지 마세요" if other else "")
+        lines.append(f"{n}. {PHOTO_LABEL[role]}{note}")
+    return ("같은 옷의 사진 " + str(len(photos)) + "장이에요.\n" + "\n".join(lines) + "\n"
+            "사람이 입은 사진에는 다른 옷도 보일 수 있어요. 상품 사진과 같은 옷 하나만 보세요. "
+            "사진끼리 다르면 '사용자가 직접 입은 사진'을 따르세요. 이 옷의 태그를 JSON으로 알려주세요.")
+
+
+async def tag_clothing_image(llm: LLMService, image: bytes, mime: str, main_role: str = "product",
+                             extras: list[tuple[bytes, str, str, bool]] | None = None) -> tuple[dict, dict]:
     system = _prompt("tag_clothing").format(
         categories=_codes(tx.CATEGORIES),
         subcategories="; ".join(f"{c}: {_codes(s)}" for c, s in tx.SUBCATEGORIES.items()),
         colors=_codes(tx.COLORS), patterns=_codes(tx.PATTERNS), fit_top=_codes(tx.FITS["top"]),
         fit_bottom=_codes(tx.FITS["bottom"]), materials=_codes(tx.MATERIALS), style_tags=_codes(tx.STYLE_TAGS))
-    res = await llm.call_json("tagging", system=system, user="이 옷 사진의 태그를 JSON으로 알려주세요.",
-                              schema=tx.tagging_json_schema(), images=[Image(image, mime)], max_tokens=4000)
+    photos = [(image, mime, main_role, False), *(extras or [])]
+    # worn first (the user's own body is the best reference), then same-colour, then other-colour photos
+    photos.sort(key=lambda p: 0 if p[2] == "worn" else 2 if p[3] else 1)
+    user = (photo_brief([(p[2], p[3]) for p in photos]) if len(photos) > 1
+            else "이 옷 사진의 태그를 JSON으로 알려주세요.")
+    res = await llm.call_json("tagging", system=system, user=user, schema=tx.tagging_json_schema(),
+                              images=[Image(p[0], p[1]) for p in photos], max_tokens=4000)
     clean, invalid = tx.normalize_tags(res.data)
     raw_conf = res.data.get("confidence") or {}
     conf = {}

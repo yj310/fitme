@@ -54,6 +54,7 @@ class FakeAdapter:
 
     async def generate_json(self, *, model, system, user, schema, images=None, max_tokens=4000):
         self.calls.append((self.provider, model, system[:40]))
+        self.last = {"user": user, "images": images or []}
         if self.fail:
             raise LLMError(self.fail, "fake")
         if "request parser" in system:

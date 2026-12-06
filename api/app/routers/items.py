@@ -23,7 +23,46 @@ def item_view(row: dict, urls: dict[str, str]) -> dict:
     out = {k: row.get(k) for k in ITEM_KEYS}
     out["image_url"] = urls.get(row.get("image_path") or "")
     out["tag_confidence"] = out["tag_confidence"] or {}
+    photos = row.get("photos") or []
+    # The main photo's role rides along in photos as {"path": <image_path>, "main": true, ...}.
+    main = next((p for p in photos if p.get("main")), None)
+    out["main_role"] = (main or {}).get("role", "product")
+    out["photos"] = [{**p, "url": urls.get(p.get("path") or "")} for p in photos if not p.get("main")]
     return out
+
+
+def all_paths(row: dict) -> list[str]:
+    """The main photo and every extra photo of an item."""
+    return [p for p in [row.get("image_path"), *((x or {}).get("path") for x in row.get("photos") or [])] if p]
+
+
+def _clean_photos(ctx: Ctx, photos: list[PhotoRef], main: str | None, main_role: str | None = None) -> list[dict]:
+    out: list[dict] = []
+    if main and main_role and main_role != "product":
+        out.append({"path": main, "role": main_role, "other_color": False, "main": True})
+    seen = {main} if main else set()
+    for p in photos:
+        if not ctx.storage.owns(p.path):
+            raise ApiError("FORBIDDEN", "접근 권한이 없어요.", 403)
+        if p.path in seen:
+            continue
+        seen.add(p.path)
+        out.append({"path": p.path, "role": p.role, "other_color": p.other_color and p.role != "worn"})
+    if len(out) > MAX_PHOTOS:
+        raise ApiError("TOO_MANY_PHOTOS", f"사진은 한 벌에 {MAX_PHOTOS}장까지 붙일 수 있어요.", 400)
+    return out
+
+
+# Extra photos (feedback: several photos per item). 'worn' = the user wearing it: the AI's first reference.
+# 'model' / 'product' = shop photos; other_color marks a photo of another colour (fit reference only).
+MAX_PHOTOS = 8
+PhotoRole = Literal["worn", "model", "product"]
+
+
+class PhotoRef(BaseModel):
+    path: str = Field(..., max_length=200)
+    role: PhotoRole = "product"
+    other_color: bool = False
 
 
 class UploadReq(BaseModel):
@@ -32,6 +71,8 @@ class UploadReq(BaseModel):
 
 class TagReq(BaseModel):
     image_path: str
+    main_role: PhotoRole = "product"
+    photos: list[PhotoRef] = Field(default_factory=list, max_length=4)
 
 
 class ItemBody(BaseModel):
@@ -53,6 +94,8 @@ class ItemBody(BaseModel):
     tag_confidence: dict[str, float] | None = None
     tag_source: Literal["ai", "user_edited", "manual"] | None = None
     is_active: bool | None = None
+    photos: list[PhotoRef] | None = Field(None, max_length=MAX_PHOTOS - 1)
+    main_role: PhotoRole | None = None
 
 
 TAG_FIELDS = ("category", "subcategory", "color", "pattern", "fit", "material", "seasons", "style_tags",
@@ -84,8 +127,14 @@ async def tag(body: TagReq, ctx: Ctx = Depends(get_ctx)):
     route = await ctx.llm.route("tagging")
     await check_tagging_quota(ctx, route.is_free)
     data, mime = await ctx.storage.download(body.image_path)
+    extras = []
+    for p in body.photos:
+        if not ctx.storage.owns(p.path):
+            raise ApiError("FORBIDDEN", "접근 권한이 없어요.", 403)
+        d, m = await ctx.storage.download(p.path)
+        extras.append((d, m, p.role, p.other_color and p.role != "worn"))
     try:
-        tags, conf = await tag_clothing_image(ctx.llm, data, mime)
+        tags, conf = await tag_clothing_image(ctx.llm, data, mime, main_role=body.main_role, extras=extras)
     except ApiError as e:
         if e.code == "FREE_QUOTA_EXCEEDED":
             raise
@@ -108,9 +157,11 @@ async def create_item(body: ItemBody, ctx: Ctx = Depends(get_ctx)):
            "brand": data.get("brand"), "size_label": data.get("size_label"), "memo": data.get("memo"),
            "tag_confidence": data.get("tag_confidence") or {}, "tag_source": data.get("tag_source") or "manual",
            "is_active": True}
+    photos = _clean_photos(ctx, body.photos or [], data.get("image_path"), body.main_role)
+    if photos:  # only sent when used, so the API keeps working before the photos column exists
+        row["photos"] = photos
     saved = await ctx.store.insert_item(row)
-    urls = await ctx.storage.signed_urls([saved["image_path"]]) if saved.get("image_path") else {}
-    return item_view(saved, urls)
+    return item_view(saved, await ctx.storage.signed_urls(all_paths(saved)))
 
 
 @router.get("/items")
@@ -132,7 +183,7 @@ async def list_items(ctx: Ctx = Depends(get_ctx), category: str | None = None, c
            if (want_active is None or r["is_active"] == want_active)
            and (not cats or r["category"] in cats) and (not colors or r["color"] in colors)
            and (not seasons or not r.get("seasons") or set(r["seasons"]) & seasons)]
-    urls = await ctx.storage.signed_urls([r["image_path"] for r in out if r.get("image_path")])
+    urls = await ctx.storage.signed_urls([p for r in out for p in all_paths(r)])
     return {"items": [item_view(r, urls) for r in out], "counts": counts}
 
 
@@ -142,8 +193,25 @@ async def update_item(item_id: str, body: ItemBody, ctx: Ctx = Depends(get_ctx))
     if not current:
         raise not_found("옷")
     data = body.model_dump(exclude_unset=True)
-    data.pop("image_path", None)
     values: dict = {}
+    # Photos: pick another main photo and/or replace the extra photos. Files no longer used are deleted.
+    if "image_path" in data or "photos" in data or "main_role" in data:
+        main = data.get("image_path", current.get("image_path"))
+        if main and not ctx.storage.owns(main):
+            raise ApiError("FORBIDDEN", "접근 권한이 없어요.", 403)
+        if "photos" in data:
+            photos = _clean_photos(ctx, body.photos or [], main, body.main_role)
+        else:  # only the main photo or its role changed: keep the extras
+            kept = [PhotoRef(**{k: p[k] for k in ("path", "role", "other_color")})
+                    for p in current.get("photos") or [] if not p.get("main") and p.get("path") != main]
+            role = body.main_role or next((p["role"] for p in current.get("photos") or []
+                                           if p.get("main") and p.get("path") == main), None)
+            photos = _clean_photos(ctx, kept, main, role)
+        values["image_path"] = main
+        values["photos"] = photos
+    data.pop("image_path", None)
+    data.pop("photos", None)
+    data.pop("main_role", None)
     if any(k in data for k in TAG_FIELDS):
         values.update(_clean_tags(data, {k: current.get(k) for k in TAG_FIELDS}))
         if current.get("tag_source") == "ai":
@@ -155,8 +223,10 @@ async def update_item(item_id: str, body: ItemBody, ctx: Ctx = Depends(get_ctx))
         values["name"] = tx.item_name(values.get("color", current["color"]),
                                       values.get("subcategory", current["subcategory"]))
     row = await ctx.store.update_item(item_id, values) if values else current
-    urls = await ctx.storage.signed_urls([row["image_path"]]) if row.get("image_path") else {}
-    return item_view(row, urls)
+    gone = set(all_paths(current)) - set(all_paths(row))
+    if gone:
+        await ctx.storage.remove(sorted(gone))
+    return item_view(row, await ctx.storage.signed_urls(all_paths(row)))
 
 
 @router.delete("/items/{item_id}", status_code=204)
@@ -165,6 +235,6 @@ async def delete_item(item_id: str, ctx: Ctx = Depends(get_ctx)):
     if not current:
         raise not_found("옷")
     await ctx.store.delete_item(item_id)
-    if current.get("image_path"):
-        await ctx.storage.remove([current["image_path"]])
+    if all_paths(current):
+        await ctx.storage.remove(all_paths(current))
     return Response(status_code=204)

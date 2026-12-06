@@ -83,7 +83,8 @@ class MemoryStore:
     async def insert_item(self, row):
         base = {"pattern": "solid", "fit": "none", "material": None, "seasons": [], "style_tags": [],
                 "formality": 2, "warmth": 2, "brand": None, "size_label": None, "memo": None,
-                "tag_confidence": {}, "tag_source": "manual", "is_active": True, "image_path": None}
+                "tag_confidence": {}, "tag_source": "manual", "is_active": True, "image_path": None,
+                "photos": []}
         return self._ins("clothing_items", {**base, **row, "updated_at": _now()})
 
     async def update_item(self, item_id, values):
@@ -361,7 +362,8 @@ class MemoryStore:
         return [p for r in self._mine("board_posts") + self._mine("board_comments") for p in r.get("image_paths") or []]
 
     async def all_image_paths(self):
-        return [r["image_path"] for r in self._mine("clothing_items") if r.get("image_path")]
+        return [p for r in self._mine("clothing_items")
+                for p in [r.get("image_path"), *((x or {}).get("path") for x in r.get("photos") or [])] if p]
 
     async def delete_user_rows(self):
         for table in self.m.t:

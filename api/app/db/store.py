@@ -298,8 +298,10 @@ class SupabaseStore:
 
     # ── account deletion (service role) ──
     async def all_image_paths(self) -> list[str]:
-        rows = await self.admin.select("clothing_items", {"user_id": eq(self.user_id), "select": "image_path"})
-        return [r["image_path"] for r in rows if r.get("image_path")]
+        # select=* rather than naming photos: keeps working before the photos column exists
+        rows = await self.admin.select("clothing_items", {"user_id": eq(self.user_id), "select": "*"})
+        return [p for r in rows for p in [r.get("image_path"), *((x or {}).get("path") for x in r.get("photos") or [])]
+                if p]
 
     async def board_image_paths(self) -> list[str]:
         """Photos this user attached to board posts and comments (bucket 'board')."""
