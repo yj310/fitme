@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { cx } from "@/lib/format";
 import {
   CATEGORIES,
@@ -141,11 +142,14 @@ export function TagForm({
   onChange,
   confidence,
   showExtras = true,
+  compact = false,
 }: {
   value: TagDraft;
   onChange: (d: TagDraft) => void;
   confidence?: Record<string, number>;
   showExtras?: boolean;
+  /** Show only 카테고리·색·계절; the rest folds under '더 보기' (feedback #18: too much to read). */
+  compact?: boolean;
 }) {
   const set = (patch: Partial<TagDraft>) => {
     const next = { ...value, ...patch };
@@ -153,6 +157,10 @@ export function TagForm({
     onChange(next);
   };
   const c = confidence ?? {};
+  // A folded field the AI was unsure about opens the fold, so nothing that needs a look stays hidden.
+  const unsure = ["pattern", "fit", "style_tags", "formality", "warmth", "material"].some((k) => (c[k] ?? 1) < 0.6);
+  const [more, setMore] = useState(false);
+  const open = !compact || more || unsure;
 
   const changeCategory = (cat: Category) => {
     const sub = SUBCATEGORIES[cat][0].code;
@@ -188,12 +196,6 @@ export function TagForm({
           <Select ariaLabel="색" value={value.color} onChange={(v) => set({ color: v })} options={COLORS} />
         </div>
       </Row>
-      <Row label="패턴" conf={c.pattern}>
-        <Select ariaLabel="패턴" value={value.pattern} onChange={(v) => set({ pattern: v })} options={PATTERNS} />
-      </Row>
-      <Row label="핏" conf={c.fit}>
-        <Select ariaLabel="핏" value={value.fit} onChange={(v) => set({ fit: v })} options={fitsFor(value.category)} />
-      </Row>
       <Row label="계절" conf={c.seasons}>
         <div className="flex flex-wrap gap-1">
           {SEASONS.map((s) => (
@@ -202,6 +204,19 @@ export function TagForm({
             </Chip>
           ))}
         </div>
+      </Row>
+      {compact && !unsure && (
+        <button type="button" className="self-start text-xs text-muted underline" onClick={() => setMore((v) => !v)} aria-expanded={more}>
+          {more ? "접기" : "더 보기 (패턴·핏·스타일·격식·보온·소재·이름·브랜드·사이즈·메모)"}
+        </button>
+      )}
+      {open && (
+        <>
+      <Row label="패턴" conf={c.pattern}>
+        <Select ariaLabel="패턴" value={value.pattern} onChange={(v) => set({ pattern: v })} options={PATTERNS} />
+      </Row>
+      <Row label="핏" conf={c.fit}>
+        <Select ariaLabel="핏" value={value.fit} onChange={(v) => set({ fit: v })} options={fitsFor(value.category)} />
       </Row>
       <Row label="스타일" conf={c.style_tags}>
         <div className="flex flex-wrap gap-1">
@@ -250,6 +265,8 @@ export function TagForm({
           <Row label="메모">
             <input aria-label="메모" className={inputCls} value={value.memo} onChange={(e) => set({ memo: e.target.value })} placeholder="선택" />
           </Row>
+        </>
+      )}
         </>
       )}
     </div>

@@ -205,6 +205,11 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
     [onSaved, update],
   );
 
+  // Feedback #18: save every photo that is ready, with the AI's tags as they are.
+  const saveAll = useCallback(async () => {
+    for (const e of entriesRef.current.filter((x) => x.status === "ready")) await save(e.id);
+  }, [save]);
+
   const clearDone = useCallback(() => {
     for (const e of entriesRef.current) {
       if (e.status === "saved" || e.status === "skipped") {
@@ -221,7 +226,7 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
   const total = entries.length;
   const position = current ? entries.indexOf(current) + 1 : total;
 
-  return { entries, pending, current, total, position, notice, addFiles, setDraft, skip, save, retryUpload, clearDone };
+  return { entries, pending, current, total, position, notice, addFiles, setDraft, skip, save, saveAll, retryUpload, clearDone };
 }
 
 export type UploadQueue = ReturnType<typeof useUploadQueue>;

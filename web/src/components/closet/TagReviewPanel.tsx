@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Banner, Button, Spinner } from "../ui";
 import { TagForm } from "./TagForm";
 import type { UploadQueue } from "./useUploadQueue";
@@ -8,6 +9,9 @@ import { photoLabel } from "./photoLabel";
 /** Right-side "새 옷 태그 확인 n / N" panel (spec 6.3 ③). */
 export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose?: () => void }) {
   const { current, position, total, notice } = queue;
+  // '건너뛰기' read as "skip this step" but threw the photo away (feedback #18): removing now asks first.
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  const readyCount = queue.pending.filter((e) => e.status === "ready").length;
 
   if (!current) {
     return (
@@ -76,7 +80,7 @@ export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose
           <Banner tone="danger">{current.error}</Banner>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="ghost" onClick={() => queue.skip(current.id)}>
-              건너뛰기
+              이 사진 빼기
             </Button>
             <Button onClick={() => queue.retryUpload(current.id)}>다시 올리기</Button>
           </div>
@@ -94,19 +98,45 @@ export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose
             <p className="text-xs text-warn">주황 테두리(확인 필요) 항목을 먼저 확인해 주세요.</p>
           )}
           <TagForm
+            compact
             value={current.draft}
             onChange={(d) => queue.setDraft(current.id, d)}
             confidence={current.taggingError ? undefined : current.confidence}
           />
           {current.error && <Banner tone="danger">{current.error}</Banner>}
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="ghost" onClick={() => queue.skip(current.id)} disabled={current.status === "saving"}>
-              건너뛰기
+          {confirmRemove === current.id ? (
+            <div className="flex flex-col gap-2 rounded-[10px] bg-danger-soft p-3 text-[13px] text-danger">
+              <p>이 사진은 옷장에 넣지 않아요. 뺄까요?</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="ghost" onClick={() => setConfirmRemove(null)}>
+                  취소
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    queue.skip(current.id);
+                    setConfirmRemove(null);
+                  }}
+                >
+                  빼기
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="ghost" onClick={() => setConfirmRemove(current.id)} disabled={current.status === "saving"}>
+                이 사진 빼기
+              </Button>
+              <Button onClick={() => void queue.save(current.id)} loading={current.status === "saving"}>
+                이대로 저장
+              </Button>
+            </div>
+          )}
+          {readyCount > 1 && (
+            <Button variant="subtle" onClick={() => void queue.saveAll()} disabled={current.status === "saving"} className="text-xs">
+              확인한 걸로 치고 남은 {readyCount}장 모두 저장
             </Button>
-            <Button onClick={() => void queue.save(current.id)} loading={current.status === "saving"}>
-              확인하고 저장
-            </Button>
-          </div>
+          )}
         </>
       )}
     </aside>
