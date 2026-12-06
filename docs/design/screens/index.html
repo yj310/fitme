@@ -17,7 +17,7 @@ body{margin:0;background:#F3F4F6;color:#15171A;font:15px/1.5 'Pretendard Variabl
 button,input,select{font:inherit;color:inherit}
 .bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #E3E5E8}
 .bar .in{max-width:1320px;margin:0 auto;padding:12px 24px;display:flex;gap:6px;overflow-x:auto;align-items:center}
-.bar .brand{font-weight:800;letter-spacing:.12em;margin-right:14px;white-space:nowrap}
+.bar .brand{flex-shrink:0;font-weight:800;letter-spacing:.12em;margin-right:14px;white-space:nowrap}
 .pt{height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;font-weight:600;white-space:nowrap;cursor:pointer;color:#4B5058}
 .pt[aria-selected=true]{background:#15171A;color:#fff}
 .wrap{max-width:1320px;margin:0 auto;padding:26px 24px 80px;display:flex;flex-direction:column;gap:18px}
@@ -202,7 +202,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .step.done .no{background:#fff;color:var(--ink);border:1px solid var(--ink)}
 
 /* ───────── page chrome for screen-by-screen choice ───────── */
-.st2{height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;font-weight:600;white-space:nowrap;cursor:pointer;color:#4B5058}
+.st2{flex-shrink:0;height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;font-weight:600;white-space:nowrap;cursor:pointer;color:#4B5058}
 .st2[aria-selected=true]{background:#15171A;color:#fff}
 .st2.done::after{content:"확정";margin-left:6px;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:#E4F4EA;color:#1E7A46}
 .st2[aria-selected=true].done::after{background:rgba(255,255,255,.2);color:#fff}
@@ -326,6 +326,40 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .fbgrid>div+div{border-left:1px solid var(--line);background:var(--fill)}
 .post{background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .post .stt{font-size:11px;font-weight:700;color:#1E7A46}
+
+.lbk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.lb{display:flex;flex-direction:column;gap:12px}
+.lbc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;aspect-ratio:1/1}
+.lbc .pic:first-child{grid-row:span 3}
+.lbc .pic{height:100%}
+.boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.board{display:flex;flex-direction:column;gap:10px}
+.bm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;aspect-ratio:4/3}
+.bm .pic{height:100%}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:118px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.cal .wd{min-height:0;font-weight:700;color:var(--muted);padding:8px}
+.cal .mu{color:#C4C4C4}
+.cal .p2{width:84px;gap:2px}
+.strip2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.fbx{position:absolute;right:28px;bottom:92px;width:420px;background:#fff;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.fbx .h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.fbx .b{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.fbx .f{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.segt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink)}
+.segt span{height:40px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.segt span+span{border-left:1px solid var(--ink)}
+.segt span.on{background:var(--ink);color:#fff}
+.ctxl{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);background:var(--fill);padding:8px 10px}
+.att{display:flex;gap:8px}.att .pic{width:56px;height:56px}.att .add{width:56px;height:56px;border:1px dashed #BDBDBD;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.typ{display:flex;flex-direction:column}
+.typ a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.typ a b{display:block;color:var(--ink);font-size:15px}.typ a span{font-size:13px;color:var(--muted)}
+.typ .ico{width:40px;height:40px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+.botq{align-self:flex-start;background:var(--fill);padding:10px 14px;max-width:85%;font-size:14px}
+.shot{aspect-ratio:16/9;background:var(--fill);border:1px solid var(--line);position:relative;overflow:hidden}
+.shotin{position:absolute;inset:0;background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.shotin b{font-size:9px;letter-spacing:.12em}.shotin i{height:1px;background:var(--line)}.shotin>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.shotin .pic{aspect-ratio:3/4}
+.shot .mark{position:absolute;left:38%;top:30%;width:34%;height:34%;border:2px solid #E5484D}
 </style>
 </head>
 <body>
@@ -647,16 +681,43 @@ const CHOSEN = [
   { n: '쇼핑몰 가져오기 · 상세 패널형', d: '사진 고르기는 왼쪽, 옵션은 오른쪽 패널.', f: () => frame('옷장', IMPORT[3]()) },
 ];
 
+
+/* ───── 저장한 코디: 추가 안 ───── */
+SAVEDP.push(
+  { n: '안 D · 룩북', d: '코디마다 큰 사진 1장 + 작은 사진 3장으로 묶은 룩북 카드. 한 줄에 3개.',
+    f: () => frame('저장한 코디', savedHead + `<div class="lbk">${SAVED.map((l, i) => `<div class="lb"><div class="lbc">${l.p.map(([f]) => pic(f)).join('')}</div><div style="display:flex;justify-content:space-between;gap:10px"><div><span class="cap">${OCC[i][0]} · ${OCC[i][1]}</span><h3 style="font-size:16px">${l.title}</h3></div><span class="ib" aria-label="저장 해제">${ic('heart')}</span></div></div>`).join('')}</div>`) },
+  { n: '안 E · 보드별 모음', d: '출근·주말·데이트처럼 보드로 묶어서. 보드를 누르면 그 안의 코디가 열려요.',
+    f: () => frame('저장한 코디', head('저장한 코디', '보드 4 · 코디 6', `<button class="btn sec">${ic('plus')}새 보드</button>`) + `<div class="boards">${[['출근', 2, [0, 4]], ['주말', 2, [2, 3]], ['소개팅·모임', 2, [1, 5]]].map(([t, n, ix]) => `<div class="board"><div class="bm">${ix.flatMap((i) => SAVED[i].p.map(([f]) => pic(f))).join('')}</div><div><h3 style="font-size:16px">${t}</h3><span class="cap">코디 ${n}</span></div></div>`).join('')}</div>`) },
+  { n: '안 F · 달력', d: '언제 어떤 코디를 저장했는지 달력으로. 날짜별로 입은 기록처럼 볼 수 있어요.',
+    f: () => frame('저장한 코디', head('저장한 코디', '2026년 12월', '<button class="btn sec sm">‹ 11월</button><button class="btn sec sm">오늘</button>') + `<div class="cal">${['일', '월', '화', '수', '목', '금', '토'].map((w) => `<div class="wd">${w}</div>`).join('')}${Array.from({ length: 35 }, (_, k) => { const day = k - 1; const inM = day >= 1 && day <= 31; const hit = { 3: 2, 5: 1, 7: 0, 1: 3 }[day]; return `<div class="${inM ? '' : 'mu'}"><span>${inM ? day : ''}</span>${hit !== undefined ? `<div class="p2">${SAVED[hit].p.map(([f]) => pic(f)).join('')}</div><span>${OCC[hit][0]}</span>` : ''}</div>`; }).join('')}</div>`) },
+  { n: '안 G · 한 줄 스트립', d: '코디 하나를 옷 4벌이 나란히 놓인 한 줄로. 사진은 작게, 정보는 오른쪽에.',
+    f: () => frame('저장한 코디', savedHead + `<div style="border-top:1px solid var(--ink)">${SAVED.slice(0, 5).map((l, i) => `<div class="strip2">${pieces({ p: l.p.map(([f, n]) => [f, n || '']) }, 96)}<div style="display:flex;flex-direction:column;gap:6px"><span class="cap">${OCC[i][0]} · ${OCC[i][1]} 저장</span><h3 style="font-size:17px">${l.title}</h3><span class="mut" style="font-size:14px">${l.rs[0]}</span></div><div class="acts"><button class="btn sec sm">다시 입기</button><span class="ib" aria-label="저장 해제">${ic('heart')}</span></div></div>`).join('')}</div>`) },
+);
+
+/* ───── 피드백 작성 창: A(오른쪽 아래 버튼)는 확정, 창만 다시 ───── */
+const fbBase = (pop) => `<div style="position:relative">${frame('옷장', CLOSET[2]())}${pop}<div class="fbfab">${ic('chat')}피드백</div></div>`;
+FEEDBACK.length = 0;
+FEEDBACK.push(
+  { n: '창 1 · 깔끔한 양식', d: '종류는 위쪽 세 칸 버튼, 큰 입력 칸 하나. 지금 화면·기기 정보가 자동으로 붙어요.',
+    f: () => fbBase(`<div class="fbx"><div class="h"><b>피드백 보내기</b><span class="ib" aria-label="닫기">✕</span></div><div class="b"><div class="segt"><span class="on">오류</span><span>개선 제안</span><span>기타</span></div><input class="inp" placeholder="한 줄 요약"><textarea class="ta" style="min-height:130px" placeholder="어떤 화면에서 무엇이 불편했는지 알려 주세요"></textarea><div class="att"><div class="add">${ic('plus')}</div></div><div class="ctxl">${ic('closet')}옷장 화면 · Mac · Chrome 이 함께 보내져요</div></div><div class="f"><button class="btn gh">취소</button><button class="btn pri">보내기</button></div></div>`) },
+  { n: '창 2 · 종류부터 고르기', d: '먼저 무엇을 보낼지 큰 버튼으로 고르고, 다음 화면에서 내용을 써요.',
+    f: () => fbBase(`<div class="fbx"><div class="h"><b>무엇을 알려 주실래요?</b><span class="ib" aria-label="닫기">✕</span></div><div class="b" style="padding-top:6px"><div class="typ">${[['refresh', '오류가 있어요', '버튼이 안 눌리거나 화면이 이상해요'], ['plus', '이런 기능이 있으면 좋겠어요', '개선 제안, 새 기능'], ['chat', '그 밖의 이야기', '칭찬도 좋아요']].map(([k, t, d2]) => `<a><span class="ico">${ic(k)}</span><span><b>${t}</b><span>${d2}</span></span><span class="mut">›</span></a>`).join('')}</div><span class="cap">내가 보낸 피드백 3 · 새 답변 1</span></div></div>`) },
+  { n: '창 3 · 대화처럼', d: 'FITME가 먼저 묻고 빠른 답을 고르는 대화형. 가볍게 쓰게 돼요.',
+    f: () => fbBase(`<div class="fbx"><div class="h"><b>피드백</b><span class="ib" aria-label="닫기">✕</span></div><div class="b"><div class="botq">어떤 점이 불편했나요? 옷장 화면에서 보내고 있어요.</div><div class="chips"><span class="chip">사진 올리기가 어려워요</span><span class="chip">태그가 틀려요</span><span class="chip">느려요</span><span class="chip">기타</span></div><div class="bub me" style="align-self:flex-end;max-width:85%;font-size:14px">태그가 틀려요</div><div class="botq">어떤 옷의 태그가 틀렸는지 알려 주세요. 사진을 붙여도 좋아요.</div><div class="cmp"><input class="inp" placeholder="내용 입력"><button class="btn pri">${ic('send')}</button></div></div></div>`) },
+  { n: '창 4 · 화면 캡처 포함', d: '지금 화면을 자동으로 캡처해 위에 보여 주고, 문제 부분을 표시할 수 있어요.',
+    f: () => fbBase(`<div class="fbx" style="width:460px"><div class="h"><b>피드백 보내기</b><span class="ib" aria-label="닫기">✕</span></div><div class="b"><div class="shot"><div class="shotin"><b>FITME</b><i></i><div>${SAVED[0].p.concat(SAVED[1].p).slice(0,8).map(([f]) => pic(f)).join('')}</div></div><span class="mark"></span></div><span class="cap">화면을 캡처했어요 · 문제 부분을 끌어서 표시하세요</span><div class="chips"><span class="chip on">오류</span><span class="chip">개선 제안</span><span class="chip">기타</span></div><textarea class="ta" placeholder="무엇이 불편했나요?"></textarea></div><div class="f"><button class="btn gh">캡처 빼기</button><button class="btn pri">보내기</button></div></div>`) },
+);
+
 const PAGES = [
+  { id: 'saved', name: '저장한 코디 · 결정 필요', opts: SAVEDP, intro: '안 D~G를 새로 그렸어요(A~C도 그대로 있어요).' },
+  { id: 'feedback', name: '피드백 작성 창 · 결정 필요', opts: FEEDBACK, intro: '오른쪽 아래 둥근 버튼(A)은 확정. 눌렀을 때 뜨는 작성 창을 4가지로 그렸어요.' },
   { id: 'chosen', name: '확정안', done: true, opts: CHOSEN, intro: '고른 4개 화면을 모아 봤어요. 메뉴는 위쪽.' },
-  { id: 'welcome', name: '시작·로그인', opts: WELCOME, intro: '로그인하지 않은 사람이 처음 보는 화면이에요.' },
-  { id: 'onboarding', name: '온보딩', opts: ONBOARD, intro: '가입 직후 성별·핏·추구미·색·신체 정보를 묻는 5단계예요. 3단계 화면으로 그렸어요.' },
-  { id: 'upload', name: '옷 등록·태그 확인', opts: UPLOAD, intro: '사진을 올리면 AI가 태그를 채우고, 확인한 뒤 저장해요.' },
-  { id: 'detail', name: '옷 상세·수정', opts: DETAIL, intro: '옷장에서 옷 하나를 눌렀을 때예요. 사진 여러 장과 역할(대표·내가 입은·모델)도 보여요.' },
-  { id: 'saved', name: '저장한 코디', opts: SAVEDP, intro: '하트로 저장한 코디 모음이에요.' },
-  { id: 'profile', name: '내 프로필', opts: PROFILE, intro: '추구미, 신체 정보, FITME가 배운 것(학습 기록)이에요.' },
-  { id: 'settings', name: '설정', opts: SETTINGS, intro: 'AI 연결, 작업별 모델, 계정이에요.' },
-  { id: 'feedback', name: '피드백 보내기', opts: FEEDBACK, intro: '어느 화면에서나 쓰는 피드백 버튼과 창이에요.' },
+  { id: 'welcome', done: true, name: '시작·로그인', opts: WELCOME, intro: '로그인하지 않은 사람이 처음 보는 화면이에요.' },
+  { id: 'onboarding', done: true, name: '온보딩', opts: ONBOARD, intro: '가입 직후 성별·핏·추구미·색·신체 정보를 묻는 5단계예요. 3단계 화면으로 그렸어요.' },
+  { id: 'upload', done: true, name: '옷 등록·태그 확인', opts: UPLOAD, intro: '사진을 올리면 AI가 태그를 채우고, 확인한 뒤 저장해요.' },
+  { id: 'detail', done: true, name: '옷 상세·수정', opts: DETAIL, intro: '옷장에서 옷 하나를 눌렀을 때예요. 사진 여러 장과 역할(대표·내가 입은·모델)도 보여요.' },
+  { id: 'profile', done: true, name: '내 프로필', opts: PROFILE, intro: '추구미, 신체 정보, FITME가 배운 것(학습 기록)이에요.' },
+  { id: 'settings', done: true, name: '설정', opts: SETTINGS, intro: 'AI 연결, 작업별 모델, 계정이에요.' },
 ];
 let cur = { page: 0, opt: 0 };
 
