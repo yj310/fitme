@@ -1,0 +1,52 @@
+# Free Supabase projects pause after ~7 days without activity.
+# Every 3 days this sends two tiny requests to the DEV project so it stays up.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   DEV_SUPABASE_URL       e.g. https://<dev-ref>.supabase.co
+#   DEV_SUPABASE_ANON_KEY  the dev project's anon (public) key — never the service-role key
+#
+# The anon role can read no table (all revoked), so the REST call is answered by
+# Postgres with a permission error (42501). That still reaches the database,
+# which is what counts as activity. If the project is already paused or down,
+# the job fails and GitHub emails you.
+name: keep dev supabase awake
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *" # 03:17 UTC every 3rd day
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ping auth and database
+        env:
+          URL: ${{ secrets.DEV_SUPABASE_URL }}
+          KEY: ${{ secrets.DEV_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::Set the DEV_SUPABASE_URL and DEV_SUPABASE_ANON_KEY secrets."
+            exit 1
+          fi
+          base="${URL%/}"
+
+          auth=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $KEY" "$base/auth/v1/health")
+          echo "auth health: $auth"
+
+          rest=$(curl -sS -o body.json -w '%{http_code}' --max-time 30 -H "apikey: $KEY" \
+            "$base/rest/v1/clothing_items?select=id&limit=1")
+          echo "database: $rest"
+
+          [ "$auth" = "200" ] || { echo "::error::Auth did not answer 200 — the project may be paused."; exit 1; }
+          # 200 = readable, 401 + 42501 = Postgres ran the request and refused it (expected).
+          if [ "$rest" = "200" ] || { [ "$rest" = "401" ] && grep -q '"42501"' body.json; }; then
+            echo "dev Supabase is awake"
+          else
+            echo "::error::The database did not answer as expected — the project may be paused."
+            exit 1
+          fi
