@@ -102,6 +102,11 @@ class SupabaseStore:
         return await self.db.select_one("conversations", {"user_id": eq(self.user_id), "state->>kind": eq(kind),
                                                           "order": "updated_at.desc"})
 
+    async def list_conversations(self, kind: str = "chat", limit: int = 30) -> list[dict]:
+        return await self.db.select("conversations", {"user_id": eq(self.user_id), "state->>kind": eq(kind),
+                                                      "select": "id,title,updated_at", "order": "updated_at.desc",
+                                                      "limit": str(limit)})
+
     async def update_conversation(self, cid: str, values: dict) -> None:
         await self.db.update("conversations", {"user_id": eq(self.user_id), "id": eq(cid)}, values)
 

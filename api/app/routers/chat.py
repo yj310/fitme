@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from uuid import UUID
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -34,3 +36,13 @@ async def chat(body: ChatReq, ctx: Ctx = Depends(get_ctx)):
 @router.get("/chat/latest")
 async def latest(ctx: Ctx = Depends(get_ctx)):
     return await service.latest_chat(ctx)
+
+
+@router.get("/chat/conversations")
+async def conversations(ctx: Ctx = Depends(get_ctx)):
+    return await service.list_chats(ctx)
+
+
+@router.get("/chat/conversations/{cid}")
+async def conversation(cid: UUID, ctx: Ctx = Depends(get_ctx)):
+    return await service.open_chat(ctx, str(cid))

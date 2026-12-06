@@ -137,6 +137,11 @@ class MemoryStore:
                       key=lambda r: r["updated_at"], reverse=True)
         return copy.deepcopy(rows[0]) if rows else None
 
+    async def list_conversations(self, kind="chat", limit=30):
+        rows = sorted((r for r in self._mine("conversations") if (r.get("state") or {}).get("kind") == kind),
+                      key=lambda r: r["updated_at"], reverse=True)[:limit]
+        return [{"id": r["id"], "title": r.get("title"), "updated_at": r["updated_at"]} for r in rows]
+
     async def update_conversation(self, cid, values):
         r = self._find("conversations", cid)
         if r:

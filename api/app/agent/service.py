@@ -161,7 +161,22 @@ def _eun(word: str) -> str:
 
 
 async def latest_chat(ctx: Ctx) -> dict:
-    conv = await ctx.store.latest_conversation("chat")
+    return await _chat_view(ctx, await ctx.store.latest_conversation("chat"))
+
+
+async def list_chats(ctx: Ctx) -> dict:
+    """Past chats, newest first (feedback #15: '새 대화' made the old one look gone)."""
+    return {"conversations": await ctx.store.list_conversations("chat", limit=30)}
+
+
+async def open_chat(ctx: Ctx, cid: str) -> dict:
+    conv = await ctx.store.get_conversation(cid)
+    if not conv or (conv.get("state") or {}).get("kind", "chat") != "chat":
+        raise not_found("대화")
+    return await _chat_view(ctx, conv)
+
+
+async def _chat_view(ctx: Ctx, conv: dict | None) -> dict:
     if not conv:
         return {"conversation": None, "messages": [], "current": None}
     msgs = await ctx.store.list_messages(conv["id"], limit=100)

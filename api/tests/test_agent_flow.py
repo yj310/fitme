@@ -461,3 +461,27 @@ def test_today_relax_exclusions(h):
     r2 = h.client.post("/api/v1/outfits/generate", json={"relax": ["exclusions"]}).json()
     assert r2["outfits"] and r2["message"].startswith("빼기로 한 조건을 이번에만 풀고")
     assert h.client.post("/api/v1/outfits/generate", json={"relax": ["anything"]}).status_code == 422
+
+
+def test_past_chats_list_and_open(h):
+    """Feedback #15: after '새 대화' the old chat can be listed and opened again."""
+    from tests.conftest import USER_B
+    run(h.seed())
+    first = events_of(h.chat("내일 소개팅 코디"), "done")[0]["conversation_id"]
+    second = events_of(h.chat("주말 등산 코디"), "done")[0]["conversation_id"]
+    h.client.post("/api/v1/outfits/generate", json={})  # today runs are not chats
+    convs = h.client.get("/api/v1/chat/conversations").json()["conversations"]
+    assert [c["id"] for c in convs] == [second, first]
+    assert "소개팅" in convs[1]["title"]
+    r = h.client.get(f"/api/v1/chat/conversations/{first}").json()
+    assert r["conversation"]["id"] == first
+    assert [m["content"] for m in r["messages"]][0] == "내일 소개팅 코디"
+    assert len(r["current"]["outfits"]) == 3
+    # keep talking in the old chat: it moves to the top
+    h.chat("좀 더 따뜻하게", first)
+    assert h.client.get("/api/v1/chat/conversations").json()["conversations"][0]["id"] == first
+    # someone else's chat or a bad id
+    h.as_user(USER_B)
+    assert h.client.get(f"/api/v1/chat/conversations/{first}").status_code == 404
+    assert h.client.get("/api/v1/chat/conversations").json()["conversations"] == []
+    assert h.client.get("/api/v1/chat/conversations/not-a-uuid").status_code == 422
