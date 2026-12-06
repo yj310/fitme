@@ -122,7 +122,7 @@ export function ImportModal({
           memo: memo.slice(0, 200),
           ...(color ? { color } : {}),
         },
-        { mainRole: main.role, extras },
+        { mainRole: main.role, extras, hint: product.title },
       );
       reset();
       setUrl("");
@@ -300,6 +300,8 @@ interface Picked {
 export interface PickedPhotos {
   mainRole: PhotoRole;
   extras: { file: File; role: PhotoRole; other_color: boolean }[];
+  /** The shop's product name, passed to the AI as a hint. */
+  hint?: string;
 }
 
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL"];

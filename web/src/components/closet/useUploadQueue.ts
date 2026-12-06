@@ -41,6 +41,8 @@ export interface QueueEntry {
   /** What the main photo shows (for the AI): a shop product photo by default. */
   mainRole: PhotoRole;
   extras: ExtraPhoto[];
+  /** Shop product name (import only): a hint for the AI. */
+  hint?: string;
   /** Tagging failed (or quota) → manual form. */
   taggingError: string | null;
   error: string | null;
@@ -94,7 +96,11 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
         update(next.id, { extras });
         entriesRef.current = entriesRef.current.map((e) => (e.id === next.id ? { ...e, extras } : e));
         try {
-          const r = await tagItem(path, { main_role: next.mainRole, photos: photoRefs(extras).slice(0, 4) });
+          const r = await tagItem(path, {
+            main_role: next.mainRole,
+            photos: photoRefs(extras).slice(0, 4),
+            ...(next.hint ? { hint: next.hint } : {}),
+          });
           update(next.id, {
             status: "ready",
             path,
@@ -120,7 +126,7 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
     (
       files: FileList | File[],
       prefill: ImportPrefill = {},
-      photos: { mainRole?: PhotoRole; extras?: Omit<ExtraPhoto, "previewUrl" | "path">[] } = {},
+      photos: { mainRole?: PhotoRole; extras?: Omit<ExtraPhoto, "previewUrl" | "path">[]; hint?: string } = {},
     ) => {
       const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
       if (!list.length) return;
@@ -139,6 +145,7 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
         draft: withPrefill(emptyDraft(), prefill),
         prefill,
         mainRole: photos.mainRole ?? "product",
+        hint: list.length === 1 ? photos.hint?.slice(0, 200) : undefined,
         // extras belong to one item: only with a single photo
         extras:
           list.length === 1

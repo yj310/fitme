@@ -73,6 +73,8 @@ class TagReq(BaseModel):
     image_path: str
     main_role: PhotoRole = "product"
     photos: list[PhotoRef] = Field(default_factory=list, max_length=4)
+    # The shop's product name when imported ("… 숄더백 토트백 가방"): helps tell the item from what a model wears.
+    hint: str | None = Field(None, max_length=200)
 
 
 class ItemBody(BaseModel):
@@ -134,7 +136,8 @@ async def tag(body: TagReq, ctx: Ctx = Depends(get_ctx)):
         d, m = await ctx.storage.download(p.path)
         extras.append((d, m, p.role, p.other_color and p.role != "worn"))
     try:
-        tags, conf = await tag_clothing_image(ctx.llm, data, mime, main_role=body.main_role, extras=extras)
+        tags, conf = await tag_clothing_image(ctx.llm, data, mime, main_role=body.main_role, extras=extras,
+                                              hint=body.hint)
     except ApiError as e:
         if e.code == "FREE_QUOTA_EXCEEDED":
             raise
