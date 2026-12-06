@@ -235,7 +235,8 @@ export function StylePage({
   return (
     <section className="flex flex-col gap-6">
       <Heading step={step} title="입지 않는 옷이 있나요?" sub="고른 옷은 추천에서 빼요. 없으면 그냥 넘어가도 돼요." />
-      {CATEGORIES.map((cat) => (
+      {/* clothes only: bags and accessories are optional extras, not something to rule out here */}
+      {CATEGORIES.filter((cat) => cat.code !== "bag" && cat.code !== "accessory").map((cat) => (
         <div key={cat.code} className="flex flex-col gap-2">
           <h2 className="text-[14px] font-semibold text-muted">{cat.label}</h2>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">

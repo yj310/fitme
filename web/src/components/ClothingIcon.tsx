@@ -31,6 +31,25 @@ export const SHAPES: Record<string, string> = {
   flats: "M12 68 Q30 62 52 64 L80 66 Q90 68 88 74 L12 74 Z",
   sandals: "M16 70 L84 70 L84 76 L16 76 Z M30 70 L44 54 L58 70 M52 70 L66 56 L76 70",
   slides: "M16 70 L84 70 L84 76 L16 76 Z M28 70 Q50 48 72 70",
+  mules: "M14 66 Q24 52 48 56 L56 58 L56 74 L14 74 Z M56 66 L86 66 L86 74 L56 74",
+  // bags
+  handbag: "M22 40 L78 40 L84 86 L16 86 Z M36 40 Q36 20 50 20 Q64 20 64 40",
+  tote: "M24 36 L76 36 L72 88 L28 88 Z M36 36 L38 14 M64 36 L62 14 M38 14 L62 14",
+  crossbody: "M30 52 L70 52 L72 84 L28 84 Z M30 52 L18 10 M70 52 L82 10",
+  backpack: "M30 26 Q30 14 50 14 Q70 14 70 26 L74 88 L26 88 Z M38 54 L62 54 L62 72 L38 72 Z",
+  clutch: "M14 40 L86 40 L86 70 L14 70 Z M14 40 L50 58 L86 40",
+  // accessories (drawn in the same 100×100 box)
+  cap: "M18 62 Q18 30 50 30 Q82 30 82 62 Z M50 62 L92 66 L92 70 L50 68",
+  beanie: "M20 70 Q20 26 50 26 Q80 26 80 70 Z M18 70 L82 70 L82 82 L18 82 Z M50 26 L50 18",
+  bucket_hat: "M30 60 Q30 32 50 32 Q70 32 70 60 Z M12 72 L30 60 L70 60 L88 72 Z",
+  scarf: "M24 22 Q50 38 76 22 L76 40 Q50 56 24 40 Z M56 44 L54 92 L68 92 L70 42",
+  belt: "M8 44 L92 44 L92 58 L8 58 Z M36 40 L54 40 L54 62 L36 62 Z",
+  glasses: "M8 46 L44 46 L42 64 Q26 72 12 64 Z M56 46 L92 46 L88 64 Q74 72 58 64 Z M44 50 Q50 44 56 50",
+  watch: "M40 6 L60 6 L60 30 L40 30 Z M40 70 L60 70 L60 94 L40 94 Z M30 50 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0",
+  necklace: "M20 18 Q50 70 80 18 Q50 62 20 18 Z M44 58 L56 58 L50 76 Z",
+  earrings: "M30 20 L30 34 M24 40 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M70 20 L70 34 M64 40 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+  ring: "M30 60 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 Z M40 60 a10 10 0 1 1 20 0 a10 10 0 1 1 -20 0 M42 36 L50 26 L58 36 Z",
+  socks: "M36 10 L56 10 L56 58 L78 72 Q86 80 76 88 L48 88 Q36 86 36 74 Z",
 };
 
 const DETAILS: Record<string, string> = {
@@ -93,6 +112,26 @@ const SUB_TO_SHAPE: Record<string, string> = {
   boots: "boots",
   sandals: "sandals",
   slippers: "slides",
+  mules: "mules",
+  rain_boots: "boots",
+  backpack: "backpack",
+  shoulder_bag: "handbag",
+  crossbody_bag: "crossbody",
+  tote_bag: "tote",
+  clutch: "clutch",
+  eco_bag: "tote",
+  cap: "cap",
+  beanie: "beanie",
+  bucket_hat: "bucket_hat",
+  scarf: "scarf",
+  belt: "belt",
+  glasses: "glasses",
+  sunglasses: "glasses",
+  watch: "watch",
+  necklace: "necklace",
+  earrings: "earrings",
+  ring: "ring",
+  socks: "socks",
 };
 
 const CATEGORY_FALLBACK: Record<string, string> = {
@@ -101,6 +140,8 @@ const CATEGORY_FALLBACK: Record<string, string> = {
   bottom: "pants",
   dress: "dress",
   shoes: "sneakers",
+  bag: "handbag",
+  accessory: "cap",
 };
 
 /** Color that makes each kind easy to recognise when the user hasn't picked one (onboarding tiles). */

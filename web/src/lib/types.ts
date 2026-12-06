@@ -1,6 +1,6 @@
 // Mirrors docs/api-contract.md. Keep in sync with the API.
 
-export type Category = "outer" | "top" | "bottom" | "dress" | "shoes";
+export type Category = "outer" | "top" | "bottom" | "dress" | "shoes" | "bag" | "accessory";
 export type Task = "chat" | "tagging" | "style";
 export type Provider = "gemini" | "anthropic" | "openai";
 export type TimeOfDay = "morning" | "afternoon" | "evening" | "all";
@@ -157,6 +157,8 @@ export interface ItemCounts {
   bottom: number;
   dress: number;
   shoes: number;
+  bag: number;
+  accessory: number;
   archived: number;
 }
 
