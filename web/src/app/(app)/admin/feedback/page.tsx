@@ -227,24 +227,22 @@ function Detail({ post, onStatus, onReplied }: { post: BoardPost; onStatus: (s: 
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-start justify-between gap-4">
-        {/* min-w-0 flex-1: without it the title was squeezed into a ~140px column on narrow windows. */}
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex items-center gap-1.5">
-            <KindChip kind={post.kind} />
-            <StatusChip status={post.status} />
-            <span className="ml-0.5 text-[13px] tabular-nums text-tx-3">#{post.id}</span>
-          </div>
-          <h2 className="text-[26px] font-bold leading-[1.35] tracking-[-0.03em] text-tx">{post.title}</h2>
+      {/* The key hint sits on the chip row, so the title gets the pane's full width (beside the title it squeezed it into ~180px). */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <KindChip kind={post.kind} />
+          <StatusChip status={post.status} />
+          <span className="ml-0.5 text-[13px] tabular-nums text-tx-3">#{post.id}</span>
+          <span className="ml-auto flex gap-2.5 text-xs text-tx-3">
+            <span>
+              <Kbd>J</Kbd>/<Kbd>K</Kbd> 이동
+            </span>
+            <span>
+              <Kbd>1</Kbd>–<Kbd>4</Kbd> 상태
+            </span>
+          </span>
         </div>
-        <span className="flex shrink-0 gap-2.5 text-xs text-tx-3">
-          <span>
-            <Kbd>J</Kbd>/<Kbd>K</Kbd> 이동
-          </span>
-          <span>
-            <Kbd>1</Kbd>–<Kbd>4</Kbd> 상태
-          </span>
-        </span>
+        <h2 className="text-[26px] font-bold leading-[1.35] tracking-[-0.03em] text-tx">{post.title}</h2>
       </div>
       <div className="grid max-w-[520px] grid-cols-4 gap-1 rounded-[14px] bg-fill p-1" role="group" aria-label="상태 바꾸기">
         {STATUS_ORDER.map((s, i) => (
