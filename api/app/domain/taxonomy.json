@@ -5,7 +5,9 @@
     { "code": "top", "label": "상의" },
     { "code": "bottom", "label": "하의" },
     { "code": "dress", "label": "원피스" },
-    { "code": "shoes", "label": "신발" }
+    { "code": "shoes", "label": "신발" },
+    { "code": "bag", "label": "가방" },
+    { "code": "accessory", "label": "액세서리" }
   ],
   "subcategories": {
     "outer": [
@@ -50,7 +52,31 @@
       { "code": "flats", "label": "구두·플랫" },
       { "code": "boots", "label": "부츠" },
       { "code": "sandals", "label": "샌들" },
-      { "code": "slippers", "label": "슬리퍼" }
+      { "code": "slippers", "label": "슬리퍼" },
+      { "code": "mules", "label": "뮬" },
+      { "code": "rain_boots", "label": "레인부츠" }
+    ],
+    "bag": [
+      { "code": "backpack", "label": "백팩" },
+      { "code": "shoulder_bag", "label": "숄더백" },
+      { "code": "crossbody_bag", "label": "크로스백" },
+      { "code": "tote_bag", "label": "토트백" },
+      { "code": "clutch", "label": "클러치" },
+      { "code": "eco_bag", "label": "에코백" }
+    ],
+    "accessory": [
+      { "code": "cap", "label": "캡" },
+      { "code": "beanie", "label": "비니" },
+      { "code": "bucket_hat", "label": "버킷햇" },
+      { "code": "scarf", "label": "목도리·스카프" },
+      { "code": "belt", "label": "벨트" },
+      { "code": "glasses", "label": "안경" },
+      { "code": "sunglasses", "label": "선글라스" },
+      { "code": "watch", "label": "시계" },
+      { "code": "necklace", "label": "목걸이" },
+      { "code": "earrings", "label": "귀걸이" },
+      { "code": "ring", "label": "반지" },
+      { "code": "socks", "label": "양말" }
     ]
   },
   "colors": [
@@ -108,7 +134,9 @@
       { "code": "wide", "label": "와이드" }
     ],
     "dress": [{ "code": "none", "label": "해당 없음" }],
-    "shoes": [{ "code": "none", "label": "해당 없음" }]
+    "shoes": [{ "code": "none", "label": "해당 없음" }],
+    "bag": [{ "code": "none", "label": "해당 없음" }],
+    "accessory": [{ "code": "none", "label": "해당 없음" }]
   },
   "style_tags": [
     { "code": "minimal", "label": "미니멀" },
@@ -181,6 +209,10 @@
     { "code": "skirts", "label": "치마", "subcategories": ["mini_skirt", "midi_skirt", "long_skirt"], "synonyms": ["치마", "스커트", "치마류", "스커트류"] },
     { "code": "dresses", "label": "원피스", "subcategories": ["mini_dress", "midi_dress", "long_dress", "jumpsuit"], "synonyms": ["원피스", "원피스류", "드레스"] },
     { "code": "outerwear", "label": "아우터", "subcategories": ["cardigan", "jacket", "blazer", "trench_coat", "coat", "jumper", "padding", "vest"], "synonyms": ["아우터", "겉옷", "아우터류"] },
-    { "code": "tees", "label": "티셔츠", "subcategories": ["tshirt_short", "tshirt_long"], "synonyms": ["티셔츠", "티", "티셔츠류", "티류"] }
+    { "code": "tees", "label": "티셔츠", "subcategories": ["tshirt_short", "tshirt_long"], "synonyms": ["티셔츠", "티", "티셔츠류", "티류"] },
+    { "code": "bags", "label": "가방", "subcategories": ["backpack", "shoulder_bag", "crossbody_bag", "tote_bag", "clutch", "eco_bag"], "synonyms": ["가방", "가방류", "백"] },
+    { "code": "hats", "label": "모자", "subcategories": ["cap", "beanie", "bucket_hat"], "synonyms": ["모자", "모자류"] },
+    { "code": "jewelry", "label": "주얼리", "subcategories": ["necklace", "earrings", "ring"], "synonyms": ["주얼리", "쥬얼리", "장신구"] },
+    { "code": "accessories", "label": "액세서리", "subcategories": ["cap", "beanie", "bucket_hat", "scarf", "belt", "glasses", "sunglasses", "watch", "necklace", "earrings", "ring", "socks"], "synonyms": ["액세서리", "악세서리", "액세서리류", "악세사리"] }
   ]
 }

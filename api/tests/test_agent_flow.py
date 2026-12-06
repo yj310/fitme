@@ -485,3 +485,51 @@ def test_past_chats_list_and_open(h):
     assert h.client.get(f"/api/v1/chat/conversations/{first}").status_code == 404
     assert h.client.get("/api/v1/chat/conversations").json()["conversations"] == []
     assert h.client.get("/api/v1/chat/conversations/not-a-uuid").status_code == 422
+
+
+def _all_seasons(it):
+    return {**it, "seasons": ["spring", "summer", "fall", "winter"]}
+
+
+def test_bag_and_accessory_are_added_when_owned(h):
+    """Bags / accessories: an optional finishing touch, at most one of each per outfit."""
+    from tests.fakes import WARDROBE, item
+    extras = [_all_seasons(item("블랙 숄더백", "bag", "shoulder_bag", "black")),
+              _all_seasons(item("실버 시계", "accessory", "watch", "gray")),
+              item("그레이 목도리", "accessory", "scarf", "gray", seasons=["winter"])]
+    run(h.seed(wardrobe=WARDROBE + extras))
+    h.weather.temp = 4
+    outfits = events_of(h.chat("내일 출근 코디 추천해줘"), "outfits")[0]["outfits"]
+    for o in outfits:
+        roles = [i["role"] for i in o["items"]]
+        assert roles.count("bag") == 1 and roles.count("accessory") <= 1
+        assert roles[-2:] in (["bag", "accessory"], ["shoes", "bag"])  # shown after the clothes
+    assert any(i["subcategory"] == "scarf" for o in outfits for i in o["items"])  # 4°: a scarf first
+
+
+def test_no_scarf_on_a_warm_day_and_exclusions_hold(h):
+    from tests.fakes import WARDROBE, item
+    extras = [_all_seasons(item("그레이 목도리", "accessory", "scarf", "gray")),
+              _all_seasons(item("블랙 숄더백", "bag", "shoulder_bag", "black"))]
+    run(h.seed(wardrobe=WARDROBE + extras))
+    h.weather.temp = 24
+    attrs = {"style_tags": ["minimal"], "avoid": {"subcategories": ["shoulder_bag"], "colors": []}}
+    h.client.post("/api/v1/style-profiles", json={"attributes": attrs})
+    outfits = events_of(h.chat("주말 나들이 코디"), "outfits")[0]["outfits"]
+    subs = {i["subcategory"] for o in outfits for i in o["items"]}
+    assert "scarf" not in subs and "shoulder_bag" not in subs
+
+
+def test_closet_without_bags_is_not_short_of_anything(h):
+    run(h.seed())
+    ev = events_of(h.chat("내일 출근 코디 추천해줘"), "outfits")[0]
+    assert all(i["role"] not in ("bag", "accessory") for o in ev["outfits"] for i in o["items"])
+    assert all(m["category"] not in ("bag", "accessory") for m in ev.get("missing") or [])
+
+
+def test_bag_tags_are_valid(h):
+    r = h.client.post("/api/v1/items", json={"category": "bag", "subcategory": "tote_bag", "color": "beige"})
+    assert r.status_code == 200, r.text
+    assert r.json()["fit"] == "none" and r.json()["name"] == "베이지 토트백"
+    counts = h.client.get("/api/v1/items").json()["counts"]
+    assert counts["bag"] == 1 and counts["accessory"] == 0

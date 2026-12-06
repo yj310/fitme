@@ -43,7 +43,7 @@ OCCASIONS: list[str] = raw()["occasions"]
 TODAY_MOODS = {m["code"]: m["label"] for m in raw()["today_moods"]}
 TEMP_BANDS = {t["code"]: t for t in raw()["temp_bands"]}
 
-ROLE_ORDER = ["outer", "top", "bottom", "dress", "shoes"]
+ROLE_ORDER = ["outer", "top", "bottom", "dress", "shoes", "bag", "accessory"]
 # Words people use for several subcategories at once ("바지" = slacks, denim, ...).
 GROUPS: dict[str, list[str]] = {g["code"]: g["subcategories"] for g in raw().get("groups", [])}
 GROUP_LABEL = {g["code"]: g["label"] for g in raw().get("groups", [])}
@@ -205,7 +205,7 @@ def normalize_tags(tags: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     if fit not in allowed_fits:
         if fit not in (None, "none"):
             invalid.append("fit")
-        fit =allowed_fits[0] if cat in ("dress", "shoes") else ("regular" if cat in ("top", "outer") else "straight")
+        fit = allowed_fits[0] if allowed_fits == ["none"] else ("regular" if cat in ("top", "outer") else "straight")
     out["fit"] = fit
 
     material = tags.get("material")

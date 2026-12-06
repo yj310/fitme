@@ -367,6 +367,65 @@ def rule_reasons(items: list[dict], vctx: rules.ValidationContext) -> list[str]:
     return out
 
 
+# ───────────────────────── bag & accessory (finishing touch) ─────────────────────────
+# Not part of the outfit rules: added after validation and scoring, at most one bag and one accessory,
+# and only when the user owns some. Never a reason to say the closet is short.
+
+WARM_ACCENTS = {"scarf", "beanie"}
+SUN_ACCENTS = {"cap", "bucket_hat", "sunglasses"}
+CASUAL_BAGS = {"backpack", "eco_bag"}
+
+
+def _accent_score(i: dict, items: list[dict], temp: float | None, sunny: bool) -> float:
+    formality = round(sum(x.get("formality", 2) for x in items) / max(1, len(items)))
+    s = -abs(i.get("formality", 2) - formality)
+    if i["color"] in {x["color"] for x in items}:
+        s += 0.6
+    if i["color"] in tx.NEUTRAL_COLORS:
+        s += 0.4
+    sub = i["subcategory"]
+    if sub in WARM_ACCENTS:
+        s += 2 if temp is not None and temp <= 8 else -3 if temp is None or temp >= 13 else 0
+    if sub in SUN_ACCENTS:
+        s += 1.5 if sunny and temp is not None and temp >= 20 else -1 if not sunny else 0
+    if sub == "clutch" and formality <= 1:
+        s -= 1.5
+    if sub in CASUAL_BAGS and formality >= 3:
+        s -= 1.5
+    if sub == "belt" and not any(x["category"] == "bottom" for x in items):
+        s -= 2
+    return s
+
+
+def accessorize(outfits: list[list[dict]], owned: list[dict], excl: tuple[set, set, set], season: str,
+                temp: float | None, weather: dict | None) -> list[list[dict]]:
+    ids, subs, colors = excl
+    pool = [i for i in owned if i.get("is_active", True) and i["category"] in ("bag", "accessory")
+            and i["id"] not in ids and i["subcategory"] not in subs and i["color"] not in colors
+            and rules.season_ok(i, season, temp)]
+    if not pool:
+        return outfits
+    w = weather or {}
+    sunny = bool(w.get("available")) and w.get("pty") in (None, "없음") and w.get("sky") in ("맑음", "구름많음")
+    used: dict[str, int] = {}
+    out = []
+    for items in outfits:
+        have = {i["category"] for i in items}
+        extra = []
+        for cat in ("bag", "accessory"):
+            cands = [i for i in pool if i["category"] == cat]
+            if cat in have or not cands:
+                continue
+            # spread picks over the outfits when there is a choice
+            best = max(cands, key=lambda i: (_accent_score(i, items, temp, sunny) - 0.7 * used.get(i["id"], 0), i["id"]))
+            if _accent_score(best, items, temp, sunny) < -1:
+                continue  # nothing that suits: better none than a beanie in July
+            used[best["id"]] = used.get(best["id"], 0) + 1
+            extra.append(best)
+        out.append(items + extra)
+    return out
+
+
 # ───────────────────────── outfit cards ─────────────────────────
 
 async def outfit_cards(outfits: list[dict], storage) -> list[dict]:

@@ -466,6 +466,10 @@ class AgentRun:
         occasion = self.request.get("occasion")
         title = f"{occasion} 코디" if occasion else ("오늘의 코디" if self.source == "today" else "추천 코디")
         weather_snap = self.weather if self.weather and self.weather.get("available") else None
+        dressed = core.accessorize([e.items for e in self.final], self.owned_all, self.excl, self.season,
+                                   self.temp, self.weather)
+        for e, items in zip(self.final, dressed, strict=True):
+            e.items = items
         saved = []
         for rank, e in enumerate(self.final, start=1):
             row = {"run_id": self.run_id, "conversation_id": self.conversation["id"],
