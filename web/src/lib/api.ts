@@ -12,6 +12,7 @@ import type {
   BoardComment,
   ChatEvent,
   ChatLatest,
+  ChatSummary,
   ChatRequest,
   FeedbackChip,
   GenerateRequest,
@@ -214,6 +215,8 @@ export const nearestRegion = (lat: number, lon: number) =>
 
 // ── 대화 ──
 export const getChatLatest = () => request<ChatLatest>("GET", "/chat/latest");
+export const listChats = () => request<{ conversations: ChatSummary[] }>("GET", "/chat/conversations");
+export const getChat = (id: string) => request<ChatLatest>("GET", `/chat/conversations/${encodeURIComponent(id)}`);
 
 /** POST /chat as SSE. EventSource can't POST, so parse the stream manually. */
 export async function streamChat(

@@ -336,6 +336,12 @@ export interface ChatMessage {
   } | null;
 }
 
+export interface ChatSummary {
+  id: string;
+  title: string | null;
+  updated_at: string;
+}
+
 export interface ChatLatest {
   conversation: { id: string; title: string | null; updated_at: string } | null;
   messages: ChatMessage[];

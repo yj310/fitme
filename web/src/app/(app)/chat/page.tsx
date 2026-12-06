@@ -6,9 +6,10 @@ import { StepsCard } from "@/components/chat/StepsCard";
 import { CompactOutfitCard, MissingNotice } from "@/components/OutfitCards";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Badge, Banner, Button, ButtonLink, Chip, ErrorState, LoadingState } from "@/components/ui";
-import { ApiError, errorMessage, getChatLatest, streamChat } from "@/lib/api";
+import { ApiError, errorMessage, getChat, getChatLatest, listChats, streamChat } from "@/lib/api";
 import { cx } from "@/lib/format";
-import type { AskEvent, ChatEvent, ChatMessage, Notice, OutfitCard, OutfitsEvent, Step } from "@/lib/types";
+import type {
+  ChatSummary, AskEvent, ChatEvent, ChatMessage, Notice, OutfitCard, OutfitsEvent, Step } from "@/lib/types";
 
 interface UiMessage {
   id: string;
@@ -42,6 +43,16 @@ function fromServer(m: ChatMessage): UiMessage {
   };
 }
 
+/** "오늘 14:05" / "어제 09:12" / "12/3 18:40": the time tells apart chats with the same title. */
+function shortWhen(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `${diff === 0 ? "오늘" : diff === 1 ? "어제" : `${d.getMonth() + 1}/${d.getDate()}`} ${hm}`;
+}
+
 let localId = 0;
 const newId = () => `local-${++localId}`;
 
@@ -58,11 +69,11 @@ export default function ChatPage() {
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (id?: string) => {
     setLoading(true);
     setLoadError(null);
     try {
-      const r = await getChatLatest();
+      const r = id ? await getChat(id) : await getChatLatest();
       setConversationId(r.conversation?.id ?? null);
       setMessages(r.messages.map(fromServer));
       setCurrent(r.current);
@@ -174,6 +185,29 @@ export default function ChatPage() {
     setNotices([]);
   };
 
+  // Past chats (feedback #15): '새 대화' used to make the old one look gone.
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState<ChatSummary[] | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const toggleHistory = async () => {
+    const next = !historyOpen;
+    setHistoryOpen(next);
+    if (!next) return;
+    setHistoryError(null);
+    try {
+      setHistory((await listChats()).conversations);
+    } catch (e) {
+      setHistoryError(errorMessage(e));
+    }
+  };
+  const openChat = (id: string) => {
+    setHistoryOpen(false);
+    if (id === conversationId) return;
+    abortRef.current?.abort();
+    setNotices([]);
+    void load(id);
+  };
+
   const updateOutfit = (o: OutfitCard) =>
     setCurrent((c) => (c ? { ...c, outfits: c.outfits.map((x) => (x.id === o.id ? o : x)) } : c));
 
@@ -185,9 +219,48 @@ export default function ChatPage() {
       <section className="flex min-h-0 flex-col" aria-label="대화">
         <div className="flex items-center justify-between border-b border-line bg-surface px-[26px] py-3">
           <h1 className="text-[15px] font-bold">스타일리스트에게 말하기</h1>
-          <Button variant="ghost" onClick={newConversation} disabled={streaming}>
-            새 대화
-          </Button>
+          <div className="relative flex gap-2">
+            <Button variant="ghost" onClick={() => void toggleHistory()} disabled={streaming} aria-expanded={historyOpen}>
+              이전 대화
+            </Button>
+            <Button variant="ghost" onClick={newConversation} disabled={streaming} title="지금 대화는 '이전 대화'에 남아요">
+              새 대화
+            </Button>
+            {historyOpen && (
+              <div
+                role="dialog"
+                aria-label="이전 대화"
+                className="absolute right-0 top-full z-20 mt-2 flex max-h-[60vh] w-[300px] flex-col overflow-y-auto rounded-[12px] border border-line bg-surface p-1.5 shadow-lg"
+              >
+                {historyError ? (
+                  <p className="p-3 text-[13px] text-danger">{historyError}</p>
+                ) : !history ? (
+                  <p className="p-3 text-[13px] text-muted">불러오는 중이에요</p>
+                ) : history.length === 0 ? (
+                  <p className="p-3 text-[13px] text-muted">아직 지난 대화가 없어요.</p>
+                ) : (
+                  <ul className="flex flex-col">
+                    {history.map((c) => (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          onClick={() => openChat(c.id)}
+                          aria-current={c.id === conversationId || undefined}
+                          className={cx(
+                            "flex w-full items-baseline justify-between gap-3 rounded-[8px] px-2.5 py-2 text-left text-[13px] hover:bg-tile",
+                            c.id === conversationId && "bg-accent-soft text-accent",
+                          )}
+                        >
+                          <span className="min-w-0 truncate">{c.title || "대화"}</span>
+                          <span className="shrink-0 text-[11px] text-muted">{shortWhen(c.updated_at)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-[26px] py-5" aria-live="polite">
           {notices.map((n, i) => (
@@ -206,7 +279,7 @@ export default function ChatPage() {
           {loading ? (
             <LoadingState />
           ) : loadError ? (
-            <ErrorState message={loadError} onRetry={load} />
+            <ErrorState message={loadError} onRetry={() => void load(conversationId ?? undefined)} />
           ) : messages.length === 0 ? (
             <div className="m-auto flex max-w-[460px] flex-col items-center gap-3 text-center">
               <p className="text-[15px] font-semibold">어떤 상황의 코디가 필요하세요?</p>
