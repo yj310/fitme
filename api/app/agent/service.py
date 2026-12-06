@@ -240,12 +240,22 @@ async def run_today(ctx: Ctx, body: dict) -> dict:
         eff = MOOD_EFFECT.get(m, {})
         run.constraints.formality_delta += eff.get("formality_delta", 0)
         run.constraints.warmth_delta += eff.get("warmth_delta", 0)
+    relax = set(body.get("relax") or [])
+    run.constraints.relax_saved = "exclusions" in relax
+    run.constraints.ignore_weather = "weather" in relax
     await _execute(ctx, run, "today", body.get("schedule") or "오늘의 코디")
     run.state.update(kind="today", today_body={k: body.get(k) for k in
                                                ("date", "time_of_day", "region_code", "nx", "ny", "schedule",
-                                                "moods", "temp_band")})
+                                                "moods", "temp_band", "relax")})
     await ctx.store.update_conversation(conv["id"], {"state": run.state})
-    return _today_result(run)
+    out = _today_result(run)
+    if relax and out["outfits"]:
+        said = [RELAX_NOTE[k] for k in ("exclusions", "weather") if k in relax]
+        out["message"] = " ".join([*said, out["message"] or ""]).strip()
+    return out
+
+
+RELAX_NOTE = {"exclusions": "빼기로 한 조건을 이번에만 풀고 골랐어요.", "weather": "이번에는 날씨를 보지 않고 골랐어요."}
 
 
 def _today_result(run: AgentRun) -> dict:

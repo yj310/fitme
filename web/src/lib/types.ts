@@ -333,6 +333,8 @@ export interface GenerateRequest {
   schedule?: string;
   moods?: MoodCode[];
   temp_band?: string;
+  /** Answers to "조건을 풀어 볼까요?" on the today page. */
+  relax?: ("exclusions" | "weather")[];
 }
 
 export interface TodayResult {
@@ -340,6 +342,8 @@ export interface TodayResult {
   outfits: OutfitCard[];
   missing: MissingCategory[];
   message: string | null;
+  /** Set when nothing could be picked and the agent asks (e.g. "조건을 풀어 볼까요?"). */
+  ask?: AskEvent | null;
   run_id: string;
   notice?: Notice;
 }

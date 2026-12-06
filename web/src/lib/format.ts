@@ -50,3 +50,11 @@ export function compactNumber(n: number): string {
 export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
 }
+
+/** 을/를 for a Korean word (or a trailing digit/latin letter read the Korean way). */
+export function eulReul(word: string): string {
+  const last = word.trim().slice(-1);
+  const code = last.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? "을" : "를";
+  return /[013678lmnLMN]$/.test(last) ? "을" : "를";
+}

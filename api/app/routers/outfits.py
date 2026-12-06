@@ -24,6 +24,8 @@ class GenerateReq(BaseModel):
     schedule: str | None = Field(None, max_length=100)
     moods: list[Literal["neat", "comfy", "dressy", "warm"]] = []
     temp_band: str | None = None
+    # The today page's answers to "조건을 풀어 볼까요?": same as the chat's 제외 조건 풀어줘 / 날씨는 신경 쓰지 마.
+    relax: list[Literal["exclusions", "weather"]] = Field(default_factory=list, max_length=2)
 
 
 class FeedbackReq(BaseModel):

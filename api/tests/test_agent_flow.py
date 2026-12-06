@@ -447,3 +447,17 @@ def test_today_stop_message_has_no_picked_note(h):
     r = h.client.post("/api/v1/outfits/generate", json={}).json()
     assert not r["outfits"] and "상의가 없어서" in r["message"]
     assert "골랐어요" not in r["message"]
+
+
+def test_today_relax_exclusions(h):
+    """Today page: when saved exclusions leave no top, the page can answer '제외 조건 풀어줘' (relax)."""
+    run(h.seed())
+    from app.domain import taxonomy as tx
+    tops = sorted({s for s, c in tx.SUBCATEGORY_TO_CATEGORY.items() if c == "top"})
+    attrs = {"style_tags": ["minimal"], "avoid": {"subcategories": tops, "colors": []}}
+    h.client.post("/api/v1/style-profiles", json={"attributes": attrs})
+    r = h.client.post("/api/v1/outfits/generate", json={}).json()
+    assert r["outfits"] == [] and r["ask"]["options"][0]["value"] == "제외 조건 풀어줘"
+    r2 = h.client.post("/api/v1/outfits/generate", json={"relax": ["exclusions"]}).json()
+    assert r2["outfits"] and r2["message"].startswith("빼기로 한 조건을 이번에만 풀고")
+    assert h.client.post("/api/v1/outfits/generate", json={"relax": ["anything"]}).status_code == 422

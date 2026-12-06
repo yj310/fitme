@@ -7,7 +7,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { RegionPicker } from "@/components/RegionPicker";
 import { Badge, Banner, Button, Card, CardTitle, Chip, EmptyState, PageHeader, Select, Spinner, inputCls, toggleIn } from "@/components/ui";
 import { ApiError, errorMessage, generateOutfits, getWeather, outfitFeedback, patchMe } from "@/lib/api";
-import { addDays, dayLabel, koreanDate, ymd } from "@/lib/format";
+import { addDays, dayLabel, eulReul, koreanDate, ymd } from "@/lib/format";
 import { TEMP_BANDS, TODAY_MOODS } from "@/lib/taxonomy";
 import type { FeedbackChip, GenerateRequest, MoodCode, OutfitCard, Region, TimeOfDay, TodayResult, Weather } from "@/lib/types";
 
@@ -33,6 +33,11 @@ interface Place {
   ny: number;
   code: string | null;
 }
+
+const RELAX_ANSWERS: Record<string, "exclusions" | "weather"> = {
+  "제외 조건 풀어줘": "exclusions",
+  "날씨는 신경 쓰지 마": "weather",
+};
 
 export default function TodayPage() {
   const { me, setMe } = useAuth();
@@ -248,7 +253,8 @@ export default function TodayPage() {
           )}
           {place && !changingRegion && !isHome && place.code && (
             <Button variant="subtle" className="self-start !px-1 text-xs underline" onClick={saveRegionAsHome} loading={savingRegion}>
-              {place.name}을 기본 지역으로 저장
+              {place.name}
+              {eulReul(place.name)} 기본 지역으로 저장
             </Button>
           )}
         </Card>
@@ -320,8 +326,33 @@ export default function TodayPage() {
           </div>
         ) : outfits.length === 0 ? (
           <div className="col-span-2 flex flex-col gap-3">
-            <MissingNotice missing={result.missing} count={0} />
-            {result.message && <p className="text-[13px] text-muted">{result.message}</p>}
+            {result.ask || result.message ? (
+              // Say why (e.g. "빼기로 한 조건 때문에 쓸 수 있는 상의가 없어요") and offer the same answers as the chat.
+              <Banner>
+                <span className="block">{result.ask?.question ?? result.message}</span>
+                {!!result.ask?.options.length && (
+                  <span className="mt-2 flex flex-wrap gap-2">
+                    {result.ask.options.map((o) => {
+                      const relax = RELAX_ANSWERS[o.value];
+                      return relax ? (
+                        <Button
+                          key={o.value}
+                          variant="ghost"
+                          className="!px-3 !py-1.5 text-xs"
+                          loading={busy === "generate"}
+                          onClick={() => run("generate", () => generateOutfits({ ...request(), relax: [relax] }))}
+                        >
+                          {o.label}
+                        </Button>
+                      ) : null;
+                    })}
+                  </span>
+                )}
+              </Banner>
+            ) : null}
+            {(result.missing?.length || !(result.ask || result.message)) && (
+              <MissingNotice missing={result.missing} count={0} />
+            )}
           </div>
         ) : (
           <>
