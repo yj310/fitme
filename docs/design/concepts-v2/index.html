@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FITME 디자인 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<style>
+/* VOICE: a product review board — the same FITME screens drawn six ways, switched by tabs.
+   IDEA: a design studio's comparison sheet; each tab is the app as it would ship.
+   PICTURE: the app itself, desktop frame first, then three phones.
+   COLOUR and TYPE: the board is plain white/cool grey; each design brings its own tokens.
+   LAYOUT: sticky design tabs, screen tabs, desktop frame, phone row. */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F3F4F6;color:#15171A;font:15px/1.5 'Pretendard Variable',Pretendard,system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+button{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #E3E5E8}
+.bar .in{max-width:1320px;margin:0 auto;padding:12px 24px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.bar .brand{font-weight:800;letter-spacing:.12em;margin-right:14px;white-space:nowrap}
+.dt{height:40px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:transparent;font-weight:600;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:#4B5058}
+.dt i{width:12px;height:12px;flex-shrink:0;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.dt[aria-selected=true]{background:#15171A;color:#fff}
+.dt:focus-visible,.st:focus-visible{outline:2px solid #3182F6;outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 80px;display:flex;flex-direction:column;gap:22px}
+.intro{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.intro h1{margin:0;font-size:32px;line-height:1.15;letter-spacing:-.02em}
+.intro p{margin:6px 0 0;color:#5A6069;max-width:40em;font-size:16px}
+.pal{display:flex;gap:6px}.pal i{width:28px;height:28px;flex-shrink:0;border-radius:8px;border:1px solid rgba(0,0,0,.1)}
+.screens{display:flex;gap:6px;flex-wrap:wrap}
+.st{height:38px;padding:0 14px;border-radius:10px;border:1px solid #DADDE2;background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;color:#3B4047}
+.st[aria-selected=true]{border-color:#15171A;box-shadow:inset 0 0 0 1px #15171A;color:#15171A}
+.label{font-size:13px;color:#6B7079;font-weight:600}
+.desk{border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(20,24,32,.12),0 2px 6px rgba(20,24,32,.06);border:1px solid #E1E4E8;background:#fff}
+#desk{position:relative;overflow:hidden}#desk>.app{width:1280px;height:auto;transform-origin:0 0}
+.chrome{height:36px;background:#EEF0F3;display:flex;align-items:center;gap:6px;padding:0 14px;border-bottom:1px solid #E1E4E8}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#CDD1D7}
+.chrome span{margin-left:12px;font-size:12px;color:#7A8089;background:#fff;border-radius:6px;padding:2px 12px}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;justify-items:center}
+.phone{width:100%;max-width:390px;height:780px;border-radius:44px;border:10px solid #15171A;overflow:hidden;background:#fff;box-shadow:0 18px 40px rgba(20,24,32,.16);position:relative}
+.cap{font-size:13px;color:#6B7079;text-align:center;margin-top:10px;font-weight:600}
+@media(max-width:1100px){.phones{grid-template-columns:1fr}}
+
+/* ───────── the app, themed by CSS variables set per design ───────── */
+.app{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;height:100%}
+.app h1,.app h2,.app h3{font-family:var(--head);font-weight:var(--hw);letter-spacing:var(--ht);margin:0;line-height:1.2;text-wrap:balance}
+.app p{margin:0;text-wrap:pretty}
+.app .mut{color:var(--muted)}
+.app svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.d{display:grid;grid-template-columns:var(--side,0) minmax(0,1fr);min-height:820px}
+.d.top{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--navbg);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:2px}
+.logo{font-family:var(--logo);font-weight:800;letter-spacing:var(--logot);font-size:20px;color:var(--ink)}
+.side .logo{padding:4px 12px 20px}
+.nv{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:var(--rb);color:var(--muted);font-weight:500;white-space:nowrap}
+.nv.on{background:var(--navon);color:var(--navonink);font-weight:700}
+.nv b{margin-left:auto;font-weight:600;font-size:13px;opacity:.7}
+.tn{display:flex;align-items:center;gap:6px;height:64px;padding:0 32px;border-bottom:1px solid var(--line);background:var(--navbg)}
+.tn .logo{margin-right:28px}
+.tn .nv{height:40px;padding:0 14px}
+.tn.center{justify-content:center}.tn.center .logo{position:absolute;left:32px}
+.tn .sp{flex:1}
+.tn.ul .nv{border-radius:0;background:none}.tn.ul .nv.on{box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink)}
+.icobtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--rb);color:var(--ink)}
+.main{padding:var(--pad);display:flex;flex-direction:column;gap:22px;max-width:var(--maxw);width:100%;margin:0 auto}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ph h1{font-size:var(--h1)}
+.ph .cnt{font-size:15px;color:var(--muted);margin-left:10px;font-family:var(--font);font-weight:500;letter-spacing:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--rb);font-weight:600;font-size:15px;white-space:nowrap;border:1px solid transparent;cursor:pointer;flex-shrink:0}
+.btn.sm{height:36px;padding:0 14px;font-size:14px}
+.btn.pri{background:var(--acc);color:var(--accink)}
+.btn.sec{background:var(--secbg);color:var(--ink);border-color:var(--secline)}
+.btn.gh{background:transparent;color:var(--ink)}
+.btn.block{width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--rc);border:1px solid var(--chipline);background:var(--chipbg);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.chip.on{background:var(--chipon);color:var(--chiponink);border-color:var(--chipon)}
+.chip small{font-size:12px;opacity:.65;font-weight:600}
+.card{background:var(--surf);border:var(--cardb);border-radius:var(--rcard);box-shadow:var(--cards);padding:var(--cpad)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+.inp,.sel{height:44px;width:100%;border-radius:var(--ri);border:var(--inb);background:var(--inbg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;padding:0 14px}
+.sel{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 14px center;text-overflow:ellipsis}
+.inp::placeholder{color:var(--muted)}
+.pic{background:var(--tile);overflow:hidden;border-radius:var(--rp)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+/* closet layouts */
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gg)}
+.it{display:flex;flex-direction:column;gap:8px}
+.it .pic{aspect-ratio:var(--ar)}
+.it .nm{font-weight:600;font-size:var(--nm);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it .sub{font-size:13px;color:var(--muted)}
+.it.boxed{background:var(--surf);border-radius:var(--rcard);padding:10px 10px 14px;border:var(--cardb);box-shadow:var(--cards)}
+.it .pic{position:relative}
+.tag{position:absolute;left:10px;top:10px;height:24px;padding:0 10px;border-radius:999px;background:var(--surf);color:var(--ink);font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.feature{grid-column:span 2;grid-row:span 2}
+.feature .pic{aspect-ratio:auto;height:100%}
+.feature .nm{font-family:var(--head);font-size:22px}
+.masonry{columns:var(--cols);column-gap:var(--gg)}
+.masonry .it{break-inside:avoid;margin-bottom:var(--gg)}
+.masonry .it:nth-child(5n+1) .pic{aspect-ratio:3/4.4}.masonry .it:nth-child(5n+2) .pic{aspect-ratio:1/1}.masonry .it:nth-child(5n+3) .pic{aspect-ratio:3/3.6}.masonry .it:nth-child(5n+4) .pic{aspect-ratio:4/5}.masonry .it:nth-child(5n) .pic{aspect-ratio:3/4.8}
+/* today */
+.today{display:grid;gap:20px;align-items:start}
+.today.split{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.today.stack{grid-template-columns:minmax(0,1fr) 340px}
+.today.hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.wx{display:flex;flex-direction:column;gap:14px}
+.wx .tmp{font-family:var(--head);font-size:56px;font-weight:var(--hw);line-height:1;letter-spacing:-.03em}
+.wx .row{display:flex;align-items:center;gap:12px}
+.wstrip{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:14px 18px;border-radius:var(--rcard);background:var(--fill)}
+.wstrip .tmp{font-size:30px;font-weight:var(--hw);font-family:var(--head);line-height:1}
+.ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.coll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--collg)}
+.coll .pic{aspect-ratio:var(--ar)}
+.herop{position:relative;border-radius:var(--rcard);overflow:hidden;aspect-ratio:4/5;background:var(--tile)}
+.herop img{width:100%;height:100%;object-fit:cover}
+.herop .ov{position:absolute;left:0;right:0;bottom:0;padding:24px;background:linear-gradient(transparent,rgba(0,0,0,.62));color:#fff}
+.herop .ov h2{font-size:28px;color:#fff}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.thumbs .pic{aspect-ratio:1/1}
+.score{font-family:var(--num);font-size:44px;font-weight:700;line-height:1;color:var(--scorec);letter-spacing:-.02em}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;font-size:13px;color:var(--muted)}
+.bars div{display:flex;flex-direction:column;gap:6px}.bars i{height:6px;border-radius:6px;background:var(--fill);display:block;overflow:hidden}.bars b{display:block;height:100%;background:var(--barc);border-radius:6px}
+.rs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.badge{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--accsoft);color:var(--acctext);font-size:12px;font-weight:700;white-space:nowrap}
+.alts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.alt{display:flex;gap:12px;align-items:center}
+.alt .pic{width:72px;height:72px;flex-shrink:0}
+.alt b{display:block;font-size:14px;line-height:1.35}
+/* chat */
+.chat{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.msgs{display:flex;flex-direction:column;gap:14px}
+.bub{max-width:80%;padding:12px 16px;border-radius:calc(var(--rcard) + 2px);line-height:1.55}
+.bub.me{align-self:flex-end;background:var(--bubme);color:var(--bubmeink);border-bottom-right-radius:6px}
+.bub.ai{align-self:flex-start;background:var(--bubai);border:var(--bubaib);border-bottom-left-radius:6px}
+.steps{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:var(--ri);background:var(--fill)}
+.steps span{display:flex;gap:8px;align-items:center}.steps svg{width:16px;height:16px;color:var(--good)}
+.cmp{display:flex;gap:10px;align-items:center}
+.res{display:flex;flex-direction:column;gap:14px}
+.ro{display:flex;gap:12px;align-items:center}
+.ro .pics{display:grid;grid-template-columns:repeat(2,40px);gap:4px}.ro .pic{width:40px;height:40px}
+.ro b{display:block;font-size:14px;line-height:1.35}
+/* import */
+.imp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pp{display:flex;flex-direction:column;gap:6px}
+.pp .pic{aspect-ratio:1/1;position:relative;outline:2px solid transparent;outline-offset:-2px}
+.pp.on .pic{outline-color:var(--acc)}
+.pp .mark{position:absolute;left:8px;top:8px;height:22px;padding:0 8px;border-radius:999px;background:var(--acc);color:var(--accink);font-size:11px;font-weight:700;display:flex;align-items:center}
+.seg{display:inline-flex;padding:3px;gap:3px;border-radius:calc(var(--rb) + 3px);background:var(--fill)}
+.seg span{height:30px;padding:0 10px;display:inline-flex;align-items:center;border-radius:var(--rb);font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg span.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.prod{display:flex;gap:14px;align-items:center}
+.prod .pic{width:64px;height:64px;flex-shrink:0}
+/* mobile */
+.m{height:100%;display:flex;flex-direction:column}
+.mh{height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:var(--mhb);background:var(--navbg)}
+.mh .logo{font-size:18px}
+.mb{flex:1;overflow-y:auto;scrollbar-width:none;padding:16px 18px 20px;display:flex;flex-direction:column;gap:16px}.mb::-webkit-scrollbar{display:none}
+.mb>*{flex-shrink:0}
+.mt{height:72px;flex-shrink:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--navbg);padding-bottom:10px}
+.mt a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted);font-weight:600}
+.mt a.on{color:var(--mton)}
+.m .grid{--cols:2}
+.m .masonry{columns:2}
+.m .h1m{font-size:24px}
+.m .today,.m .chat{grid-template-columns:1fr}
+.m .wx .tmp{font-size:44px}
+.m .bub{max-width:88%}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in" id="dtabs" role="tablist" aria-label="디자인 시안"><span class="brand">FITME 시안</span></div></div>
+<main class="wrap">
+  <section class="intro">
+    <div><h1 id="dname">시안</h1><p id="ddesc"></p></div>
+    <div class="pal" id="dpal" aria-label="주요 색"></div>
+  </section>
+  <div class="screens" id="stabs" role="tablist" aria-label="화면"></div>
+  <div class="label" id="slabel">PC 화면</div>
+  <div class="desk"><div class="chrome"><i></i><i></i><i></i><span>fitme.app</span></div><div id="desk"></div></div>
+  <div class="label">모바일 화면</div>
+  <div class="phones">
+    <div><div class="phone" id="m1"></div><div class="cap">옷장</div></div>
+    <div><div class="phone" id="m2"></div><div class="cap">오늘의 코디</div></div>
+    <div><div class="phone" id="m3"></div><div class="cap">대화</div></div>
+  </div>
+</main>
+<script>
+{
+const P = {
+  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+  closet: 'M12 7a2 2 0 1 1 2-2M12 7v2l8.5 5.2A1.5 1.5 0 0 1 19.7 17H4.3a1.5 1.5 0 0 1-.8-2.8L12 9',
+  sun: 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+  heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z',
+  user: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+  plus: 'M12 5v14M5 12h14',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  send: 'M5 12h14M13 6l6 6-6 6',
+  search: 'M20 20l-4.3-4.3M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',
+  rain: 'M16 14v5M8 14v5M12 16v5M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+};
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+
+const ITEMS = [
+  ['white-shirt', '화이트 옥스포드 셔츠', '상의 · 레귤러'],
+  ['navy-knit', '네이비 반팔 니트', '상의 · 슬림'],
+  ['black-slacks', '블랙 원턱 와이드 슬랙스', '하의 · 와이드'],
+  ['beige-trench-coat', '베이지 벨티드 트렌치코트', '아우터 · 오버'],
+  ['light-wide-denim', '연청 리본 와이드 데님', '하의 · 와이드'],
+  ['white-sneakers', '화이트 레더 스니커즈', '신발'],
+  ['ivory-knit', '아이보리 모헤어 루즈핏 니트', '상의 · 오버'],
+  ['navy-midi-dress', '네이비 더블 버튼 원피스', '원피스'],
+  ['sky-blue-shirt', '스카이블루 코튼 셔츠', '상의 · 레귤러'],
+  ['beige-cotton-pants', '베이지 밴딩 면바지', '하의 · 스트레이트'],
+  ['gray-sweatshirt', '그레이 레터링 맨투맨', '상의 · 레귤러'],
+  ['black-loafers', '블랙 크록 홀스빗 로퍼', '신발'],
+];
+const img = (f) => `<img src="img/${f}.webp" alt="" loading="lazy">`;
+const pic = (f, extra = '') => `<div class="pic">${img(f)}${extra}</div>`;
+const CATS = [['전체', 27], ['아우터', 5], ['상의', 9], ['하의', 7], ['원피스', 1], ['신발', 5], ['가방', 0], ['액세서리', 0]];
+
+/* Six directions. Every value is plain white or cool grey on the ground; colour lives in accents only. */
+const D = [
+  { id: 'studio', name: '스튜디오 화이트', desc: '패션 커머스처럼 흰 바탕과 큰 상품 사진. 둥근 모서리 없이 반듯하고, 검은 버튼 하나로 정리했어요.',
+    nav: 'top-center-ul', closet: 'grid', today: 'split', ar: '3/4', cols: 4,
+    v: { bg: '#FFFFFF', surf: '#FFFFFF', fill: '#F5F5F5', tile: '#F2F2F2', ink: '#111111', muted: '#7A7A7A', line: '#EBEBEB',
+      acc: '#111111', accink: '#FFFFFF', accsoft: '#F2F2F2', acctext: '#111111', good: '#111111',
+      font: "'Pretendard Variable',Pretendard,sans-serif", head: "'Pretendard Variable',Pretendard,sans-serif", logo: "'Pretendard Variable',Pretendard,sans-serif", num: "'Pretendard Variable',Pretendard,sans-serif",
+      hw: 700, ht: '-0.02em', logot: '.28em', h1: '24px', rb: '2px', ri: '2px', rc: '2px', rcard: '0px', rp: '0px',
+      cardb: '0', cards: 'none', cpad: '0px', pad: '36px 40px', maxw: '1240px', gg: '28px 16px', nm: '14px', collg: '2px',
+      navbg: '#FFFFFF', navon: 'transparent', navonink: '#111111', secbg: '#FFFFFF', secline: '#D6D6D6', chipbg: '#FFFFFF', chipline: '#E0E0E0', chipon: '#111111', chiponink: '#FFFFFF',
+      inb: '1px solid #DADADA', inbg: '#FFFFFF', scorec: '#111111', barc: '#111111', bubme: '#111111', bubmeink: '#FFFFFF', bubai: '#F5F5F5', bubaib: '0', mton: '#111111', mhb: '1px solid #EBEBEB', chevc: '#111111' } },
+  { id: 'clean', name: '클린 앱', desc: '누구나 쉽게 쓰는 서비스처럼. 회색 바탕 위 흰 카드, 큰 글자와 큰 버튼, 선명한 파랑 하나.',
+    nav: 'side', closet: 'boxed', today: 'stack', ar: '1/1', cols: 4,
+    v: { bg: '#F2F4F6', surf: '#FFFFFF', fill: '#F2F4F6', tile: '#F2F4F6', ink: '#191F28', muted: '#6B7684', line: '#E5E8EB',
+      acc: '#3182F6', accink: '#FFFFFF', accsoft: '#E8F3FF', acctext: '#1B64DA', good: '#3182F6',
+      font: "'Pretendard Variable',Pretendard,sans-serif", head: "'Pretendard Variable',Pretendard,sans-serif", logo: "'Pretendard Variable',Pretendard,sans-serif", num: "'Pretendard Variable',Pretendard,sans-serif",
+      hw: 700, ht: '-0.03em', logot: '.08em', h1: '28px', rb: '14px', ri: '12px', rc: '999px', rcard: '20px', rp: '14px',
+      cardb: '0', cards: 'none', cpad: '24px', pad: '32px 36px', maxw: '1180px', gg: '14px', nm: '15px', collg: '8px', side: '232px',
+      navbg: '#FFFFFF', navon: '#F2F4F6', navonink: '#191F28', secbg: '#E8F3FF', secline: 'transparent', chipbg: '#FFFFFF', chipline: '#E5E8EB', chipon: '#191F28', chiponink: '#FFFFFF',
+      inb: '0', inbg: '#F2F4F6', scorec: '#3182F6', barc: '#3182F6', bubme: '#3182F6', bubmeink: '#FFFFFF', bubai: '#FFFFFF', bubaib: '0', mton: '#191F28', mhb: '0', chevc: '#6B7684' } },
+  { id: 'editorial', name: '에디토리얼', desc: '하이엔드 매거진처럼. 흰 바탕에 검은 세리프 제목, 가는 선, 큰 사진 한 장이 화면을 이끌어요.',
+    nav: 'top-ul', closet: 'feature', today: 'hero', ar: '3/4', cols: 4,
+    v: { bg: '#FFFFFF', surf: '#FFFFFF', fill: '#F4F4F4', tile: '#EFEFEF', ink: '#0B0B0B', muted: '#6E6E6E', line: '#0B0B0B',
+      acc: '#0B0B0B', accink: '#FFFFFF', accsoft: '#F1F1F1', acctext: '#0B0B0B', good: '#0B0B0B',
+      font: "'Pretendard Variable',Pretendard,sans-serif", head: "'Noto Serif KR',serif", logo: "'Noto Serif KR',serif", num: "'Noto Serif KR',serif",
+      hw: 600, ht: '-0.01em', logot: '.04em', h1: '40px', rb: '0px', ri: '0px', rc: '0px', rcard: '0px', rp: '0px',
+      cardb: '0', cards: 'none', cpad: '0px', pad: '40px 48px', maxw: '1240px', gg: '32px 20px', nm: '15px', collg: '6px',
+      navbg: '#FFFFFF', navon: 'transparent', navonink: '#0B0B0B', secbg: 'transparent', secline: '#0B0B0B', chipbg: 'transparent', chipline: '#CFCFCF', chipon: '#0B0B0B', chiponink: '#FFFFFF',
+      inb: '1px solid #BDBDBD', inbg: '#FFFFFF', scorec: '#0B0B0B', barc: '#0B0B0B', bubme: '#0B0B0B', bubmeink: '#FFFFFF', bubai: '#F4F4F4', bubaib: '0', mton: '#0B0B0B', mhb: '1px solid #0B0B0B', chevc: '#0B0B0B' } },
+  { id: 'lookbook', name: '룩북 다크', desc: '어두운 화면에서 옷 사진이 빛나는 갤러리. 사진 크기를 섞어 룩북처럼 보여 줘요.',
+    nav: 'side', closet: 'masonry', today: 'hero', ar: '3/4', cols: 4,
+    v: { bg: '#0C0C0D', surf: '#161618', fill: '#1F1F22', tile: '#1C1C1F', ink: '#F4F4F5', muted: '#9C9CA3', line: '#26262A',
+      acc: '#F4F4F5', accink: '#0C0C0D', accsoft: '#232326', acctext: '#F4F4F5', good: '#7EE2B8',
+      font: "'Pretendard Variable',Pretendard,sans-serif", head: "'Pretendard Variable',Pretendard,sans-serif", logo: "'Pretendard Variable',Pretendard,sans-serif", num: "'Pretendard Variable',Pretendard,sans-serif",
+      hw: 700, ht: '-0.02em', logot: '.24em', h1: '28px', rb: '12px', ri: '12px', rc: '999px', rcard: '18px', rp: '12px',
+      cardb: '1px solid #26262A', cards: 'none', cpad: '22px', pad: '32px 36px', maxw: '1200px', gg: '14px', nm: '14px', collg: '6px', side: '220px',
+      navbg: '#0C0C0D', navon: '#1C1C1F', navonink: '#F4F4F5', secbg: '#1F1F22', secline: '#2E2E33', chipbg: 'transparent', chipline: '#2E2E33', chipon: '#F4F4F5', chiponink: '#0C0C0D',
+      inb: '1px solid #2E2E33', inbg: '#161618', scorec: '#7EE2B8', barc: '#7EE2B8', bubme: '#F4F4F5', bubmeink: '#0C0C0D', bubai: '#1C1C1F', bubaib: '0', mton: '#F4F4F5', mhb: '1px solid #26262A', chevc: '#9C9CA3' } },
+  { id: 'pop', name: '소프트 팝', desc: '흰 바탕에 선명한 인디고와 핑크 포인트. 알약 모양 버튼과 칩으로 가볍고 젊은 느낌.',
+    nav: 'top-pill', closet: 'tagged', today: 'split', ar: '1/1', cols: 4,
+    v: { bg: '#FFFFFF', surf: '#FFFFFF', fill: '#F3F2FA', tile: '#F3F2FA', ink: '#16132A', muted: '#6D6987', line: '#ECEAF4',
+      acc: '#4F3CF0', accink: '#FFFFFF', accsoft: '#EEEBFF', acctext: '#3B2AD0', good: '#4F3CF0',
+      font: "'Pretendard Variable',Pretendard,sans-serif", head: "'Pretendard Variable',Pretendard,sans-serif", logo: "'Pretendard Variable',Pretendard,sans-serif", num: "'Pretendard Variable',Pretendard,sans-serif",
+      hw: 800, ht: '-0.03em', logot: '.04em', h1: '30px', rb: '999px', ri: '14px', rc: '999px', rcard: '22px', rp: '18px',
+      cardb: '1px solid #ECEAF4', cards: '0 8px 24px rgba(40,30,120,.06)', cpad: '22px', pad: '32px 40px', maxw: '1200px', gg: '18px 14px', nm: '15px', collg: '8px',
+      navbg: '#FFFFFF', navon: '#EEEBFF', navonink: '#3B2AD0', secbg: '#FFFFFF', secline: '#DEDAF0', chipbg: '#F3F2FA', chipline: 'transparent', chipon: '#4F3CF0', chiponink: '#FFFFFF',
+      inb: '1px solid #E2DFF0', inbg: '#FFFFFF', scorec: '#FF4F86', barc: '#4F3CF0', bubme: '#4F3CF0', bubmeink: '#FFFFFF', bubai: '#F3F2FA', bubaib: '0', mton: '#4F3CF0', mhb: '0', chevc: '#6D6987' } },
+  { id: 'sage', name: '세이지 캄', desc: '차가운 회백색 바탕에 깊은 초록 하나. 부드러운 모서리와 넉넉한 여백으로 차분하게.',
+    nav: 'side', closet: 'grid', today: 'stack', ar: '4/5', cols: 4,
+    v: { bg: '#F6F8F7', surf: '#FFFFFF', fill: '#EEF2F0', tile: '#E9EEEB', ink: '#18201C', muted: '#5F6B65', line: '#E1E7E4',
+      acc: '#244F43', accink: '#FFFFFF', accsoft: '#E2EEE9', acctext: '#1D4339', good: '#244F43',
+      font: "'Pretendard Variable',Pretendard,sans-serif", head: "'Pretendard Variable',Pretendard,sans-serif", logo: "'Pretendard Variable',Pretendard,sans-serif", num: "'Pretendard Variable',Pretendard,sans-serif",
+      hw: 700, ht: '-0.02em', logot: '.18em', h1: '26px', rb: '12px', ri: '12px', rc: '10px', rcard: '18px', rp: '14px',
+      cardb: '1px solid #E1E7E4', cards: 'none', cpad: '24px', pad: '32px 36px', maxw: '1180px', gg: '22px 16px', nm: '15px', collg: '8px', side: '228px',
+      navbg: '#FFFFFF', navon: '#E2EEE9', navonink: '#1D4339', secbg: '#FFFFFF', secline: '#D3DCD8', chipbg: '#FFFFFF', chipline: '#D9E1DD', chipon: '#244F43', chiponink: '#FFFFFF',
+      inb: '1px solid #D9E1DD', inbg: '#FFFFFF', scorec: '#244F43', barc: '#244F43', bubme: '#244F43', bubmeink: '#FFFFFF', bubai: '#FFFFFF', bubaib: '1px solid #E1E7E4', mton: '#244F43', mhb: '1px solid #E1E7E4', chevc: '#5F6B65' } },
+];
+
+const chev = (c) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='${c.replace('#', '%23')}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
+const vars = (t) => Object.entries(t.v).map(([k, v]) => `--${k}:${v}`).join(';') + `;--ar:${t.ar};--cols:${t.cols};--chev:${chev(t.v.chevc)}`;
+
+const NAV = [['chat', '대화'], ['closet', '옷장'], ['sun', '오늘의 코디'], ['heart', '저장한 코디'], ['user', '내 프로필']];
+
+function shell(t, on, body) {
+  const links = NAV.map(([k, l]) => `<a class="nv ${l === on ? 'on' : ''}">${t.nav === 'side' ? ic(k) : ''}${l}${t.nav === 'side' && l === '옷장' ? '<b>27</b>' : ''}</a>`).join('');
+  if (t.nav === 'side') return `<div class="d"><nav class="side"><div class="logo">FITME</div>${links}</nav><div class="main">${body}</div></div>`;
+  const cls = t.nav === 'top-ul' ? 'ul' : t.nav === 'top-center-ul' ? 'ul' : '';
+  return `<div class="d top"><header class="tn ${cls}"><span class="logo">FITME</span>${links}<span class="sp"></span><a class="icobtn" aria-label="검색">${ic('search')}</a><a class="icobtn" aria-label="내 프로필">${ic('user')}</a></header><div class="main">${body}</div></div>`;
+}
+
+function closetItems(t, n, mobile) {
+  const list = ITEMS.slice(0, n);
+  if (t.closet === 'masonry') return `<div class="masonry">${list.map(([f, nm, s]) => `<div class="it">${pic(f)}<div class="nm">${nm}</div><div class="sub">${s}</div></div>`).join('')}</div>`;
+  if (t.closet === 'feature' && !mobile) return `<div class="grid">${list.map(([f, nm, s], i) => `<div class="it ${i === 0 ? 'feature' : ''}">${pic(f)}<div><div class="nm">${nm}</div><div class="sub">${s}</div></div></div>`).join('')}</div>`;
+  if (t.closet === 'boxed') return `<div class="grid">${list.map(([f, nm, s]) => `<div class="it boxed">${pic(f)}<div class="nm">${nm}</div><div class="sub">${s}</div></div>`).join('')}</div>`;
+  if (t.closet === 'tagged') return `<div class="grid">${list.map(([f, nm, s]) => `<div class="it">${pic(f, `<span class="tag">${s.split(' · ')[0]}</span>`)}<div class="nm">${nm}</div><div class="sub">${s.includes('·') ? s.split(' · ')[1] + ' 핏' : '사계절'}</div></div>`).join('')}</div>`;
+  return `<div class="grid">${list.map(([f, nm, s]) => `<div class="it">${pic(f)}<div class="nm">${nm}</div><div class="sub">${s}</div></div>`).join('')}</div>`;
+}
+
+const chipsRow = (scroll) => `<div class="chips ${scroll ? 'scroll' : ''}">${CATS.map(([c, n], i) => `<span class="chip ${i === 0 ? 'on' : ''}">${c}<small>${n}</small></span>`).join('')}<span class="chip">색·계절</span></div>`;
+
+function closet(t) {
+  return shell(t, '옷장', `
+    <div class="ph"><h1>옷장<span class="cnt">27벌</span></h1>
+      <div class="acts"><button class="btn sec">${ic('link')}쇼핑몰 주소로 가져오기</button><button class="btn pri">${ic('plus')}옷 등록</button></div></div>
+    ${chipsRow(false)}
+    ${closetItems(t, 12, false)}`);
+}
+
+const weatherCard = (t) => `
+  <div class="card wx">
+    <div class="row mut" style="font-size:13px;font-weight:600">${ic('rain')}서울특별시 중구 · 날씨 자동</div>
+    <div><div class="tmp">11°</div><p class="mut" style="margin-top:8px">최저 10° · 최고 12° · 흐림, 비 60%</p></div>
+    <label class="field">날짜<select class="sel"><option>오늘 · 12/7 (월)</option></select></label>
+    <label class="field">시간대<select class="sel"><option>하루 전체</option></select></label>
+    <label class="field">일정 · 상황<input class="inp" placeholder="예: 소개팅, 발표, 등산"></label>
+    <div class="chips"><span class="chip on">단정하게</span><span class="chip">편하게</span><span class="chip">꾸민 듯</span><span class="chip">따뜻하게</span></div>
+  </div>`;
+
+const outfitInfo = (t, big) => `
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="badge">추구미 · 자연스러운 미니멀</span><span class="score">86</span></div>
+    <h2 style="font-size:${big ? 30 : 22}px">네이비 니트에 블랙 와이드 슬랙스</h2>
+    <ul class="rs"><li>11° 쌀쌀한 날, 트렌치코트를 걸쳐 보온</li><li>뉴트럴 톤에 네이비 하나로 차분하게</li><li>비 소식이 있어 편한 스니커즈로</li></ul>
+    <div class="bars"><div>스타일 일치 90<i><b style="width:90%"></b></i></div><div>조화 84<i><b style="width:84%"></b></i></div><div>상황 76<i><b style="width:76%"></b></i></div><div>개인 선호 62<i><b style="width:62%"></b></i></div></div>
+    <div class="acts"><button class="btn pri sm">${ic('heart')}저장</button><button class="btn sec sm">상의 바꾸기</button><button class="btn gh sm">${ic('refresh')}다시 짜기</button></div>
+  </div>`;
+
+const alts = () => `<div class="alts">
+  <div class="alt">${pic('ivory-knit')}<div><b>아이보리 니트와 연청 데님</b><span class="mut" style="font-size:13px">81점 · 부드럽게</span></div></div>
+  <div class="alt">${pic('white-shirt')}<div><b>화이트 셔츠와 베이지 면바지</b><span class="mut" style="font-size:13px">78점 · 깔끔하게</span></div></div></div>`;
+
+const COL = ['beige-trench-coat', 'navy-knit', 'black-slacks', 'white-sneakers'];
+
+function today(t) {
+  let body;
+  if (t.today === 'hero') {
+    body = `<div class="today hero">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="herop">${img('navy-knit')}<div class="ov"><p style="font-size:13px;opacity:.85">오늘의 코디 · 11° 흐림</p><h2>네이비 니트에 블랙 와이드 슬랙스</h2></div></div>
+        <div class="thumbs">${COL.map((f) => pic(f)).join('')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">${outfitInfo(t, true)}<div class="card wx" style="gap:12px">${weatherCard(t).replace('<div class="card wx">', '<div>')}</div></div>
+    </div>`;
+  } else if (t.today === 'split') {
+    body = `<div class="wstrip"><span class="tmp">11°</span><span class="mut">흐림, 비 60% · 최저 10° · 최고 12°</span><span style="flex:1"></span>
+        <select class="sel" style="width:190px"><option>오늘 · 12/7 (월)</option></select><select class="sel" style="width:150px"><option>하루 전체</option></select></div>
+      <div class="today split"><div class="coll">${COL.map((f) => pic(f)).join('')}</div><div style="display:flex;flex-direction:column;gap:24px">${outfitInfo(t, true)}<div><p class="mut" style="font-size:13px;font-weight:600;margin-bottom:10px">다른 코디</p>${alts()}</div></div></div>`;
+  } else {
+    body = `<div class="today stack"><div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px"><div class="coll">${COL.map((f) => pic(f)).join('')}</div>${outfitInfo(t, false)}</div>
+        <div class="card"><p class="mut" style="font-size:13px;font-weight:600;margin-bottom:12px">다른 코디</p>${alts()}</div></div>${weatherCard(t)}</div>`;
+  }
+  return shell(t, '오늘의 코디', `<div class="ph"><h1>오늘의 코디</h1><div class="acts"><button class="btn pri">코디 새로 만들기</button></div></div>${body}`);
+}
+
+const STEPS = ['요청 이해 · 소개팅, 내일', '날씨 · 9° 맑음', '옷장 검색 · 후보 14벌', '점수 매기기 · 최고 88점'];
+const RES = [['ivory-knit', 'light-wide-denim', '1 · 아이보리 니트와 연청 데님', '88점 · 부드러운 인상'], ['white-shirt', 'black-slacks', '2 · 화이트 셔츠와 블랙 슬랙스', '84점 · 깔끔하게'], ['navy-midi-dress', 'black-loafers', '3 · 네이비 원피스와 로퍼', '81점 · 여성스럽게']];
+const msgs = (m) => `<div class="msgs">
+  <div class="bub me">내일 소개팅인데 너무 꾸민 티 안 나게 골라줘</div>
+  <div class="steps">${STEPS.map((s) => `<span>${ic('check')}${s}</span>`).join('')}</div>
+  <div class="bub ai">자연스럽게 단정한 느낌으로 3개 골랐어요. 1번은 니트로 부드럽게, 2번은 셔츠로 깔끔하게, 3번은 원피스로 여성스럽게 맞췄어요.</div>
+  <div class="chips ${m ? 'scroll' : ''}"><span class="chip">1번 좋아요</span><span class="chip">좀 더 따뜻하게</span><span class="chip">신발만 바꿔줘</span></div>
+  ${m ? '' : `<div class="cmp"><input class="inp" placeholder="예: 바지 빼고 다시 짜줘"><button class="btn pri">${ic('send')}보내기</button></div>`}</div>`;
+const results = () => `<div class="res">${RES.map(([a, b, nm, s]) => `<div class="ro"><div class="pics">${pic(a)}${pic(b)}</div><div><b>${nm}</b><span class="mut" style="font-size:13px">${s}</span></div></div>`).join('')}
+  <p class="mut" style="font-size:13px">옷장이 부족하면 무엇을 더 등록하면 좋은지 여기서 알려줘요.</p></div>`;
+
+function chat(t) {
+  return shell(t, '대화', `<div class="ph"><h1>스타일리스트에게 말하기</h1><div class="acts"><button class="btn gh sm">이전 대화</button><button class="btn sec sm">새 대화</button></div></div>
+    <div class="chat"><div class="card">${msgs(false)}</div><div class="card"><p class="mut" style="font-size:13px;font-weight:600;margin-bottom:14px">추천 코디</p>${results()}</div></div>`);
+}
+
+function importer(t) {
+  const ph = [['navy-knit', '대표', 'on'], ['ivory-knit', '같은 색', 'on'], ['gray-sweatshirt', '다른 색', 'on'], ['white-shirt', '', ''], ['sky-blue-shirt', '', ''], ['black-slacks', '', '']];
+  return shell(t, '옷장', `<div class="ph"><h1>쇼핑몰 주소로 가져오기</h1></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><label class="field">상품 페이지 주소</label>
+      <div class="cmp"><input class="inp" value="https://www.29cm.co.kr/products/4320432"><button class="btn pri">불러오기</button></div></div>
+    <div class="imp">
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="prod">${pic('navy-knit')}<div><p class="mut" style="font-size:13px">메리온 · 29cm.co.kr</p><b>젠트 셔츠 블라우스 2COLORS</b></div></div>
+        <p style="font-weight:700">산 옵션의 사진을 골라 주세요</p>
+        <div class="pg">${ph.map(([f, m, on]) => `<div class="pp ${on}"><div class="pic">${img(f)}${m ? `<span class="mark">${m}</span>` : ''}</div>${on ? `<span class="seg"><span class="${m === '다른 색' ? '' : 'on'}">상품</span><span class="${m === '다른 색' ? 'on' : ''}">모델</span></span>` : ''}</div>`).join('')}</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:18px">
+        <div class="field">색상<div class="chips"><span class="chip on">BLACK</span><span class="chip">CHARCOAL</span></div></div>
+        <div class="field">사이즈<div class="chips"><span class="chip">S</span><span class="chip on">M</span><span class="chip">L</span></div></div>
+        <div class="ctrl"><label class="field">카테고리<select class="sel"><option>상의</option></select></label><label class="field">세부 카테고리<select class="sel"><option>블라우스</option></select></label></div>
+        <p class="mut" style="font-size:13px">다음 단계에서 AI가 종류·색을 채우고, 확인한 뒤 저장해요.</p>
+        <div class="acts" style="justify-content:flex-end"><button class="btn gh">취소</button><button class="btn pri">사진 3장으로 등록</button></div>
+      </div>
+    </div>`);
+}
+
+/* phones */
+const MT = [['chat', '대화'], ['closet', '옷장'], ['sun', '오늘'], ['heart', '저장'], ['user', 'MY']];
+const mshell = (t, on, title, body) => `<div class="m"><div class="mh"><span class="logo">FITME</span><span style="display:flex;gap:4px"><a class="icobtn" aria-label="검색">${ic('search')}</a><a class="icobtn" aria-label="메뉴">${ic('menu')}</a></span></div>
+  <div class="mb">${title}${body}</div><nav class="mt">${MT.map(([k, l]) => `<a class="${l === on ? 'on' : ''}">${ic(k)}${l}</a>`).join('')}</nav></div>`;
+const mCloset = (t) => mshell(t, '옷장', `<div class="ph"><h1 class="h1m">옷장<span class="cnt">27벌</span></h1><button class="btn pri sm">${ic('plus')}등록</button></div>`, chipsRow(true) + closetItems(t, 6, true));
+const mToday = (t) => mshell(t, '오늘', `<div class="ph"><h1 class="h1m">오늘의 코디</h1><span class="mut" style="font-size:14px;font-weight:600">11° 흐림</span></div>`,
+  `<div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="coll">${COL.map((f) => pic(f)).join('')}</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:18px">네이비 니트에 블랙 와이드 슬랙스</h2><span class="score" style="font-size:30px">86</span></div>
+   <div class="acts"><button class="btn pri sm">${ic('heart')}저장</button><button class="btn sec sm">다시 짜기</button></div></div>
+   <div class="ctrl"><select class="sel"><option>오늘 · 12/7</option></select><select class="sel"><option>하루 전체</option></select></div>`);
+const mChat = (t) => mshell(t, '대화', `<div class="ph"><h1 class="h1m">대화</h1><button class="btn sec sm">새 대화</button></div>`,
+  msgs(true) + `<div class="cmp" style="margin-top:auto"><input class="inp" placeholder="메시지 입력"><button class="btn pri" aria-label="보내기" style="padding:0 14px">${ic('send')}</button></div>`);
+
+const SCREENS = [['closet', '옷장', closet], ['today', '오늘의 코디', today], ['chat', '대화', chat], ['import', '쇼핑몰 가져오기', importer]];
+let cur = D[0], scr = 'closet';
+
+function paint() {
+  const st = vars(cur);
+  document.getElementById('dname').textContent = cur.name;
+  document.getElementById('ddesc').textContent = cur.desc;
+  document.getElementById('dpal').innerHTML = ['bg', 'surf', 'ink', 'acc', 'scorec'].map((k) => `<i title="${k}" style="background:${cur.v[k]}"></i>`).join('');
+  const fn = SCREENS.find((s) => s[0] === scr)[2];
+  document.getElementById('desk').innerHTML = `<div class="app" style="${st}">${fn(cur)}</div>`;
+  fit();
+  document.getElementById('m1').innerHTML = `<div class="app" style="${st}">${mCloset(cur)}</div>`;
+  document.getElementById('m2').innerHTML = `<div class="app" style="${st}">${mToday(cur)}</div>`;
+  document.getElementById('m3').innerHTML = `<div class="app" style="${st}">${mChat(cur)}</div>`;
+  document.querySelectorAll('.dt').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === cur.id)));
+  document.querySelectorAll('.st').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === scr)));
+}
+
+const dt = document.getElementById('dtabs');
+D.forEach((t) => {
+  const b = document.createElement('button');
+  b.className = 'dt'; b.type = 'button'; b.dataset.id = t.id; b.setAttribute('role', 'tab');
+  b.innerHTML = `<i style="background:${t.v.acc}"></i>`;
+  b.append(t.name);
+  b.addEventListener('click', () => { cur = t; history.replaceState(null, '', '#' + t.id); paint(); window.scrollTo({ top: 0 }); });
+  dt.appendChild(b);
+});
+const stb = document.getElementById('stabs');
+SCREENS.forEach(([id, label]) => {
+  const b = document.createElement('button');
+  b.className = 'st'; b.type = 'button'; b.dataset.id = id; b.setAttribute('role', 'tab'); b.textContent = label;
+  b.addEventListener('click', () => { scr = id; paint(); });
+  stb.appendChild(b);
+});
+/* The desktop screen is always drawn at 1280px, then scaled to the frame, so it looks as shipped at any window width. */
+function fit() {
+  const box = document.getElementById('desk'), app = box.firstElementChild;
+  if (!app) return;
+  const k = Math.min(1, box.clientWidth / 1280);
+  app.style.transform = `scale(${k})`;
+  box.style.height = Math.ceil(app.offsetHeight * k) + 'px';
+}
+const deskObs = new ResizeObserver(fit);
+deskObs.observe(document.getElementById('desk'));
+const fromHash = () => { const h = location.hash.slice(1); cur = D.find((t) => t.id === h) || D[0]; paint(); };
+window.addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
