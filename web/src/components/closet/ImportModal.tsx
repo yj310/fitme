@@ -5,7 +5,7 @@ import { ApiError, errorMessage, importImage, importPage } from "@/lib/api";
 import { bookmarkletHref } from "@/lib/bookmarklet";
 import { cx } from "@/lib/format";
 import { colorFromOption } from "@/lib/taxonomy";
-import type { ImportedProduct } from "@/lib/types";
+import type { ImportedProduct, PhotoRole } from "@/lib/types";
 import { Banner, Button, Chip, Modal, TextInput } from "../ui";
 import type { ImportPrefill } from "./useUploadQueue";
 
@@ -24,13 +24,14 @@ export function ImportModal({
   open: boolean;
   initial: ImportedProduct | null;
   onClose: () => void;
-  onPicked: (file: File, prefill: ImportPrefill) => void;
+  onPicked: (file: File, prefill: ImportPrefill, photos: PickedPhotos) => void;
 }) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
   const [product, setProduct] = useState<ImportedProduct | null>(initial);
-  const [photo, setPhoto] = useState<string | null>(null);
+  // Picked photos in the order chosen; the first one not marked '다른 색' is the main photo.
+  const [picked, setPicked] = useState<Picked[]>([]);
   const [options, setOptions] = useState<Record<string, string>>({});
   const [adding, setAdding] = useState(false);
 
@@ -39,14 +40,14 @@ export function ImportModal({
   if (seen !== initial) {
     setSeen(initial);
     setProduct(initial);
-    setPhoto(null);
+    setPicked([]);
     setOptions({});
     setError(null);
   }
 
   const reset = () => {
     setProduct(null);
-    setPhoto(null);
+    setPicked([]);
     setOptions({});
     setError(null);
   };
@@ -62,7 +63,7 @@ export function ImportModal({
     try {
       const p = await importPage(full);
       setProduct(p);
-      setPhoto(null);
+      setPicked([]);
       setOptions({});
     } catch (e) {
       setError({ code: e instanceof ApiError ? e.code : "", message: errorMessage(e) });
@@ -72,14 +73,38 @@ export function ImportModal({
   };
 
   const photos = product ? photoChoices(product) : [];
+  const main = picked.find((p) => !p.other) ?? null;
+
+  const toggle = (url: string) =>
+    setPicked((list) =>
+      list.some((p) => p.url === url)
+        ? list.filter((p) => p.url !== url)
+        : list.length >= MAX_PICK
+          ? list
+          : [...list, { url, role: "product", other: false }],
+    );
+  const change = (url: string, patch: Partial<Picked>) =>
+    setPicked((list) => list.map((p) => (p.url === url ? { ...p, ...patch } : p)));
+  const makeMain = (url: string) =>
+    setPicked((list) => {
+      const it = list.find((p) => p.url === url);
+      return it ? [{ ...it, other: false }, ...list.filter((p) => p.url !== url)] : list;
+    });
 
   const add = async () => {
-    if (!product || !photo) return;
+    if (!product || !main) return;
     setAdding(true);
     setError(null);
     try {
-      const file = await importImage(photo, product.url);
-      const chosen = photos.find((p) => p.url === photo);
+      const ordered = [main, ...picked.filter((p) => p !== main)];
+      const files = await Promise.allSettled(ordered.map((p) => importImage(p.url, product.url)));
+      if (files[0].status === "rejected") throw files[0].reason;
+      // An extra photo the shop won't hand over is left out; the main one is required.
+      const extras = ordered.slice(1).flatMap((p, i) => {
+        const f = files[i + 1];
+        return f.status === "fulfilled" ? [{ file: f.value, role: p.role, other_color: p.other }] : [];
+      });
+      const chosen = photos.find((p) => p.url === main.url);
       const size = options["사이즈"] ?? "";
       const others = Object.entries(options)
         .filter(([k]) => k !== "사이즈")
@@ -89,12 +114,16 @@ export function ImportModal({
       const bracket = product.title.match(/\[([^\]]{1,30})\]\s*$/)?.[1] ?? "";
       const color =
         colorFromOption(options["색상"] ?? "") || colorFromOption(chosen?.label ?? "") || colorFromOption(bracket);
-      onPicked(file, {
-        brand: product.brand.slice(0, 40),
-        size_label: size.slice(0, 20),
-        memo: memo.slice(0, 200),
-        ...(color ? { color } : {}),
-      });
+      onPicked(
+        files[0].value,
+        {
+          brand: product.brand.slice(0, 40),
+          size_label: size.slice(0, 20),
+          memo: memo.slice(0, 200),
+          ...(color ? { color } : {}),
+        },
+        { mainRole: main.role, extras },
+      );
       reset();
       setUrl("");
       onClose();
@@ -155,27 +184,61 @@ export function ImportModal({
             </div>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-[13px] font-medium">산 옵션의 사진을 골라 주세요</legend>
+              <legend className="mb-1 text-[13px] font-medium">산 옵션의 사진을 골라 주세요</legend>
+              <p className="-mt-1 text-xs text-muted">
+                여러 장 골라도 돼요(최대 {MAX_PICK}장). 색이 다른 사진은 &lsquo;다른 색&rsquo;으로 표시하면 핏 참고로만 써요.
+              </p>
               <div className="grid grid-cols-4 gap-2">
-                {photos.map((p) => (
-                  <button
-                    key={p.url}
-                    type="button"
-                    aria-pressed={photo === p.url}
-                    onClick={() => setPhoto(p.url)}
-                    className={cx(
-                      "flex flex-col gap-1 rounded-[10px] border-2 p-1 text-left text-[11.5px]",
-                      photo === p.url ? "border-accent" : "border-transparent hover:border-line-strong",
-                    )}
-                  >
-                    <span className="block aspect-square overflow-hidden rounded-[8px] bg-tile">
-                      {/* Shop photos are shown straight from the shop, with no referrer. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.url} alt={p.label || "상품 사진"} referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-cover" />
-                    </span>
-                    {p.label && <span className="truncate px-0.5">{p.label}</span>}
-                  </button>
-                ))}
+                {photos.map((p) => {
+                  const sel = picked.find((x) => x.url === p.url);
+                  const isMain = main?.url === p.url;
+                  return (
+                    <div key={p.url} className="flex flex-col gap-1">
+                      <button
+                        type="button"
+                        aria-pressed={!!sel}
+                        aria-label={p.label || "상품 사진"}
+                        onClick={() => toggle(p.url)}
+                        className={cx(
+                          "relative flex flex-col gap-1 rounded-[10px] border-2 p-1 text-left text-[11.5px]",
+                          sel ? "border-accent" : "border-transparent hover:border-line-strong",
+                        )}
+                      >
+                        <span className="block aspect-square overflow-hidden rounded-[8px] bg-tile">
+                          {/* Shop photos are shown straight from the shop, with no referrer. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={p.url} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-cover" />
+                        </span>
+                        {sel && (
+                          <span className="absolute left-2 top-2 rounded bg-accent px-1.5 py-px text-[10.5px] font-semibold text-accent-ink">
+                            {isMain ? "대표" : sel.other ? "다른 색" : "같은 색"}
+                          </span>
+                        )}
+                        {p.label && <span className="truncate px-0.5">{p.label}</span>}
+                      </button>
+                      {sel && (
+                        <div className="flex flex-wrap items-center gap-1 px-0.5">
+                          <Chip on={sel.role === "product"} onClick={() => change(p.url, { role: "product" })} className="!px-2 !py-0.5 !text-[11px]">
+                            상품
+                          </Chip>
+                          <Chip on={sel.role === "model"} onClick={() => change(p.url, { role: "model" })} className="!px-2 !py-0.5 !text-[11px]">
+                            모델
+                          </Chip>
+                          {!isMain && (
+                            <Chip on={sel.other} onClick={() => change(p.url, { other: !sel.other })} className="!px-2 !py-0.5 !text-[11px]">
+                              다른 색
+                            </Chip>
+                          )}
+                          {!isMain && !sel.other && (
+                            <button type="button" className="text-[11px] text-muted underline" onClick={() => makeMain(p.url)}>
+                              대표로
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </fieldset>
 
@@ -207,12 +270,14 @@ export function ImportModal({
 
             {error && <Banner tone="danger">{error.message}</Banner>}
             <div className="flex items-center justify-end gap-2">
-              <span className="mr-auto text-xs text-muted">다음 단계에서 AI가 종류·색을 채우고, 확인 후 저장해요.</span>
+              <span className="mr-auto text-xs text-muted">
+                {picked.length && !main ? "색이 같은 사진을 한 장 이상 골라 주세요." : "다음 단계에서 AI가 종류·색을 채우고, 확인 후 저장해요."}
+              </span>
               <Button variant="ghost" onClick={onClose}>
                 취소
               </Button>
-              <Button onClick={() => void add()} loading={adding} disabled={!photo}>
-                이 옷 등록
+              <Button onClick={() => void add()} loading={adding} disabled={!main}>
+                {picked.length > 1 ? `사진 ${picked.length}장으로 등록` : "이 옷 등록"}
               </Button>
             </div>
           </>
@@ -222,6 +287,19 @@ export function ImportModal({
       </div>
     </Modal>
   );
+}
+
+const MAX_PICK = 6;
+
+interface Picked {
+  url: string;
+  role: "product" | "model";
+  other: boolean;
+}
+
+export interface PickedPhotos {
+  mainRole: PhotoRole;
+  extras: { file: File; role: PhotoRole; other_color: boolean }[];
 }
 
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL"];

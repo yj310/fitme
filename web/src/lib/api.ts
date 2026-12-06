@@ -22,6 +22,8 @@ import type {
   ItemList,
   ItemPatch,
   LearningLog,
+  PhotoRef,
+  PhotoRole,
   OutfitCard,
   Provider,
   Region,
@@ -122,7 +124,8 @@ export const getLearningLog = () => request<LearningLog>("GET", "/me/learning-lo
 // ── 옷장 ──
 export const getUploadUrl = (content_type: string) =>
   request<{ path: string; upload_url: string }>("POST", "/items/upload-url", { body: { content_type } });
-export const tagItem = (image_path: string) => request<TagResult>("POST", "/items/tag", { body: { image_path } });
+export const tagItem = (image_path: string, extra: { main_role?: PhotoRole; photos?: PhotoRef[] } = {}) =>
+  request<TagResult>("POST", "/items/tag", { body: { image_path, ...extra } });
 export const createItem = (body: ItemCreate) => request<Item>("POST", "/items", { body });
 export const listItems = (q: { category?: string; color?: string; season?: string; active?: "true" | "false" | "all" } = {}) =>
   request<ItemList>("GET", "/items", { query: q });

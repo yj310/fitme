@@ -254,8 +254,8 @@ export default function ClosetPage() {
         open={importOpen}
         initial={handedOver}
         onClose={() => setImportOpen(false)}
-        onPicked={(file, prefill) => {
-          queue.addFiles([file], prefill);
+        onPicked={(file, prefill, photos) => {
+          queue.addFiles([file], prefill, photos);
           setPanelOpen(true);
         }}
       />

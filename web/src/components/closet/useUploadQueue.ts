@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, QUOTA_MESSAGE, createItem, errorMessage, tagItem, uploadImage } from "@/lib/api";
 import { resizeForUpload } from "@/lib/image";
 import { autoName } from "@/lib/taxonomy";
-import type { Item, TagSuggestion } from "@/lib/types";
+import type { Item, PhotoRef, PhotoRole, TagSuggestion } from "@/lib/types";
 import { draftFromTags, emptyDraft, tagsChanged, type TagDraft } from "./TagForm";
 
 export const MAX_FILES = 10;
@@ -18,6 +18,15 @@ function withPrefill(draft: TagDraft, prefill: ImportPrefill): TagDraft {
   return next;
 }
 
+/** An extra photo of the same item (shop import or added by hand). */
+export interface ExtraPhoto {
+  file: File;
+  role: PhotoRole;
+  other_color: boolean;
+  previewUrl: string;
+  path: string | null;
+}
+
 export interface QueueEntry {
   id: string;
   previewUrl: string;
@@ -29,6 +38,9 @@ export interface QueueEntry {
   draft: TagDraft;
   /** Filled in from a shopping page (feedback #20); kept over the AI's suggestion. */
   prefill: ImportPrefill;
+  /** What the main photo shows (for the AI): a shop product photo by default. */
+  mainRole: PhotoRole;
+  extras: ExtraPhoto[];
   /** Tagging failed (or quota) → manual form. */
   taggingError: string | null;
   error: string | null;
@@ -69,8 +81,20 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
           update(next.id, { status: "upload_failed", error: errorMessage(e) });
           continue;
         }
+        // Extra photos: one that fails to upload is left out rather than failing the item.
+        const extras: ExtraPhoto[] = [];
+        for (const x of next.extras) {
+          try {
+            const { blob, contentType } = await resizeForUpload(x.file);
+            extras.push({ ...x, path: await uploadImage(blob, contentType) });
+          } catch {
+            URL.revokeObjectURL(x.previewUrl);
+          }
+        }
+        update(next.id, { extras });
+        entriesRef.current = entriesRef.current.map((e) => (e.id === next.id ? { ...e, extras } : e));
         try {
-          const r = await tagItem(path);
+          const r = await tagItem(path, { main_role: next.mainRole, photos: photoRefs(extras).slice(0, 4) });
           update(next.id, {
             status: "ready",
             path,
@@ -93,7 +117,11 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
   }, [update]);
 
   const addFiles = useCallback(
-    (files: FileList | File[], prefill: ImportPrefill = {}) => {
+    (
+      files: FileList | File[],
+      prefill: ImportPrefill = {},
+      photos: { mainRole?: PhotoRole; extras?: Omit<ExtraPhoto, "previewUrl" | "path">[] } = {},
+    ) => {
       const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
       if (!list.length) return;
       const active = entriesRef.current.filter((e) => !["saved", "skipped"].includes(e.status)).length;
@@ -110,6 +138,12 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
         confidence: {},
         draft: withPrefill(emptyDraft(), prefill),
         prefill,
+        mainRole: photos.mainRole ?? "product",
+        // extras belong to one item: only with a single photo
+        extras:
+          list.length === 1
+            ? (photos.extras ?? []).map((x) => ({ ...x, previewUrl: URL.createObjectURL(x.file), path: null }))
+            : [],
         taggingError: null,
         error: null,
       }));
@@ -159,6 +193,8 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
           memo: d.memo.trim() || null,
           tag_confidence: e.confidence,
           tag_source,
+          ...(e.extras.some((x) => x.path) ? { photos: photoRefs(e.extras) } : {}),
+          ...(e.mainRole !== "product" ? { main_role: e.mainRole } : {}),
         });
         update(id, { status: "saved" });
         onSaved(item);
@@ -171,7 +207,10 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
 
   const clearDone = useCallback(() => {
     for (const e of entriesRef.current) {
-      if (e.status === "saved" || e.status === "skipped") URL.revokeObjectURL(e.previewUrl);
+      if (e.status === "saved" || e.status === "skipped") {
+        URL.revokeObjectURL(e.previewUrl);
+        e.extras.forEach((x) => URL.revokeObjectURL(x.previewUrl));
+      }
     }
     entriesRef.current = entriesRef.current.filter((e) => e.status !== "saved" && e.status !== "skipped");
     setEntries(entriesRef.current);
@@ -186,3 +225,7 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
 }
 
 export type UploadQueue = ReturnType<typeof useUploadQueue>;
+
+function photoRefs(extras: ExtraPhoto[]): PhotoRef[] {
+  return extras.filter((x) => x.path).map((x) => ({ path: x.path!, role: x.role, other_color: x.other_color }));
+}

@@ -3,6 +3,7 @@
 import { Banner, Button, Spinner } from "../ui";
 import { TagForm } from "./TagForm";
 import type { UploadQueue } from "./useUploadQueue";
+import { photoLabel } from "./photoLabel";
 
 /** Right-side "새 옷 태그 확인 n / N" panel (spec 6.3 ③). */
 export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose?: () => void }) {
@@ -55,6 +56,20 @@ export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose
           </div>
         )}
       </div>
+
+      {current.extras.length > 0 && (
+        <ul className="grid grid-cols-4 gap-1.5" aria-label="함께 올린 사진">
+          {current.extras.map((x) => (
+            <li key={x.previewUrl} className="flex flex-col gap-0.5 text-[10.5px] text-muted">
+              <span className="block aspect-square overflow-hidden rounded-[8px] bg-tile">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={x.previewUrl} alt="" className="h-full w-full object-cover" />
+              </span>
+              <span className="truncate">{photoLabel(x.role, x.other_color)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {current.status === "upload_failed" ? (
         <>

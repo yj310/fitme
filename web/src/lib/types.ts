@@ -105,10 +105,27 @@ export interface TagSuggestion {
   warmth: 1 | 2 | 3;
 }
 
+/** Extra photos of one item. worn = the user wearing it (the AI's first reference); model/product = shop photos. */
+export type PhotoRole = "worn" | "model" | "product";
+
+export interface PhotoRef {
+  path: string;
+  role: PhotoRole;
+  /** A photo of another colour: fit reference only. */
+  other_color: boolean;
+}
+
+export interface ItemPhoto extends PhotoRef {
+  url: string | null;
+}
+
 export interface Item extends TagSuggestion {
   id: string;
   image_path: string | null;
   image_url: string | null;
+  photos: ItemPhoto[];
+  /** What the main photo shows. */
+  main_role: PhotoRole;
   name: string;
   brand: string | null;
   size_label: string | null;
@@ -127,9 +144,11 @@ export interface ItemCreate extends TagSuggestion {
   memo?: string | null;
   tag_confidence?: Record<string, number>;
   tag_source: "ai" | "user_edited" | "manual";
+  photos?: PhotoRef[];
+  main_role?: PhotoRole;
 }
 
-export type ItemPatch = Partial<Omit<ItemCreate, "image_path">> & { is_active?: boolean };
+export type ItemPatch = Partial<Omit<ItemCreate, "image_path">> & { is_active?: boolean; image_path?: string };
 
 export interface ItemCounts {
   all: number;
