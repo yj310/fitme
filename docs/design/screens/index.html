@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FITME 레이아웃 시안</title>
+<title>FITME 화면 시안</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* VOICE: a layout review board for one look (Studio White), four ways to arrange it.
+/* VOICE: a screen-by-screen choice board for Studio White: 2–3 options per remaining screen.
    IDEA: a studio's comparison sheet; each tab is the app as it would ship, menu on top or on the left.
    PICTURE: the app screen itself, drawn at 1280px and scaled to the window.
    COLOUR and TYPE: white, black, hairline greys; Pretendard only.
@@ -200,18 +200,142 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
 .step .no{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .step.done .no{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+
+/* ───────── page chrome for screen-by-screen choice ───────── */
+.st2{height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;font-weight:600;white-space:nowrap;cursor:pointer;color:#4B5058}
+.st2[aria-selected=true]{background:#15171A;color:#fff}
+.st2.done::after{content:"확정";margin-left:6px;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:#E4F4EA;color:#1E7A46}
+.st2[aria-selected=true].done::after{background:rgba(255,255,255,.2);color:#fff}
+.chosen{display:flex;gap:8px;flex-wrap:wrap}
+.chosen span{font-size:13px;font-weight:600;background:#fff;border:1px solid #E3E5E8;border-radius:999px;padding:6px 12px;color:#3B4047}
+/* ───────── welcome ───────── */
+.wl{min-height:840px;display:grid}
+.wl.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;background:#fff;min-height:840px}
+.mosaic .pic{height:100%}
+.signin{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:64px 72px}
+.signin h1{font-size:34px;line-height:1.25}
+.feat{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:15px}
+.feat li{display:flex;gap:10px;align-items:flex-start}.feat svg{margin-top:2px}
+.kakao{height:52px;border:0;border-radius:6px;background:#FEE500;color:#191600;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;cursor:pointer}
+.kakao i{width:20px;height:20px;border-radius:50%;background:#191600;display:block;-webkit-mask:radial-gradient(circle,#000 60%,transparent 61%)}
+.fine{font-size:12px;color:var(--muted);line-height:1.6}
+.wl.center{place-items:center;padding:56px}
+.wl.center .box{max-width:460px;width:100%;display:flex;flex-direction:column;gap:22px;text-align:center;align-items:center}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;width:100%;max-width:980px}
+.strip .pic{aspect-ratio:3/4}
+.wl.hero{position:relative}
+.wl.hero .bgimg{position:absolute;inset:0}
+.wl.hero .bgimg img{width:100%;height:100%;object-fit:cover}
+.wl.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.15))}
+.wl.hero .copy{position:relative;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:80px;max-width:560px}
+.wl.hero .copy h1{font-size:44px;color:#fff}
+.wl.hero .fine{color:rgba(255,255,255,.75)}
+/* ───────── onboarding ───────── */
+.ob{min-height:840px;display:flex;flex-direction:column}
+.obh{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid var(--line)}
+.prog{height:3px;background:var(--line)}.prog b{display:block;height:100%;background:var(--ink)}
+.obb{flex:1;padding:44px 40px;max-width:1040px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.obf{border-top:1px solid var(--line);padding:16px 40px;display:flex;justify-content:space-between;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.tile .pic{aspect-ratio:4/5}
+.tile.on .pic{outline:2px solid var(--ink);outline-offset:-2px}
+.tile .tt{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.tile .tt i{width:20px;height:20px;border:1px solid #BDBDBD;display:block}
+.tile.on .tt i{background:var(--ink);border-color:var(--ink)}
+.tile p{font-size:13px;color:var(--muted)}
+.obside{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:840px}
+.obl{border-right:1px solid var(--line);padding:32px 28px;display:flex;flex-direction:column;gap:6px}
+.obl .s{display:flex;gap:12px;align-items:center;height:48px;color:var(--muted);font-weight:500}
+.obl .s i{width:24px;height:24px;border-radius:50%;border:1px solid #BDBDBD;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.obl .s.done i{background:var(--ink);color:#fff;border-color:var(--ink)}
+.obl .s.on{color:var(--ink);font-weight:700}.obl .s.on i{border:2px solid var(--ink);color:var(--ink);font-weight:700}
+.sumbox{border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px;position:sticky;top:24px}
+/* ───────── upload review ───────── */
+.drawer{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:760px}
+.dim{position:relative}.dim::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.55)}
+.dr{border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px;background:#fff}
+.q3{display:grid;grid-template-columns:120px minmax(0,1fr) 360px;gap:24px;align-items:start}
+.ql{display:flex;flex-direction:column;gap:8px}
+.ql .qi{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ql .qi .pic{aspect-ratio:1/1}
+.ql .qi.on .pic{outline:2px solid var(--ink);outline-offset:-2px}
+.ql .qi.on{color:var(--ink);font-weight:700}
+.form{display:flex;flex-direction:column;gap:14px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.conf{font-size:11px;font-weight:700;color:#9A5A0E;background:#FBEEDC;padding:1px 6px;margin-left:6px}
+.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rc{border:1px solid var(--line);display:flex;flex-direction:column}
+.rc .pic{aspect-ratio:4/3}
+.rc .b{padding:14px;display:flex;flex-direction:column;gap:10px}
+.rc.warn{border-color:#E0A458}
+/* ───────── item detail ───────── */
+.modalbg{min-height:840px;position:relative}
+.modalbg>.under{filter:blur(1px);opacity:.35;pointer-events:none}
+.modal{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:880px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.25);border:1px solid var(--line)}
+.mhd{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line)}
+.mbd{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;padding:24px}
+.gal{display:flex;flex-direction:column;gap:8px}
+.gal .main{aspect-ratio:3/4}
+.gal .th{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gal .th .pic{aspect-ratio:1/1}
+.gal .th .r{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.side-drawer{position:absolute;right:0;top:0;bottom:0;width:460px;background:#fff;border-left:1px solid var(--ink);box-shadow:-20px 0 50px rgba(0,0,0,.12);padding:24px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.crumb{font-size:13px;color:var(--muted)}
+.dpg{display:grid;grid-template-columns:400px minmax(0,1fr);gap:48px;align-items:start}
+/* ───────── saved ───────── */
+.sv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 16px}
+.svc{display:flex;flex-direction:column;gap:10px}
+.svc .p2{gap:2px}
+.svc h3{font-size:15px;line-height:1.35}
+.svr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.tlg h3{font-size:15px;margin:8px 0 12px}
+.tlrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tlc{border:1px solid var(--line);padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.tlc .p2{width:96px}
+/* ───────── profile ───────── */
+.pf3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.box{border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:14px}
+.box h3{font-size:16px}
+.stc{display:flex;gap:14px;align-items:center}
+.stc .p2{width:88px}
+.log{display:flex;flex-direction:column}
+.log div{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px}
+.log span{color:var(--muted);font-size:13px}
+.sub2{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;align-items:start}
+.subnav{display:flex;flex-direction:column}
+.subnav a{height:44px;display:flex;align-items:center;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
+.subnav a.on{color:var(--ink);font-weight:700}
+.phero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.avatar{width:88px;height:88px;border-radius:50%;background:var(--tile)}
+.stats{display:flex;gap:32px}
+.stats div{display:flex;flex-direction:column}.stats b{font-size:26px;line-height:1.1}.stats span{font-size:13px;color:var(--muted)}
+/* ───────── settings ───────── */
+.prov{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.plogo{width:40px;height:40px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.st-ok{font-size:12px;font-weight:700;padding:3px 8px;background:var(--fill)}
+/* ───────── feedback ───────── */
+.fbfab{position:absolute;right:28px;bottom:28px;height:48px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pop{position:absolute;right:28px;bottom:92px;width:380px;background:#fff;border:1px solid var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.18);padding:20px;display:flex;flex-direction:column;gap:12px}
+.ta{min-height:96px;width:100%;border:1px solid #DADADA;padding:12px 14px;font-size:15px;resize:none;border-radius:2px}
+.edge{position:absolute;right:0;top:300px;writing-mode:vertical-rl;background:var(--ink);color:#fff;padding:14px 10px;font-weight:700;font-size:14px;letter-spacing:.1em}
+.fbmodal{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:760px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.25);border:1px solid var(--line)}
+.fbgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+.fbgrid>div{padding:22px;display:flex;flex-direction:column;gap:12px}
+.fbgrid>div+div{border-left:1px solid var(--line);background:var(--fill)}
+.post{background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.post .stt{font-size:11px;font-weight:700;color:#1E7A46}
 </style>
 </head>
 <body>
-<div class="bar"><div class="in" id="ptabs" role="tablist" aria-label="레이아웃 시안"><span class="brand">FITME 레이아웃</span></div></div>
+<div class="bar"><div class="in" id="ptabs" role="tablist" aria-label="화면"><span class="brand">FITME 화면</span></div></div>
 <main class="wrap">
   <section class="intro"><h1 id="pname"></h1><p id="pdesc"></p></section>
-  <div class="ctl">
-    <div class="grp"><span>메뉴 위치</span><div class="sg" id="navsg"><button type="button" data-v="top">위쪽</button><button type="button" data-v="side">왼쪽 세로</button></div></div>
-    <div class="grp"><span>화면</span><div class="sg" id="scrsg"><button type="button" data-v="closet">옷장</button><button type="button" data-v="today">오늘의 코디</button><button type="button" data-v="chat">대화</button><button type="button" data-v="import">쇼핑몰 가져오기</button></div></div>
-  </div>
+  <div class="chosen"><span>확정 · 메뉴 위쪽</span><span>옷장 비교형</span><span>오늘의 코디 툴바형</span><span>대화 비교형</span><span>쇼핑몰 가져오기 상세 패널형</span></div>
+  <div class="ctl"><div class="grp"><span>안</span><div class="sg" id="optsg"></div></div></div>
+  <p class="note" id="odesc"></p>
   <div class="desk"><div class="chrome"><i></i><i></i><i></i><span>fitme.app</span></div><div id="desk"></div></div>
-  <div class="note" id="pnote"></div>
 </main>
 <script>
 {
@@ -386,17 +510,155 @@ const IMPORT = [
   () => head('쇼핑몰 주소로 가져오기', '', '') + urlRow + `<div class="md" style="grid-template-columns:minmax(0,1fr) 360px"><div style="display:flex;flex-direction:column;gap:16px">${prod}<b>산 옵션의 사진을 골라 주세요</b>${photoGrid(8, 4)}</div><aside class="dp" style="gap:20px">${opts}${impActs}</aside></div>`,
 ];
 
-const PROPS = [
-  { name: '시안 1 · 툴바형', desc: '화면 위쪽에 정보와 도구를 한 줄로 모으고, 아래는 내용만. 가장 쇼핑몰다운 기본형이에요.',
-    note: '<b>옷장</b>: 카테고리 밑줄 탭 + 필터·정렬·보기 방식 한 줄. <b>오늘의 코디</b>: 날씨·조건을 한 줄로 두고 추천 1과 대안 2개를 한 화면에 세로로. 옷 사진은 작게(112px·84px). <b>대화</b>: 왼쪽 대화, 오른쪽 추천 목록. <b>가져오기</b>: 사진 고르기와 옵션을 좌우로.' },
-  { name: '시안 2 · 왼쪽 패널형', desc: '조건과 필터를 왼쪽 칸에 세워 두는 배치. 쇼핑몰의 필터 사이드바처럼 고르면서 바로 결과를 봐요.',
-    note: '<b>옷장</b>: 왼쪽 필터(카테고리·색·계절·상태) + 오른쪽 결과. <b>오늘의 코디</b>: 왼쪽에 날씨·날짜·일정·분위기, 오른쪽에 코디 3개 목록과 선택한 코디. <b>대화</b>: 추천을 대화 흐름 안에 목록으로. <b>가져오기</b>: 1·2·3 단계로.' },
-  { name: '시안 3 · 비교형', desc: '여러 개를 나란히 놓고 비교하는 배치. 옷장은 카테고리별 선반, 코디는 3개를 옆으로 나란히.',
-    note: '<b>옷장</b>: 아우터·상의·하의 선반으로 나눠 보기. <b>오늘의 코디</b>: 코디 3개를 같은 크기 카드로 나란히 비교. <b>대화</b>: 가운데 한 줄 대화, 추천은 카드 3장. <b>가져오기</b>: 가운데 한 줄 흐름.' },
-  { name: '시안 4 · 상세 패널형', desc: '목록에서 고르면 오른쪽에 자세히 보이는 배치. 정보를 많이 보면서도 화면을 옮기지 않아요.',
-    note: '<b>옷장</b>: 목록·격자에서 고르면 오른쪽에 옷 정보와 이 옷으로 만든 코디. <b>오늘의 코디</b>: 왼쪽 코디 목록, 오른쪽에 고른 코디 자세히. <b>대화</b>: 오른쪽에 고른 추천 자세히. <b>가져오기</b>: 오른쪽 패널에 옵션.' },
+
+
+S.nav = 'top';
+const check = ic('check');
+const tick = (on) => `<i class="${on ? 'on' : ''}"></i>`;
+
+/* ───── 시작 · 로그인 (logged out: no app menu) ───── */
+const welcomeCopy = `<span class="logo">FITME</span><h1>내 옷장으로 오늘 입을 옷을<br>같이 골라드려요</h1>
+  <ul class="feat"><li>${check}내 옷 사진을 올리면 AI가 태그를 정리해요</li><li>${check}상황·날씨·추구미에 맞춰 코디 3개를 골라요</li><li>${check}“슬랙스 빼줘” 한마디로 다시 짜요</li></ul>
+  <button class="kakao" type="button"><i></i>카카오로 계속하기</button>
+  <p class="fine">옷 사진과 선택 입력한 신체 정보는 코디 추천에만 사용해요. 설정에서 언제든 전부 삭제할 수 있어요.</p>`;
+const WELCOME = [
+  { n: '안 A · 사진 + 로그인 반반', d: '왼쪽은 옷 사진 모자이크, 오른쪽은 로그인. 서비스가 무엇인지 사진으로 바로 보여요.',
+    f: () => `<div class="wl split"><div class="mosaic">${['beige-trench-coat', 'navy-knit', 'light-wide-denim', 'white-sneakers', 'ivory-knit', 'black-loafers'].map((f) => pic(f)).join('')}</div><div class="signin">${welcomeCopy}</div></div>` },
+  { n: '안 B · 가운데 정렬', d: '흰 화면 가운데에 문구와 버튼만. 아래에 옷 사진 한 줄. 가장 깔끔해요.',
+    f: () => `<div class="wl center"><div class="box">${welcomeCopy.replace('<ul class="feat">', '<ul class="feat" style="align-items:center">')}</div><div class="strip">${['white-shirt', 'navy-knit', 'black-slacks', 'beige-trench-coat', 'light-wide-denim', 'white-sneakers'].map((f) => pic(f)).join('')}</div></div>` },
+  { n: '안 C · 큰 사진 배경', d: '화면 가득 코디 사진 위에 문구와 버튼. 패션 브랜드 첫 화면 같은 인상.',
+    f: () => `<div class="wl hero"><div class="bgimg">${img('beige-trench-coat')}</div><div class="shade"></div><div class="copy">${welcomeCopy.replace('<span class="logo">', '<span class="logo" style="color:#fff">')}</div></div>` },
 ];
-const SCR = { closet: [CLOSET, '옷장'], today: [TODAY, '오늘의 코디'], chat: [CHAT, '대화'], import: [IMPORT, '옷장'] };
+
+/* ───── 온보딩 ───── */
+const STY = [['미니멀', '군더더기 없이 단정하게', 'white-shirt', 1], ['캐주얼', '편하고 자연스럽게', 'gray-sweatshirt', 0], ['오피스', '깔끔한 출근룩', 'black-slacks', 1], ['프렌치 시크', '힘 뺀 듯 세련되게', 'beige-trench-coat', 0], ['스트릿', '넉넉하고 개성 있게', 'light-wide-denim', 0], ['페미닌', '부드럽고 여성스럽게', 'navy-midi-dress', 0], ['클래식', '오래가는 기본 아이템', 'black-loafers', 0], ['빈티지', '따뜻하고 레트로하게', 'ivory-knit', 0]];
+const tiles = (cols = 4) => `<div class="tiles" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${STY.map(([t, d, f, on]) => `<div class="tile ${on ? 'on' : ''}">${pic(f)}<div class="tt">${t}<i></i></div><p>${d}</p></div>`).join('')}</div>`;
+const obTitle = `<div><span class="cap">3 / 5 · 추구미</span><h1 style="font-size:28px;margin-top:6px">어떤 스타일을 좋아하세요?</h1><p class="mut" style="margin-top:6px">최대 3개까지 골라 주세요. 나중에 내 프로필에서 바꿀 수 있어요.</p></div>`;
+const STEPS5 = ['성별', '좋아하는 핏', '추구미', '색', '신체 정보'];
+const ONBOARD = [
+  { n: '안 A · 한 단계씩 (위 진행 막대)', d: '한 화면에 질문 하나. 위쪽 진행 막대와 아래 이전·다음 버튼. 가장 익숙한 가입 흐름이에요.',
+    f: () => `<div class="ob"><div class="obh"><span class="logo">FITME</span><a class="mut" style="font-size:14px;font-weight:600">나중에 하기</a></div><div class="prog"><b style="width:60%"></b></div>
+      <div class="obb">${obTitle}${tiles(4)}</div><div class="obf"><button class="btn sec">이전</button><span class="cap">2개 골랐어요</span><button class="btn pri">다음</button></div></div>` },
+  { n: '안 B · 왼쪽 단계 목록', d: '왼쪽에 5단계가 다 보이고, 지난 단계로 바로 돌아갈 수 있어요.',
+    f: () => `<div class="obside"><aside class="obl"><span class="logo" style="margin-bottom:28px">FITME</span>${STEPS5.map((s, i) => `<div class="s ${i < 2 ? 'done' : i === 2 ? 'on' : ''}"><i>${i < 2 ? '✓' : i + 1}</i>${s}</div>`).join('')}
+      <p class="fine" style="margin-top:auto">입력한 정보는 코디 추천에만 써요.</p></aside><div class="ob"><div class="obb" style="max-width:none">${obTitle}${tiles(4)}</div><div class="obf"><button class="btn sec">이전</button><button class="btn pri">다음</button></div></div></div>` },
+  { n: '안 C · 한 페이지 + 요약', d: '모든 질문을 한 페이지에 내려 가며 답하고, 오른쪽에 고른 내용이 쌓여요.',
+    f: () => `<div class="ob"><div class="obh"><span class="logo">FITME</span><span class="cap">가입 정보 · 약 1분</span></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;padding:36px 40px;align-items:start"><div style="display:flex;flex-direction:column;gap:30px">
+        <section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:18px">성별</h2><div class="chips"><span class="chip on">여성</span><span class="chip">남성</span></div></section>
+        <section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:18px">좋아하는 핏</h2><div class="chips"><span class="chip">슬림</span><span class="chip on">레귤러</span><span class="chip">세미오버</span><span class="chip">오버</span></div></section>
+        <section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:18px">추구미 <span class="mut" style="font-weight:500;font-size:14px">최대 3개</span></h2>${tiles(4)}</section></div>
+        <aside class="sumbox"><b>고른 내용</b><dl class="kv"><dt>성별</dt><dd>여성</dd><dt>핏</dt><dd>레귤러</dd><dt>추구미</dt><dd>미니멀 · 오피스</dd><dt>색</dt><dd class="mut">아직 안 골랐어요</dd></dl><button class="btn pri" style="width:100%">이대로 시작하기</button></aside></div></div>` },
+];
+
+/* ───── 옷 등록 · 태그 확인 ───── */
+const Q = ['navy-knit', 'white-shirt', 'light-wide-denim', 'black-loafers', 'gray-sweatshirt'];
+const tagForm = (full) => `<div class="form"><div class="row2"><label class="field">카테고리<select class="sel"><option>상의</option></select></label><label class="field">세부 종류<select class="sel"><option>반팔 니트</option></select></label></div>
+  <div class="row2"><label class="field">색<select class="sel"><option>네이비</option></select></label><label class="field"><span>핏<span class="conf">확인 필요</span></span><select class="sel"><option>슬림</option></select></label></div>
+  <div class="field">계절<div class="chips"><span class="chip on">봄</span><span class="chip">여름</span><span class="chip on">가을</span><span class="chip">겨울</span></div></div>
+  ${full ? `<div class="field">스타일<div class="chips"><span class="chip on">미니멀</span><span class="chip on">오피스</span><span class="chip">캐주얼</span></div></div><label class="field">이름<input class="inp" value="네이비 반팔 니트"></label>` : '<a class="cap">더 보기 (패턴·스타일·격식·보온·이름·브랜드)</a>'}</div>`;
+const UPLOAD = [
+  { n: '안 A · 오른쪽 패널에서 한 장씩', d: '옷장 위에 오른쪽 패널이 열리고 한 장씩 확인해요. 지금 앱과 같은 흐름을 스튜디오 화이트로.',
+    f: () => frame('옷장', `<div class="drawer" style="margin:-32px -40px -48px"><div class="dim" style="padding:32px 40px">${CLOSET[2]()}</div>
+      <aside class="dr"><div style="display:flex;justify-content:space-between;align-items:center"><b>새 옷 태그 확인</b><span class="cap">1 / 5</span></div>${pic('navy-knit').replace('class="pic"', 'class="pic" style="aspect-ratio:1/1"')}${tagForm(false)}
+      <div class="row2"><button class="btn sec">이 사진 빼기</button><button class="btn pri">이대로 저장</button></div><button class="btn gh sm">확인한 걸로 치고 남은 5장 모두 저장</button></aside></div>`) },
+  { n: '안 B · 전용 화면 (목록 + 큰 사진 + 정보)', d: '올린 사진 목록, 큰 사진, 태그 입력을 한 화면에. 여러 장을 차례로 확인하기 좋아요.',
+    f: () => frame('옷장', head('새 옷 등록', '5장', '<button class="btn gh">나중에 하기</button><button class="btn pri">5장 모두 저장</button>') + `<div class="q3">
+      <div class="ql">${Q.map((f, i) => `<div class="qi ${i === 0 ? 'on' : ''}">${pic(f)}${i === 0 ? '확인 중' : i < 3 ? 'AI 태그 완료' : 'AI 태그 중'}</div>`).join('')}</div>
+      <div class="pic" style="aspect-ratio:3/4">${img('navy-knit')}</div>
+      <div style="display:flex;flex-direction:column;gap:16px"><div><span class="cap">1 / 5 · AI가 채웠어요</span><h2 style="font-size:20px;margin-top:4px">네이비 반팔 니트</h2></div>${tagForm(true)}<div class="row2"><button class="btn sec">이 사진 빼기</button><button class="btn pri">저장하고 다음</button></div></div></div>`) },
+  { n: '안 C · 한눈에 검토 (카드 격자)', d: '올린 옷을 카드로 한꺼번에 보고, 확인이 필요한 것만 고쳐서 한 번에 저장해요.',
+    f: () => frame('옷장', head('새 옷 5벌 확인', '', '<button class="btn gh">취소</button><button class="btn pri">5벌 모두 저장</button>') + `<p class="mut">AI가 채운 태그예요. 주황 테두리는 확인이 필요한 옷이에요.</p><div class="rg">${[['navy-knit', '네이비 반팔 니트', '상의 · 반팔 니트', 1], ['white-shirt', '화이트 옥스포드 셔츠', '상의 · 셔츠', 0], ['light-wide-denim', '연청 와이드 데님', '하의 · 데님', 0], ['black-loafers', '블랙 로퍼', '신발 · 로퍼', 0], ['gray-sweatshirt', '그레이 맨투맨', '상의 · 맨투맨', 1], ['beige-trench-coat', '베이지 트렌치코트', '아우터 · 트렌치코트', 0]].map(([f, n, c, w]) =>
+      `<div class="rc ${w ? 'warn' : ''}">${pic(f)}<div class="b"><b>${n}</b><span class="mut" style="font-size:13px">${c}</span>${w ? '<span class="conf" style="align-self:flex-start;margin:0">핏 확인 필요</span>' : ''}<div class="acts"><button class="btn sec sm">수정</button><button class="btn gh sm">빼기</button></div></div></div>`).join('')}</div>`) },
+];
+
+/* ───── 옷 상세 · 수정 ───── */
+const gallery = (big) => `<div class="gal"><div class="pic main">${img('navy-knit')}</div><div class="th">${[['navy-knit', '대표 · 상품'], ['gray-sweatshirt', '내가 입은'], ['ivory-knit', '모델 · 다른 색']].map(([f, r]) => `<div>${pic(f)}<div class="r">${r}</div></div>`).join('')}<div><div class="pic" style="display:flex;align-items:center;justify-content:center">${ic('plus')}</div><div class="r">사진 추가</div></div></div></div>`;
+const itemInfo = `<div style="display:flex;flex-direction:column;gap:14px"><div><span class="cap">상의 · 슬림 · AI 태그</span><h2 style="font-size:22px;margin-top:4px">네이비 반팔 니트</h2></div>${tagForm(true)}
+  <div class="row2"><label class="field">브랜드<input class="inp" value="메리온"></label><label class="field">사이즈<input class="inp" value="M"></label></div></div>`;
+const itemActs = `<div class="acts" style="justify-content:space-between"><div class="acts"><button class="btn gh sm">삭제</button><button class="btn sec sm">보관하기</button></div><button class="btn pri">저장</button></div>`;
+const DETAIL = [
+  { n: '안 A · 가운데 창', d: '옷장 위에 가운데 창으로 열려요. 사진은 왼쪽, 정보는 오른쪽.',
+    f: () => frame('옷장', `<div class="modalbg" style="margin:-32px -40px -48px"><div class="under" style="padding:32px 40px">${CLOSET[2]()}</div><div class="modal"><div class="mhd"><b>옷 정보</b><span class="ib" aria-label="닫기">✕</span></div><div class="mbd">${gallery()}<div style="display:flex;flex-direction:column;gap:18px">${itemInfo}${itemActs}</div></div></div></div>`) },
+  { n: '안 B · 오른쪽 서랍', d: '옷장을 보면서 오른쪽에서 밀려 나오는 서랍. 다른 옷을 눌러 바로 바꿔 볼 수 있어요.',
+    f: () => frame('옷장', `<div style="position:relative;margin:-32px -40px -48px;min-height:900px"><div style="padding:32px 40px;padding-right:500px">${CLOSET[2]()}</div>
+      <aside class="side-drawer"><div style="display:flex;justify-content:space-between;align-items:center"><b>옷 정보</b><span class="ib" aria-label="닫기">✕</span></div><div style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px"><div class="pic" style="aspect-ratio:3/4">${img('navy-knit')}</div><div><span class="cap">상의 · 슬림</span><h2 style="font-size:19px;margin-top:4px">네이비 반팔 니트</h2><p class="mut" style="font-size:13px;margin-top:6px">사진 3장 · 내가 입은 사진 1</p></div></div>${tagForm(false)}${itemActs}</aside></div>`) },
+  { n: '안 C · 전용 페이지', d: '옷 한 벌의 페이지. 사진 여러 장과 역할, 정보, 이 옷으로 만든 코디까지 한 번에.',
+    f: () => frame('옷장', `<span class="crumb">옷장 › 상의 › 네이비 반팔 니트</span><div class="dpg">${gallery()}<div style="display:flex;flex-direction:column;gap:18px">${itemInfo}${itemActs}</div></div>
+      <div class="hr"></div><div class="head"><h2 style="font-size:18px">이 옷으로 만든 코디</h2><a class="cap">전체 보기</a></div><div class="sv">${LOOKS.map((l) => `<div class="svc"><div class="p2">${l.p.map(([f]) => pic(f)).join('')}</div><h3>${l.title}</h3></div>`).join('')}</div>`) },
+];
+
+/* ───── 저장한 코디 ───── */
+const SAVED = [...LOOKS, { ...LOOKS[2], title: '그레이 맨투맨에 연청 데님', p: [['gray-sweatshirt', ''], ['light-wide-denim', ''], ['white-sneakers', ''], ['beige-trench-coat', '']] }, { ...LOOKS[0], title: '스카이블루 셔츠에 블랙 슬랙스', p: [['sky-blue-shirt', ''], ['black-slacks', ''], ['black-loafers', ''], ['beige-trench-coat', '']] }, { ...LOOKS[1], title: '네이비 원피스에 로퍼', p: [['navy-midi-dress', ''], ['black-loafers', ''], ['beige-trench-coat', ''], ['ivory-knit', '']] }];
+const OCC = [['출근', '12.7'], ['소개팅', '12.5'], ['주말', '12.3'], ['학교', '11.30'], ['출근', '11.28'], ['모임', '11.25']];
+const savedHead = head('저장한 코디', '6개', `${sortSel()}`) + `<div class="chips"><span class="chip on">전체 <small>6</small></span><span class="chip">출근 <small>2</small></span><span class="chip">소개팅 <small>1</small></span><span class="chip">주말 <small>1</small></span><span class="chip">학교 <small>1</small></span><span class="chip">모임 <small>1</small></span></div>`;
+const SAVEDP = [
+  { n: '안 A · 코디 카드 격자', d: '코디마다 옷 4벌을 2×2로 묶은 카드. 옷장 비교형과 같은 결이에요.',
+    f: () => frame('저장한 코디', savedHead + `<div class="sv">${SAVED.map((l, i) => `<div class="svc"><div class="p2">${l.p.map(([f]) => pic(f)).join('')}</div><div><span class="cap">${OCC[i][0]} · ${OCC[i][1]}</span><h3>${l.title}</h3></div></div>`).join('')}</div>`) },
+  { n: '안 B · 목록', d: '한 줄에 코디 하나. 옷 사진을 작게 나란히, 상황·날짜·점수를 같이 봐요.',
+    f: () => frame('저장한 코디', savedHead + `<div style="border-top:1px solid var(--ink)">${SAVED.map((l, i) => `<div class="svr">${pieces({ p: l.p }, 72)}<div><b style="display:block">${l.title}</b><span class="mut" style="font-size:13px">${l.rs[0]}</span></div><span class="cap">${OCC[i][0]} · ${OCC[i][1]}</span><span style="font-size:22px;font-weight:700">${l.score}</span></div>`).join('')}</div>`) },
+  { n: '안 C · 날짜별', d: '이번 주, 지난주처럼 날짜로 묶어 보여요. 언제 무엇을 입었는지 기록처럼.',
+    f: () => frame('저장한 코디', head('저장한 코디', '6개', '') + [['이번 주', [0, 1, 2]], ['지난주', [3, 4, 5]]].map(([t, ix]) => `<section class="tlg"><h3>${t}</h3><div class="tlrow">${ix.map((i) => `<div class="tlc"><div class="p2">${SAVED[i].p.map(([f]) => pic(f)).join('')}</div><div><span class="cap">${OCC[i][1]} · ${OCC[i][0]}</span><b style="display:block;font-size:14px;line-height:1.4">${SAVED[i].title}</b></div></div>`).join('')}</div></section>`).join('')) },
+];
+
+/* ───── 내 프로필 ───── */
+const styleCards = `<div class="stc"><div class="p2">${['white-shirt', 'black-slacks', 'beige-trench-coat', 'black-loafers'].map((f) => pic(f)).join('')}</div><div><span class="badge">대표</span><b style="display:block;margin-top:6px">자연스러운 미니멀</b><span class="mut" style="font-size:13px">미니멀 · 캐주얼 · 레귤러 핏</span></div></div>
+  <div class="stc"><div class="p2">${['sky-blue-shirt', 'navy-knit', 'black-slacks', 'black-loafers'].map((f) => pic(f)).join('')}</div><div><b style="display:block">출근룩</b><span class="mut" style="font-size:13px">오피스 · 클래식 · 슬림 핏</span></div></div>`;
+const body = `<dl class="kv"><dt>키</dt><dd>162cm</dd><dt>체형</dt><dd>어깨가 좁은 편</dd><dt>상의 사이즈</dt><dd>M</dd><dt>퍼스널 컬러</dt><dd>여름 쿨톤</dd></dl>`;
+const logs = `<div class="log"><div><span>12.5</span>소개팅에서는 바지 대신 치마를 우선해요</div><div><span>12.3</span>네이비 니트를 좋아하는 옷으로 기억했어요</div><div><span>11.28</span>너무 무난하다는 의견 → 포인트 색을 한 가지 더해요</div></div>`;
+const PROFILE = [
+  { n: '안 A · 세 칸 대시보드', d: '추구미, 신체 정보, 학습 기록을 한 화면에 세 칸으로.',
+    f: () => frame('내 프로필', head('내 프로필', '', '') + `<div class="pf3"><section class="box"><div class="head"><h3>추구미</h3><a class="cap">+ 추가</a></div>${styleCards}</section><section class="box"><div class="head"><h3>신체 정보</h3><a class="cap">수정</a></div>${body}</section><section class="box"><h3>FITME가 배운 것</h3>${logs}</section></div>`) },
+  { n: '안 B · 왼쪽 하위 메뉴', d: '추구미 / 신체 정보 / 학습 기록 / 계정을 왼쪽 메뉴로 나눠서 하나씩.',
+    f: () => frame('내 프로필', head('내 프로필', '', '') + `<div class="sub2"><nav class="subnav"><a class="on">추구미</a><a>신체 정보</a><a>FITME가 배운 것</a><a>계정</a></nav><div style="display:flex;flex-direction:column;gap:18px"><div class="head"><h2 style="font-size:18px">추구미 2개</h2><button class="btn sec sm">${ic('plus')}추구미 추가</button></div>${styleCards}<p class="mut" style="font-size:14px">대표 추구미가 코디 추천의 기준이 돼요.</p></div></div>`) },
+  { n: '안 C · 프로필 머리말 + 섹션', d: '위에 내 옷장 요약(옷·코디·저장 수), 아래로 섹션을 차례로.',
+    f: () => frame('내 프로필', `<div class="phero"><div class="avatar"></div><div><h1 style="font-size:26px">이연지</h1><p class="mut" style="margin-top:4px">자연스러운 미니멀 · 여름 쿨톤</p></div><div class="stats"><div><b>27</b><span>옷</span></div><div><b>14</b><span>만든 코디</span></div><div><b>6</b><span>저장</span></div></div></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px"><section style="display:flex;flex-direction:column;gap:14px"><div class="head"><h2 style="font-size:18px">추구미</h2><a class="cap">+ 추가</a></div>${styleCards}</section>
+      <section style="display:flex;flex-direction:column;gap:14px"><div class="head"><h2 style="font-size:18px">신체 정보</h2><a class="cap">수정</a></div>${body}<h2 style="font-size:18px;margin-top:10px">FITME가 배운 것</h2>${logs}</section></div>`) },
+];
+
+/* ───── 설정 ───── */
+const provs = `${[['G', 'Google Gemini', '연결 안 함'], ['A', 'Anthropic Claude', '연결 안 함'], ['O', 'OpenAI', '연결 안 함']].map(([l, n, s]) => `<div class="prov"><span class="plogo">${l}</span><div><b style="display:block">${n}</b><span class="mut" style="font-size:13px">${s}</span></div><button class="btn sec sm">연결</button></div>`).join('')}`;
+const freeAi = `<div class="prov" style="border-top:1px solid var(--ink)"><span class="plogo">F</span><div><b style="display:block">기본 무료 AI <span class="st-ok">사용 중</span></b><span class="mut" style="font-size:13px">오늘 사용: 코디 요청 3/20회 · 옷 태깅 5/50장</span></div><span></span></div>`;
+const taskTbl = `<table class="tbl"><thead><tr><th>작업</th><th>사용 모델</th><th>키</th></tr></thead><tbody>${[['대화 · 코디 생성', '기본 무료 (Gemini)'], ['옷 사진 태깅', '기본 무료 (Gemini)'], ['추구미 분석', '기본 무료 (Gemini)']].map(([a, b]) => `<tr><td class="n">${a}</td><td><select class="sel sm" style="width:220px"><option>${b}</option></select></td><td class="mut">기본 무료</td></tr>`).join('')}</tbody></table>`;
+const account = `<div class="prov"><span class="plogo" style="background:#FEE500;border:0">K</span><div><b style="display:block">카카오 로그인</b><span class="mut" style="font-size:13px">이연지</span></div><div class="acts"><button class="btn sec sm">로그아웃</button><button class="btn gh sm">계정 삭제</button></div></div>`;
+const SETTINGS = [
+  { n: '안 A · 한 페이지', d: 'AI 연결과 계정을 한 페이지에 차례로. 설정이 적어서 가장 단순해요.',
+    f: () => frame('', head('설정', '', '') + `<div style="max-width:820px;display:flex;flex-direction:column;gap:28px"><section style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:18px">AI 연결</h2><p class="mut" style="font-size:14px">내 API 키를 연결하면 작업마다 더 좋은 모델을 고를 수 있어요. 키는 암호화해 저장하고 다시 보여주지 않아요.</p>${freeAi}${provs}</section><section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:18px">작업별 모델</h2>${taskTbl}</section><section><h2 style="font-size:18px">계정</h2>${account}</section></div>`) },
+  { n: '안 B · 왼쪽 하위 메뉴', d: 'AI 연결 / 작업별 모델 / 계정을 나눠서. 설정이 늘어나도 정리돼요.',
+    f: () => frame('', head('설정', '', '') + `<div class="sub2"><nav class="subnav"><a class="on">AI 연결</a><a>작업별 모델</a><a>계정</a></nav><div style="display:flex;flex-direction:column;gap:6px;max-width:760px"><p class="mut" style="font-size:14px;margin-bottom:8px">내 API 키를 연결하면 작업마다 더 좋은 모델을 고를 수 있어요.</p>${freeAi}${provs}</div></div>`) },
+];
+
+/* ───── 피드백 보내기 ───── */
+const fbForm = `<div class="chips"><span class="chip on">오류</span><span class="chip">개선 제안</span><span class="chip">기타</span></div><input class="inp" placeholder="제목"><textarea class="ta" placeholder="어떤 화면에서 무엇이 불편했는지 알려 주세요"></textarea><div class="acts" style="justify-content:space-between"><button class="btn gh sm">${ic('plus')}사진 넣기</button><button class="btn pri sm">보내기</button></div>`;
+const FEEDBACK = [
+  { n: '안 A · 오른쪽 아래 둥근 버튼', d: '어느 화면에서나 오른쪽 아래 버튼. 누르면 작은 창에서 바로 써요.',
+    f: () => `<div style="position:relative">${frame('옷장', CLOSET[2]())}<div class="pop"><div style="display:flex;justify-content:space-between"><b>피드백 보내기</b><span class="cap">옷장 화면에서</span></div>${fbForm}</div><div class="fbfab">${ic('chat')}피드백</div></div>` },
+  { n: '안 B · 오른쪽 끝 탭 + 창', d: '오른쪽 끝에 세로 탭. 누르면 가운데 창에서 쓰고, 내가 보낸 피드백과 답변도 함께 봐요.',
+    f: () => `<div style="position:relative">${frame('옷장', `<div style="opacity:.35">${CLOSET[2]()}</div>`)}<div class="edge">피드백</div><div class="fbmodal"><div class="mhd"><b>피드백</b><span class="ib" aria-label="닫기">✕</span></div><div class="fbgrid"><div><b>새 피드백</b>${fbForm}</div>
+      <div><b>내가 보낸 피드백 3</b>${[['해결됨 · 답변 1', '건너뛰기를 누르면 옷이 사라져요'], ['해결됨 · 답변 1', '이전 대화를 다시 보고 싶어요'], ['접수', '가방도 등록하고 싶어요']].map(([s, t]) => `<div class="post"><span class="stt">${s}</span>${t}</div>`).join('')}</div></div></div></div>` },
+];
+
+/* ───── chosen so far ───── */
+const CHOSEN = [
+  { n: '옷장 · 비교형', d: '카테고리 선반 + 크게 / 작게 / 목록 보기.', f: () => frame('옷장', CLOSET[2]()) },
+  { n: '오늘의 코디 · 툴바형', d: '조건 한 줄, 추천 1과 대안 2개를 세로로, 옷 사진은 작게.', f: () => frame('오늘의 코디', TODAY[0]()) },
+  { n: '대화 · 비교형', d: '가운데 한 줄 대화, 추천은 카드 3장.', f: () => frame('대화', CHAT[2]()) },
+  { n: '쇼핑몰 가져오기 · 상세 패널형', d: '사진 고르기는 왼쪽, 옵션은 오른쪽 패널.', f: () => frame('옷장', IMPORT[3]()) },
+];
+
+const PAGES = [
+  { id: 'chosen', name: '확정안', done: true, opts: CHOSEN, intro: '고른 4개 화면을 모아 봤어요. 메뉴는 위쪽.' },
+  { id: 'welcome', name: '시작·로그인', opts: WELCOME, intro: '로그인하지 않은 사람이 처음 보는 화면이에요.' },
+  { id: 'onboarding', name: '온보딩', opts: ONBOARD, intro: '가입 직후 성별·핏·추구미·색·신체 정보를 묻는 5단계예요. 3단계 화면으로 그렸어요.' },
+  { id: 'upload', name: '옷 등록·태그 확인', opts: UPLOAD, intro: '사진을 올리면 AI가 태그를 채우고, 확인한 뒤 저장해요.' },
+  { id: 'detail', name: '옷 상세·수정', opts: DETAIL, intro: '옷장에서 옷 하나를 눌렀을 때예요. 사진 여러 장과 역할(대표·내가 입은·모델)도 보여요.' },
+  { id: 'saved', name: '저장한 코디', opts: SAVEDP, intro: '하트로 저장한 코디 모음이에요.' },
+  { id: 'profile', name: '내 프로필', opts: PROFILE, intro: '추구미, 신체 정보, FITME가 배운 것(학습 기록)이에요.' },
+  { id: 'settings', name: '설정', opts: SETTINGS, intro: 'AI 연결, 작업별 모델, 계정이에요.' },
+  { id: 'feedback', name: '피드백 보내기', opts: FEEDBACK, intro: '어느 화면에서나 쓰는 피드백 버튼과 창이에요.' },
+];
+let cur = { page: 0, opt: 0 };
 
 function fit() {
   const box = document.getElementById('desk'), app = box.firstElementChild;
@@ -406,32 +668,31 @@ function fit() {
   box.style.height = Math.ceil(app.offsetHeight * k) + 'px';
 }
 function paint() {
-  const p = PROPS[S.p];
-  document.getElementById('pname').textContent = p.name;
-  document.getElementById('pdesc').textContent = p.desc;
-  document.getElementById('pnote').innerHTML = p.note;
-  const [set, on] = SCR[S.scr];
-  document.getElementById('desk').innerHTML = `<div class="app">${frame(on, set[S.p]())}</div>`;
-  document.querySelectorAll('.pt').forEach((b, i) => b.setAttribute('aria-selected', String(i === S.p)));
-  document.querySelectorAll('#navsg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.nav)));
-  document.querySelectorAll('#scrsg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.scr)));
+  const pg = PAGES[cur.page], o = pg.opts[cur.opt];
+  document.getElementById('pname').textContent = pg.name;
+  document.getElementById('pdesc').textContent = pg.intro;
+  const og = document.getElementById('optsg');
+  og.innerHTML = '';
+  pg.opts.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.n; b.setAttribute('aria-pressed', String(i === cur.opt)); b.addEventListener('click', () => { cur.opt = i; paint(); }); og.appendChild(b); });
+  document.getElementById('odesc').textContent = o.d;
+  document.getElementById('desk').innerHTML = `<div class="app">${o.f()}</div>`;
+  document.querySelectorAll('.st2').forEach((b, i) => b.setAttribute('aria-selected', String(i === cur.page)));
   fit();
 }
-const pt = document.getElementById('ptabs');
-PROPS.forEach((p, i) => {
+const tabs = document.getElementById('ptabs');
+PAGES.forEach((p, i) => {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'pt'; b.setAttribute('role', 'tab'); b.textContent = p.name;
-  b.addEventListener('click', () => { S.p = i; history.replaceState(null, '', '#p' + (i + 1)); paint(); });
-  pt.appendChild(b);
+  b.type = 'button'; b.className = 'st2' + (p.done ? ' done' : ''); b.setAttribute('role', 'tab'); b.textContent = p.name;
+  b.addEventListener('click', () => { cur = { page: i, opt: 0 }; history.replaceState(null, '', '#' + p.id); paint(); window.scrollTo({ top: 0 }); });
+  tabs.appendChild(b);
 });
-document.getElementById('navsg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.nav = b.dataset.v; paint(); } });
-document.getElementById('scrsg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.scr = b.dataset.v; paint(); } });
 document.getElementById('desk').addEventListener('click', (e) => { const b = e.target.closest('.vt'); if (b) { S.view = b.dataset.view; paint(); } });
 const deskObs = new ResizeObserver(fit);
 deskObs.observe(document.getElementById('desk'));
-const fromHash = () => { const m = /^#p([1-4])$/.exec(location.hash); S.p = m ? Number(m[1]) - 1 : 0; paint(); };
+const fromHash = () => { const i = PAGES.findIndex((p) => '#' + p.id === location.hash); cur = { page: i < 0 ? 0 : i, opt: 0 }; paint(); };
 window.addEventListener('hashchange', fromHash);
 fromHash();
+
 }
 </script>
 </body>
