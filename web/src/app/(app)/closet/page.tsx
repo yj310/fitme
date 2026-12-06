@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ImportModal } from "@/components/closet/ImportModal";
 import { ItemEditModal } from "@/components/closet/ItemEditModal";
 import { TagReviewPanel } from "@/components/closet/TagReviewPanel";
 import { MAX_FILES, useUploadQueue } from "@/components/closet/useUploadQueue";
@@ -8,9 +9,10 @@ import { ItemThumb } from "@/components/ItemThumb";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Button, Chip, EmptyState, ErrorState, PageHeader, toggleIn } from "@/components/ui";
 import { errorMessage, listItems } from "@/lib/api";
+import { readImportHash, takePendingImport } from "@/lib/bookmarklet";
 import { cx } from "@/lib/format";
 import { CATEGORIES, COLORS, SEASONS, label } from "@/lib/taxonomy";
-import type { Category, Item, ItemCounts } from "@/lib/types";
+import type { Category, ImportedProduct, Item, ItemCounts } from "@/lib/types";
 
 export default function ClosetPage() {
   const { refreshMe } = useAuth();
@@ -25,6 +27,28 @@ export default function ClosetPage() {
   const [editing, setEditing] = useState<Item | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [handedOver, setHandedOver] = useState<ImportedProduct | null>(null);
+
+  // 'FITME에 담기' bookmarklet hand-off: /closet#import=… (feedback #20). Read once, then drop the hash.
+  useEffect(() => {
+    const read = () => {
+      let p: ImportedProduct | null;
+      if (window.location.hash.startsWith("#import=")) {
+        p = readImportHash(window.location.hash);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } else {
+        p = takePendingImport();
+      }
+      if (p) {
+        setHandedOver(p);
+        setImportOpen(true);
+      }
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
 
   // Load the whole closet once and filter on the client: instant for 200 items (spec F03 < 1s).
   const load = useCallback(async () => {
@@ -93,6 +117,9 @@ export default function ClosetPage() {
           sub={counts ? `${counts.all}벌` : undefined}
           right={
             <>
+              <Button variant="ghost" onClick={() => setImportOpen(true)} title="쇼핑몰 상품 페이지 주소로 사진과 옵션을 가져와요">
+                쇼핑몰 주소로 가져오기
+              </Button>
               {/* One button for one or many photos: the two were easy to confuse (feedback #17). */}
               <Button onClick={() => fileRef.current?.click()} title={`사진을 한 번에 ${MAX_FILES}장까지 고를 수 있어요`}>
                 + 옷 등록
@@ -223,6 +250,15 @@ export default function ClosetPage() {
         </div>
       )}
 
+      <ImportModal
+        open={importOpen}
+        initial={handedOver}
+        onClose={() => setImportOpen(false)}
+        onPicked={(file, prefill) => {
+          queue.addFiles([file], prefill);
+          setPanelOpen(true);
+        }}
+      />
       <ItemEditModal item={editing} onClose={() => setEditing(null)} onChanged={replace} onDeleted={removed} />
     </div>
   );

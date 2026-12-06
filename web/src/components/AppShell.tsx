@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { hasPendingImport, stashImportHash } from "@/lib/bookmarklet";
 import { cx } from "@/lib/format";
 import { onboardingDone, useAuth } from "./providers/AuthProvider";
 import { FeedbackButton } from "./board/FeedbackButton";
@@ -30,9 +31,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const showFeedback = !pathname.startsWith("/admin");
 
   useEffect(() => {
-    if (status === "signed_out") router.replace("/welcome");
-    else if (status === "signed_in" && me && !onboardingDone(me)) router.replace("/onboarding");
-  }, [status, me, router]);
+    if (status === "signed_out") {
+      stashImportHash();
+      router.replace("/welcome");
+    } else if (status === "signed_in" && me && !onboardingDone(me)) router.replace("/onboarding");
+    // A 'FITME에 담기' hand-off kept while signing in finishes in the closet.
+    else if (status === "signed_in" && me && pathname !== "/closet" && hasPendingImport()) router.replace("/closet");
+  }, [status, me, router, pathname]);
 
   if (status !== "signed_in" || (!me && !meError)) {
     return (

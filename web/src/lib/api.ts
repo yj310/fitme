@@ -16,6 +16,7 @@ import type {
   FeedbackChip,
   GenerateRequest,
   Health,
+  ImportedProduct,
   Item,
   ItemCreate,
   ItemList,
@@ -127,6 +128,26 @@ export const listItems = (q: { category?: string; color?: string; season?: strin
   request<ItemList>("GET", "/items", { query: q });
 export const patchItem = (id: string, body: ItemPatch) => request<Item>("PATCH", `/items/${id}`, { body });
 export const deleteItem = (id: string) => request<void>("DELETE", `/items/${id}`);
+
+// ── 쇼핑몰 주소로 가져오기 (피드백 #20) ──
+export const importPage = (url: string) => request<ImportedProduct>("POST", "/items/import/page", { body: { url } });
+
+/** The chosen product photo, fetched by the API (public addresses only) so the browser can resize it. */
+export async function importImage(url: string, referer?: string): Promise<File> {
+  let res: Response;
+  try {
+    res = await fetch(buildUrl("/items/import/image"), {
+      method: "POST",
+      headers: { ...(await authHeaders()), "Content-Type": "application/json" },
+      body: JSON.stringify({ url, referer: referer || null }),
+    });
+  } catch {
+    throw new ApiError("NETWORK_ERROR", "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.", 0);
+  }
+  if (!res.ok) throw await toApiError(res);
+  const blob = await res.blob();
+  return new File([blob], "import", { type: blob.type || "image/jpeg" });
+}
 
 export async function uploadImage(blob: Blob, contentType: string): Promise<string> {
   const { path, upload_url } = await getUploadUrl(contentType);

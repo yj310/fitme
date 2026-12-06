@@ -75,3 +75,21 @@ export function categoryOf(subcategory: string): Category | undefined {
 export function autoName(color: string, subcategory: string): string {
   return `${label("color", color)} ${label("subcategory", subcategory)}`.trim();
 }
+
+const COLOR_ALIASES: Record<string, string> = {
+  grey: "gray", 회색: "gray", 검정: "black", 검정색: "black", 흰색: "white", 백색: "white", 남색: "navy",
+  하늘색: "sky_blue", 소라: "sky_blue", 크림: "ivory", 오트밀: "beige", 와인: "red", 버건디: "red", 민트: "green",
+  올리브: "khaki", 라벤더: "purple", 머스타드: "yellow",
+};
+
+/** A shop's colour option ("스카이블루", "BLACK", "라이트그레이") → our colour code, or "" when unsure. */
+export function colorFromOption(value: string): string {
+  const norm = (s: string) => s.toLowerCase().replace(/[\s_\-/]/g, "");
+  const v = norm(value);
+  if (!v) return "";
+  const names: [string, string][] = [
+    ...COLORS.flatMap((c) => [[norm(c.label), c.code], [norm(c.code), c.code]] as [string, string][]),
+    ...Object.entries(COLOR_ALIASES).map(([k, code]) => [norm(k), code] as [string, string]),
+  ].sort((a, b) => b[0].length - a[0].length);
+  return (names.find(([n]) => v === n) ?? names.find(([n]) => n.length >= 2 && v.includes(n)))?.[1] ?? "";
+}

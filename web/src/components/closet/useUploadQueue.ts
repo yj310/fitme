@@ -3,10 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, QUOTA_MESSAGE, createItem, errorMessage, tagItem, uploadImage } from "@/lib/api";
 import { resizeForUpload } from "@/lib/image";
+import { autoName } from "@/lib/taxonomy";
 import type { Item, TagSuggestion } from "@/lib/types";
 import { draftFromTags, emptyDraft, tagsChanged, type TagDraft } from "./TagForm";
 
 export const MAX_FILES = 10;
+
+/** From a shopping page: the colour option the user picked wins over the photo (it may show another colour). */
+export type ImportPrefill = Partial<Pick<TagDraft, "brand" | "size_label" | "memo" | "color">>;
+
+function withPrefill(draft: TagDraft, prefill: ImportPrefill): TagDraft {
+  const next = { ...draft, ...prefill };
+  if (prefill.color && !draft.nameEdited) next.name = autoName(prefill.color, next.subcategory);
+  return next;
+}
 
 export interface QueueEntry {
   id: string;
@@ -17,6 +27,8 @@ export interface QueueEntry {
   aiTags: TagSuggestion | null;
   confidence: Record<string, number>;
   draft: TagDraft;
+  /** Filled in from a shopping page (feedback #20); kept over the AI's suggestion. */
+  prefill: ImportPrefill;
   /** Tagging failed (or quota) → manual form. */
   taggingError: string | null;
   error: string | null;
@@ -64,7 +76,7 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
             path,
             aiTags: r.tags,
             confidence: r.confidence ?? {},
-            draft: draftFromTags(r.tags, r.name),
+            draft: withPrefill(draftFromTags(r.tags, r.name), next.prefill),
           });
         } catch (e) {
           const quota = e instanceof ApiError && e.code === "FREE_QUOTA_EXCEEDED";
@@ -81,7 +93,7 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
   }, [update]);
 
   const addFiles = useCallback(
-    (files: FileList | File[]) => {
+    (files: FileList | File[], prefill: ImportPrefill = {}) => {
       const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
       if (!list.length) return;
       const active = entriesRef.current.filter((e) => !["saved", "skipped"].includes(e.status)).length;
@@ -96,7 +108,8 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
         path: null,
         aiTags: null,
         confidence: {},
-        draft: emptyDraft(),
+        draft: withPrefill(emptyDraft(), prefill),
+        prefill,
         taggingError: null,
         error: null,
       }));

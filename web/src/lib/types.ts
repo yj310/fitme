@@ -146,6 +146,17 @@ export interface ItemList {
   counts: ItemCounts;
 }
 
+/** A product read from a shopping page (feedback #20) — by the API from a URL, or by the 'FITME에 담기' bookmarklet. */
+export interface ImportedProduct {
+  url: string;
+  host: string;
+  title: string;
+  brand: string;
+  images: string[];
+  variants: { label: string; image: string }[];
+  option_groups: { name: string; values: string[] }[];
+}
+
 export interface TagResult {
   tags: TagSuggestion;
   confidence: Record<string, number>;
