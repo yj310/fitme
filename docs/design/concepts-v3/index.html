@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FITME 레이아웃 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: a layout review board for one look (Studio White), four ways to arrange it.
+   IDEA: a studio's comparison sheet; each tab is the app as it would ship, menu on top or on the left.
+   PICTURE: the app screen itself, drawn at 1280px and scaled to the window.
+   COLOUR and TYPE: white, black, hairline greys; Pretendard only.
+   LAYOUT: sticky proposal tabs, then menu and screen switches, then the screen. */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F3F4F6;color:#15171A;font:15px/1.5 'Pretendard Variable',Pretendard,system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #E3E5E8}
+.bar .in{max-width:1320px;margin:0 auto;padding:12px 24px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.bar .brand{font-weight:800;letter-spacing:.12em;margin-right:14px;white-space:nowrap}
+.pt{height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;font-weight:600;white-space:nowrap;cursor:pointer;color:#4B5058}
+.pt[aria-selected=true]{background:#15171A;color:#fff}
+.wrap{max-width:1320px;margin:0 auto;padding:26px 24px 80px;display:flex;flex-direction:column;gap:18px}
+.intro h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em}
+.intro p{margin:6px 0 0;color:#5A6069;max-width:52em;font-size:16px}
+.ctl{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.grp{display:flex;align-items:center;gap:8px}
+.grp>span{font-size:13px;font-weight:700;color:#5A6069;white-space:nowrap}
+.sg{display:inline-flex;padding:3px;gap:3px;background:#E7E9EC;border-radius:10px}
+.sg button{height:34px;padding:0 14px;border:0;border-radius:8px;background:transparent;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;color:#4B5058}
+.sg button[aria-pressed=true]{background:#fff;color:#15171A;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.pt:focus-visible,.sg button:focus-visible,.vt:focus-visible{outline:2px solid #3182F6;outline-offset:2px}
+.desk{border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(20,24,32,.12),0 2px 6px rgba(20,24,32,.06);border:1px solid #E1E4E8;background:#fff}
+.chrome{height:36px;background:#EEF0F3;display:flex;align-items:center;gap:6px;padding:0 14px;border-bottom:1px solid #E1E4E8}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#CDD1D7}
+.chrome span{margin-left:12px;font-size:12px;color:#7A8089;background:#fff;border-radius:6px;padding:2px 12px}
+#desk{position:relative;overflow:hidden}
+#desk>.app{width:1280px;transform-origin:0 0}
+.note{font-size:14px;color:#5A6069;background:#fff;border:1px solid #E3E5E8;border-radius:12px;padding:14px 16px;line-height:1.6}
+.note b{color:#15171A}
+
+/* ───────── Studio White ───────── */
+.app{--ink:#111;--muted:#7A7A7A;--line:#EBEBEB;--fill:#F5F5F5;--tile:#F2F2F2;background:#fff;color:var(--ink);font-size:15px;line-height:1.5;min-height:840px}
+.app h1,.app h2,.app h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
+.app p{margin:0;text-wrap:pretty}
+.mut{color:var(--muted)}
+.cap{font-size:12px;color:var(--muted);font-weight:600}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.lay{display:grid;grid-template-columns:minmax(0,1fr);min-height:840px}
+.lay.side{grid-template-columns:232px minmax(0,1fr)}
+/* top menu */
+.tn{display:flex;align-items:center;gap:4px;height:64px;padding:0 40px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;letter-spacing:.28em;font-size:19px}
+.tn .logo{margin-right:32px}
+.tn a{height:64px;display:inline-flex;align-items:center;padding:0 14px;color:var(--muted);font-weight:500;white-space:nowrap}
+.tn a.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.tn .sp{flex:1}
+.ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+/* left menu */
+.sn{border-right:1px solid var(--line);padding:26px 0 20px;display:flex;flex-direction:column;gap:2px;min-height:840px}
+.sn .logo{padding:0 28px 26px}
+.sn a{display:flex;align-items:center;gap:12px;height:44px;padding:0 28px;color:var(--muted);font-weight:500;white-space:nowrap;position:relative}
+.sn a.on{color:var(--ink);font-weight:700}
+.sn a.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--ink)}
+.sn a b{margin-left:auto;font-weight:500;font-size:13px;color:var(--muted)}
+.sn .sec{margin-top:18px;padding:12px 28px 6px;font-size:12px;color:var(--muted);font-weight:700;border-top:1px solid var(--line)}
+.sn .me{margin-top:auto;padding:16px 28px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:14px}
+.sn .me i{width:32px;height:32px;border-radius:50%;background:var(--tile);display:block}
+.pg{padding:32px 40px 48px;display:flex;flex-direction:column;gap:20px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.head h1{font-size:24px}
+.head h1 small{font-size:15px;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:2px;font-weight:600;font-size:15px;white-space:nowrap;border:1px solid transparent;cursor:pointer;flex-shrink:0;background:none}
+.btn.sm{height:36px;padding:0 14px;font-size:14px}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.sec{background:#fff;border-color:#D6D6D6}
+.btn.gh{color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:2px;border:1px solid #E0E0E0;background:#fff;font-size:14px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip small{font-size:12px;opacity:.6;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.inp,.sel{height:44px;width:100%;border-radius:2px;border:1px solid #DADADA;background:#fff;font-size:15px;font-weight:500;padding:0 14px;color:var(--ink)}
+.sel{appearance:none;-webkit-appearance:none;padding-right:42px;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+.sel.sm{height:36px;font-size:14px;padding-left:12px}
+.inp::placeholder{color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+.pic{background:var(--tile);overflow:hidden;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.hr{height:1px;background:var(--line)}
+/* closet toolbar */
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{height:44px;display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:500;white-space:nowrap}
+.tabs a.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.tabs a small{font-size:12px;font-weight:600}
+.tool{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tool .l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vtg{display:inline-flex;border:1px solid #DADADA;border-radius:2px}
+.vt{width:40px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:0;background:#fff;cursor:pointer;color:#9A9A9A}
+.vt+.vt{border-left:1px solid #DADADA}
+.vt[aria-pressed=true]{background:var(--ink);color:#fff}
+/* closet views */
+.gl{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:32px 16px}
+.gl .pic{aspect-ratio:3/4}
+.gl .nm{font-size:14px;font-weight:600;margin-top:10px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gl .mt{font-size:13px;color:var(--muted);margin-top:2px}
+.gs{display:grid;grid-template-columns:repeat(var(--c,7),minmax(0,1fr));gap:20px 10px}
+.gs .pic{aspect-ratio:1/1}
+.gs .nm{font-size:13px;font-weight:500;margin-top:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--ink);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.tbl td.n{white-space:normal;font-weight:600}
+.tbl .pic{width:56px;height:70px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:-1px}
+.wish{position:absolute;right:8px;top:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#111;background:rgba(255,255,255,.85);border-radius:50%}
+.wish svg{width:16px;height:16px}
+.sel-on .pic{outline:2px solid var(--ink);outline-offset:-2px}
+/* filter sidebar */
+.fs{display:flex;flex-direction:column;gap:22px}
+.fs h4{margin:0 0 10px;font-size:13px;font-weight:700}
+.fs .opt{display:flex;justify-content:space-between;height:34px;align-items:center;font-size:14px;color:#444}
+.fs .opt.on{color:var(--ink);font-weight:700}
+.fs .opt small{color:var(--muted);font-size:13px}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sw i{aspect-ratio:1/1;border-radius:50%;border:1px solid rgba(0,0,0,.12);display:block}
+.ck{display:flex;align-items:center;gap:8px;height:32px;font-size:14px}
+.ck i{width:18px;height:18px;border:1px solid #BDBDBD;display:block}
+.ck i.on{background:var(--ink);border-color:var(--ink)}
+/* shelves */
+.shelf{display:flex;flex-direction:column;gap:12px}
+.shelf .sh{display:flex;justify-content:space-between;align-items:baseline}
+.shelf .sh h3{font-size:17px}
+.shelf .sh a{font-size:13px;color:var(--muted);font-weight:600}
+/* detail panel */
+.md{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.dp{border-left:1px solid var(--line);padding-left:28px;display:flex;flex-direction:column;gap:16px}
+.dp .pic{aspect-ratio:3/4}
+.kv{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 12px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500}
+/* today */
+.cond{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px;background:var(--fill)}
+.cond .tmp{font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.cond .sp{flex:1}
+.look{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line)}
+.pcs{display:grid;grid-template-columns:repeat(4,var(--pw,112px));gap:8px}
+.pc .pic{aspect-ratio:3/4}
+.pc span{display:block;font-size:12px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.03em;text-align:right}
+.score small{display:block;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:0;margin-top:6px}
+.rank{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.info{display:flex;flex-direction:column;gap:10px}
+.info h2{font-size:20px}
+.rs{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#333}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:12px;color:var(--muted)}
+.bars div{display:flex;flex-direction:column;gap:5px}.bars i{height:3px;background:var(--line);display:block}.bars b{display:block;height:100%;background:var(--ink)}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 8px;background:var(--fill);font-size:12px;font-weight:700;white-space:nowrap;align-self:flex-start}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.colc{border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
+.colc.main{border-color:var(--ink)}
+.p2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.p2 .pic{aspect-ratio:1/1}
+.tl{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:start}
+.panel{display:flex;flex-direction:column;gap:14px;padding:20px;background:var(--fill)}
+.panel .tmp{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.ol{display:flex;flex-direction:column}
+.orow{display:grid;grid-template-columns:28px auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:16px 12px;border-bottom:1px solid var(--line)}
+.orow.on{background:var(--fill)}
+.orow .pcs{--pw:64px}
+/* chat */
+.cs{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+.msgs{display:flex;flex-direction:column;gap:16px}
+.bub{max-width:78%;padding:12px 16px;line-height:1.55}
+.bub.me{align-self:flex-end;background:var(--ink);color:#fff}
+.bub.ai{align-self:flex-start;background:var(--fill)}
+.steps{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px;padding-left:12px;border-left:2px solid var(--line)}
+.steps span{display:flex;gap:8px;align-items:center}.steps svg{width:15px;height:15px;color:var(--ink)}
+.cmp{display:flex;gap:8px}
+.cmpbox{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.rl{display:flex;flex-direction:column}
+.rr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.rr .pcs{--pw:44px;grid-template-columns:repeat(4,44px);gap:4px}
+.rr b{display:block;font-size:14px;line-height:1.35}
+.rr .sc{font-size:20px;font-weight:700}
+.center{max-width:780px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:16px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.oc{border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.oc .p2{gap:4px}
+/* import */
+.ip{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pp .pic{aspect-ratio:3/4;outline:1px solid transparent;outline-offset:-1px}
+.pp.on .pic{outline:2px solid var(--ink);outline-offset:-2px}
+.pp .mk{position:absolute;left:0;top:0;height:22px;padding:0 8px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center}
+.pp .rl2{display:flex;gap:4px;margin-top:6px}
+.pp .rl2 span{flex:1;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:1px solid #E0E0E0;color:var(--muted)}
+.pp .rl2 span.on{border-color:var(--ink);color:var(--ink)}
+.prod{display:flex;gap:14px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.prod .pic{width:64px;height:80px;flex-shrink:0}
+.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.step .no{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step.done .no{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in" id="ptabs" role="tablist" aria-label="레이아웃 시안"><span class="brand">FITME 레이아웃</span></div></div>
+<main class="wrap">
+  <section class="intro"><h1 id="pname"></h1><p id="pdesc"></p></section>
+  <div class="ctl">
+    <div class="grp"><span>메뉴 위치</span><div class="sg" id="navsg"><button type="button" data-v="top">위쪽</button><button type="button" data-v="side">왼쪽 세로</button></div></div>
+    <div class="grp"><span>화면</span><div class="sg" id="scrsg"><button type="button" data-v="closet">옷장</button><button type="button" data-v="today">오늘의 코디</button><button type="button" data-v="chat">대화</button><button type="button" data-v="import">쇼핑몰 가져오기</button></div></div>
+  </div>
+  <div class="desk"><div class="chrome"><i></i><i></i><i></i><span>fitme.app</span></div><div id="desk"></div></div>
+  <div class="note" id="pnote"></div>
+</main>
+<script>
+{
+const P = {
+  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+  closet: 'M12 7a2 2 0 1 1 2-2M12 7v2l8.5 5.2A1.5 1.5 0 0 1 19.7 17H4.3a1.5 1.5 0 0 1-.8-2.8L12 9',
+  sun: 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+  heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z',
+  user: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+  plus: 'M12 5v14M5 12h14',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  send: 'M5 12h14M13 6l6 6-6 6',
+  search: 'M20 20l-4.3-4.3M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  big: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  small: 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z',
+  list: 'M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+};
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+const img = (f) => `<img src="img/${f}.webp" alt="" loading="lazy">`;
+const pic = (f, extra = '') => `<div class="pic">${img(f)}${extra}</div>`;
+
+// file, name, category, fit, colour, hex, seasons, added
+const IT = [
+  ['white-shirt', '화이트 옥스포드 셔츠', '상의', '레귤러', '화이트', '#FFFFFF', '봄·가을', '11.14'],
+  ['navy-knit', '네이비 반팔 니트', '상의', '슬림', '네이비', '#1F2A44', '봄·가을', '11.14'],
+  ['black-slacks', '블랙 원턱 와이드 슬랙스', '하의', '와이드', '블랙', '#111111', '사계절', '11.15'],
+  ['beige-trench-coat', '베이지 벨티드 트렌치코트', '아우터', '오버', '베이지', '#C8B08A', '봄·가을', '11.16'],
+  ['light-wide-denim', '연청 리본 와이드 데님', '하의', '와이드', '연청', '#A8C2DD', '봄·여름', '11.18'],
+  ['white-sneakers', '화이트 레더 스니커즈', '신발', '—', '화이트', '#F7F7F4', '사계절', '11.18'],
+  ['ivory-knit', '아이보리 모헤어 루즈핏 니트', '상의', '오버', '아이보리', '#EFE8DA', '가을·겨울', '11.20'],
+  ['navy-midi-dress', '네이비 더블 버튼 원피스', '원피스', '—', '네이비', '#1F2A44', '봄·여름', '11.22'],
+  ['sky-blue-shirt', '스카이블루 코튼 셔츠', '상의', '레귤러', '스카이블루', '#BCD4EE', '봄·여름', '11.25'],
+  ['beige-cotton-pants', '베이지 밴딩 면바지', '하의', '스트레이트', '베이지', '#D9CCB4', '봄·가을', '11.27'],
+  ['gray-sweatshirt', '그레이 레터링 맨투맨', '상의', '레귤러', '그레이', '#C9CBCF', '가을·겨울', '12.01'],
+  ['black-loafers', '블랙 크록 홀스빗 로퍼', '신발', '—', '블랙', '#111111', '사계절', '12.03'],
+];
+const CATS = [['전체', 27], ['아우터', 5], ['상의', 9], ['하의', 7], ['원피스', 1], ['신발', 5], ['가방', 0], ['액세서리', 0]];
+const LOOKS = [
+  { rank: 1, score: 86, title: '네이비 니트에 블랙 와이드 슬랙스', tag: '단정하게', p: [['beige-trench-coat', '트렌치코트'], ['navy-knit', '반팔 니트'], ['black-slacks', '와이드 슬랙스'], ['white-sneakers', '스니커즈']],
+    rs: ['11° 쌀쌀한 날, 트렌치코트를 걸쳐 보온', '뉴트럴 톤에 네이비 하나로 차분하게', '비 소식이 있어 편한 스니커즈로'], b: [90, 84, 76, 62] },
+  { rank: 2, score: 81, title: '아이보리 니트에 연청 와이드 데님', tag: '부드럽게', p: [['ivory-knit', '모헤어 니트'], ['light-wide-denim', '와이드 데님'], ['black-loafers', '로퍼'], ['beige-trench-coat', '트렌치코트']],
+    rs: ['밝은 톤으로 부드러운 인상', '로퍼로 살짝 단정하게'], b: [84, 80, 70, 66] },
+  { rank: 3, score: 78, title: '화이트 셔츠에 베이지 면바지', tag: '깔끔하게', p: [['white-shirt', '옥스포드 셔츠'], ['beige-cotton-pants', '밴딩 면바지'], ['black-loafers', '로퍼'], ['gray-sweatshirt', '맨투맨']],
+    rs: ['셔츠 위에 맨투맨을 겹쳐 보온', '같은 계열 색으로 정돈된 느낌'], b: [80, 78, 72, 58] },
+];
+
+const NAV = [['chat', '대화'], ['closet', '옷장'], ['sun', '오늘의 코디'], ['heart', '저장한 코디'], ['user', '내 프로필']];
+let S = { p: 0, nav: 'top', scr: 'closet', view: 'big' };
+
+function frame(on, body) {
+  if (S.nav === 'side') {
+    const links = NAV.map(([k, l]) => `<a class="${l === on ? 'on' : ''}">${ic(k)}${l}${l === '옷장' ? '<b>27</b>' : l === '저장한 코디' ? '<b>6</b>' : ''}</a>`).join('');
+    return `<div class="lay side"><nav class="sn" aria-label="주 메뉴"><div class="logo">FITME</div>${links}
+      <div class="sec">추구미</div><a>자연스러운 미니멀</a><a>${ic('gear')}설정</a>
+      <div class="me"><i></i><span>이연지</span></div></nav><div class="pg">${body}</div></div>`;
+  }
+  const links = NAV.map(([, l]) => `<a class="${l === on ? 'on' : ''}">${l}</a>`).join('');
+  return `<div class="lay"><div><header class="tn"><span class="logo">FITME</span>${links}<span class="sp"></span>
+    <a class="ib" aria-label="검색">${ic('search')}</a><a class="ib" aria-label="설정">${ic('gear')}</a><a class="ib" aria-label="내 프로필">${ic('user')}</a></header>
+    <div class="pg">${body}</div></div></div>`;
+}
+
+/* ───── closet: one item list, three views ───── */
+const viewToggle = () => `<div class="vtg" role="group" aria-label="보기 방식">
+  ${[['big', '크게 보기'], ['small', '작게 보기'], ['list', '목록으로 보기']].map(([v, l]) => `<button type="button" class="vt" data-view="${v}" aria-pressed="${S.view === v}" aria-label="${l}" title="${l}">${ic(v)}</button>`).join('')}</div>`;
+const sortSel = () => `<select class="sel sm" style="width:150px" aria-label="정렬"><option>최근 등록순</option></select>`;
+function items(list, opt = {}) {
+  if (S.view === 'list') {
+    return `<table class="tbl"><thead><tr><th style="width:80px">사진</th><th>이름</th><th>카테고리</th><th>핏</th><th>색</th><th>계절</th><th>등록</th><th></th></tr></thead><tbody>
+      ${list.map(([f, n, c, fit, col, hex, se, d], i) => `<tr class="${opt.sel === i ? 'sel-on' : ''}"><td>${pic(f)}</td><td class="n">${n}</td><td>${c}</td><td>${fit}</td><td><i class="dot" style="background:${hex}"></i>${col}</td><td>${se}</td><td class="mut">${d}</td><td><span class="ib" aria-label="더보기">${ic('more')}</span></td></tr>`).join('')}</tbody></table>`;
+  }
+  if (S.view === 'small') {
+    return `<div class="gs" style="--c:${opt.small || 7}">${list.map(([f, n], i) => `<div class="${opt.sel === i ? 'sel-on' : ''}">${pic(f)}<div class="nm">${n}</div></div>`).join('')}</div>`;
+  }
+  return `<div class="gl" style="--c:${opt.big || 4}">${list.map(([f, n, c, fit], i) => `<div class="${opt.sel === i ? 'sel-on' : ''}">${pic(f, `<span class="wish">${ic('heart')}</span>`)}<div class="nm">${n}</div><div class="mt">${c}${fit !== '—' ? ' · ' + fit : ''}</div></div>`).join('')}</div>`;
+}
+const head = (title, count, acts) => `<div class="head"><h1>${title}${count ? `<small>${count}</small>` : ''}</h1><div class="acts">${acts}</div></div>`;
+const closetActs = `<button class="btn sec">${ic('link')}쇼핑몰 주소로 가져오기</button><button class="btn pri">${ic('plus')}옷 등록</button>`;
+const catTabs = () => `<nav class="tabs" aria-label="카테고리">${CATS.map(([c, n], i) => `<a class="${i === 0 ? 'on' : ''}">${c}<small>${n}</small></a>`).join('')}</nav>`;
+
+const CLOSET = [
+  // 1 toolbar
+  () => head('옷장', '27벌', closetActs) + catTabs() +
+    `<div class="tool"><div class="l"><span class="chip">색 ▾</span><span class="chip">계절 ▾</span><span class="chip">스타일 ▾</span><span class="chip">보관한 옷 포함</span></div><div class="l"><span class="cap">27개</span>${sortSel()}${viewToggle()}</div></div>` + items(IT),
+  // 2 filter sidebar
+  () => head('옷장', '27벌', closetActs) + `<div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;align-items:start">
+    <aside class="fs" aria-label="필터"><div><h4>카테고리</h4>${CATS.map(([c, n], i) => `<div class="opt ${i === 0 ? 'on' : ''}">${c}<small>${n}</small></div>`).join('')}</div>
+      <div><h4>색</h4><div class="sw">${['#111111', '#FFFFFF', '#C9CBCF', '#1F2A44', '#C8B08A', '#BCD4EE', '#EFE8DA', '#A8C2DD', '#5B5F45', '#8C2F39', '#D88FA6', '#E8C547'].map((h) => `<i style="background:${h}"></i>`).join('')}</div></div>
+      <div><h4>계절</h4>${['봄', '여름', '가을', '겨울'].map((s, i) => `<div class="ck"><i class="${i === 3 ? 'on' : ''}"></i>${s}</div>`).join('')}</div>
+      <div><h4>상태</h4><div class="ck"><i class="on"></i>입는 옷</div><div class="ck"><i></i>보관한 옷</div></div></aside>
+    <div style="display:flex;flex-direction:column;gap:18px"><div class="tool"><span class="cap">27개 · 겨울</span><div class="l">${sortSel()}${viewToggle()}</div></div>${items(IT, { big: 3, small: 6 })}</div></div>`,
+  // 3 shelves
+  () => head('옷장', '27벌', closetActs) + `<div class="tool"><div class="chips">${CATS.map(([c, n], i) => `<span class="chip ${i === 0 ? 'on' : ''}">${c}<small>${n}</small></span>`).join('')}</div><div class="l">${viewToggle()}</div></div>` +
+    [['아우터', 5, [3]], ['상의', 9, [0, 1, 6, 8, 10]], ['하의', 7, [2, 4, 9]], ['신발 · 원피스', 6, [5, 11, 7]]].map(([t, n, ix]) =>
+      `<section class="shelf"><div class="sh"><h3>${t} <span class="mut" style="font-weight:500;font-size:14px">${n}</span></h3><a>전체 보기</a></div>${items(ix.map((i) => IT[i]), { big: 5, small: 8 })}</section>`).join('<div class="hr"></div>'),
+  // 4 list + detail panel
+  () => head('옷장', '27벌', closetActs) + catTabs() + `<div class="md"><div style="display:flex;flex-direction:column;gap:16px"><div class="tool"><span class="cap">27개</span><div class="l">${sortSel()}${viewToggle()}</div></div>${items(IT, { big: 3, small: 5, sel: 1 })}</div>
+    <aside class="dp" aria-label="선택한 옷"><div class="pic">${img('navy-knit')}</div><div><span class="cap">상의 · 슬림</span><h2 style="font-size:20px;margin-top:4px">네이비 반팔 니트</h2></div>
+      <dl class="kv"><dt>색</dt><dd><i class="dot" style="background:#1F2A44"></i>네이비</dd><dt>계절</dt><dd>봄 · 가을</dd><dt>스타일</dt><dd>미니멀 · 오피스</dd><dt>소재</dt><dd>니트</dd><dt>브랜드</dt><dd>메리온</dd><dt>사이즈</dt><dd>M</dd></dl>
+      <div class="hr"></div><span class="cap">이 옷으로 만든 코디 3</span><div class="pcs" style="--pw:70px;grid-template-columns:repeat(4,70px)">${['beige-trench-coat', 'black-slacks', 'white-sneakers', 'light-wide-denim'].map((f) => `<div class="pc">${pic(f)}</div>`).join('')}</div>
+      <div class="acts"><button class="btn pri sm">수정</button><button class="btn sec sm">보관하기</button><button class="btn gh sm">삭제</button></div></aside></div>`,
+];
+
+/* ───── today ───── */
+// labels only where they fit; tiny thumbnails (chat results) show the photos alone
+const pieces = (l, w) => `<div class="pcs" style="--pw:${w}px">${l.p.map(([f, n]) => `<div class="pc">${pic(f)}${w >= 60 ? `<span>${n}</span>` : ''}</div>`).join('')}</div>`;
+const bars = (b) => `<div class="bars">${['스타일 일치', '조화', '상황', '개인 선호'].map((k, i) => `<div>${k} ${b[i]}<i><b style="width:${b[i]}%"></b></i></div>`).join('')}</div>`;
+const condBar = (withBtn) => `<div class="cond"><span class="tmp">11°</span><span class="mut">흐림, 비 60% · 최저 10° · 최고 12° · 서울 중구</span><span class="sp"></span>
+  <select class="sel sm" style="width:170px" aria-label="날짜"><option>오늘 · 12/7 (월)</option></select><select class="sel sm" style="width:130px" aria-label="시간대"><option>하루 전체</option></select>
+  <input class="inp" style="width:200px;height:36px" placeholder="일정 · 예: 소개팅" aria-label="일정">${withBtn ? '<button class="btn pri sm">코디 새로 만들기</button>' : ''}</div>`;
+const moods = `<div class="chips"><span class="chip on">단정하게</span><span class="chip">편하게</span><span class="chip">꾸민 듯</span><span class="chip">따뜻하게</span></div>`;
+const lookActs = `<div class="acts"><button class="btn pri sm">${ic('heart')}저장</button><button class="btn sec sm">상의 바꾸기</button><button class="btn sec sm">너무 무난해</button><button class="btn gh sm">${ic('refresh')}다시 짜기</button></div>`;
+
+const TODAY = [
+  // 1 toolbar: every look on one page, pieces small
+  () => head('오늘의 코디', '', '') + condBar(true) + `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">${moods}<span class="cap">추구미 · 자연스러운 미니멀</span></div>` +
+    `<div>${LOOKS.map((l, i) => `<article class="look"><div style="display:flex;flex-direction:column;gap:8px"><span class="rank">${i === 0 ? '추천 1' : '대안 ' + i}</span>${pieces(l, i === 0 ? 112 : 84)}</div>
+      <div class="info"><h2 style="font-size:${i === 0 ? 20 : 17}px">${l.title}</h2><ul class="rs">${l.rs.map((r) => `<li>${r}</li>`).join('')}</ul>${i === 0 ? bars(l.b) : ''}${i === 0 ? lookActs : '<div class="acts"><button class="btn sec sm">메인으로 보기</button><button class="btn gh sm">♡ 저장</button></div>'}</div>
+      <div class="score">${l.score}<small>점</small></div></article>`).join('')}</div>`,
+  // 2 conditions panel left, outfit rows right
+  () => head('오늘의 코디', '', '') + `<div class="tl"><aside class="panel"><span class="cap">서울 중구 · 날씨 자동</span><div><div class="tmp">11°</div><p class="mut" style="margin-top:6px">흐림, 비 60% · 10° / 12°</p></div>
+      <label class="field">날짜<select class="sel"><option>오늘 · 12/7 (월)</option></select></label><label class="field">시간대<select class="sel"><option>하루 전체</option></select></label>
+      <label class="field">일정 · 상황<input class="inp" placeholder="예: 소개팅, 발표"></label><div class="field">분위기${moods}</div><button class="btn pri" style="width:100%">코디 새로 만들기</button></aside>
+    <div style="display:flex;flex-direction:column;gap:20px"><div class="ol">${LOOKS.map((l, i) => `<div class="orow ${i === 0 ? 'on' : ''}"><span class="rank">${l.rank}</span>${pieces(l, 64)}<div><b style="display:block">${l.title}</b><span class="mut" style="font-size:13px">${l.rs[0]}</span></div><span class="score" style="font-size:26px">${l.score}</span></div>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start"><div>${pieces(LOOKS[0], 104)}</div><div class="info"><span class="badge">추천 1 · 단정하게</span><h2>${LOOKS[0].title}</h2><ul class="rs">${LOOKS[0].rs.map((r) => `<li>${r}</li>`).join('')}</ul>${bars(LOOKS[0].b)}${lookActs}</div></div></div></div>`,
+  // 3 side-by-side comparison
+  () => head('오늘의 코디', '', '') + condBar(true) + `<div class="cols3">${LOOKS.map((l, i) => `<article class="colc ${i === 0 ? 'main' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="rank">${i === 0 ? '추천 1' : '대안 ' + i}</span><span class="score" style="font-size:30px">${l.score}</span></div>
+      <div class="p2">${l.p.map(([f]) => pic(f)).join('')}</div><h2 style="font-size:17px">${l.title}</h2><ul class="rs">${l.rs.map((r) => `<li>${r}</li>`).join('')}</ul>
+      <div class="acts" style="margin-top:auto"><button class="btn ${i === 0 ? 'pri' : 'sec'} sm">${ic('heart')}저장</button><button class="btn gh sm">다시 짜기</button></div></article>`).join('')}</div>`,
+  // 4 list + detail
+  () => head('오늘의 코디', '', '<button class="btn pri">코디 새로 만들기</button>') + condBar(false) + `<div style="display:grid;grid-template-columns:360px minmax(0,1fr);gap:32px;align-items:start">
+    <div class="ol" style="border-top:1px solid var(--ink)">${LOOKS.map((l, i) => `<div class="orow ${i === 0 ? 'on' : ''}" style="grid-template-columns:auto minmax(0,1fr) auto"><div class="p2" style="width:84px;gap:3px">${l.p.map(([f]) => pic(f)).join('')}</div><div><span class="rank">${i === 0 ? '추천 1' : '대안 ' + i}</span><b style="display:block;font-size:14px;line-height:1.35">${l.title}</b></div><span style="font-size:20px;font-weight:700">${l.score}</span></div>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start"><div class="info"><span class="badge">추천 1 · 추구미 자연스러운 미니멀</span><h2 style="font-size:24px">${LOOKS[0].title}</h2></div><div class="score">${LOOKS[0].score}<small>점</small></div></div>
+      ${pieces(LOOKS[0], 132)}<ul class="rs">${LOOKS[0].rs.map((r) => `<li>${r}</li>`).join('')}</ul>${bars(LOOKS[0].b)}${lookActs}</div></div>`,
+];
+
+/* ───── chat ───── */
+const STEPS = ['요청 이해 · 소개팅, 내일', '날씨 · 9° 맑음', '옷장 검색 · 후보 14벌', '점수 매기기 · 최고 88점'];
+const convo = (inline) => `<div class="msgs"><div class="bub me">내일 소개팅인데 너무 꾸민 티 안 나게 골라줘</div>
+  <div class="steps">${STEPS.map((s) => `<span>${ic('check')}${s}</span>`).join('')}</div>
+  <div class="bub ai">자연스럽게 단정한 느낌으로 3개 골랐어요. 1번은 니트로 부드럽게, 2번은 셔츠로 깔끔하게, 3번은 겹쳐 입어 따뜻하게 맞췄어요.</div>
+  ${inline}<div class="chips"><span class="chip">1번 좋아요</span><span class="chip">좀 더 따뜻하게</span><span class="chip">신발만 바꿔줘</span></div></div>`;
+const composer = `<div class="cmpbox"><div class="cmp"><input class="inp" placeholder="예: 바지 빼고 다시 짜줘"><button class="btn pri">${ic('send')}보내기</button></div></div>`;
+const resultList = () => `<div class="rl">${LOOKS.map((l, i) => `<div class="rr">${pieces(l, 44)}<div><b>${i + 1} · ${l.title}</b><span class="mut" style="font-size:13px">${l.rs[0]}</span></div><span class="sc">${l.score}</span></div>`).join('')}</div>`;
+const chatHead = head('스타일리스트', '', '<button class="btn gh sm">이전 대화</button><button class="btn sec sm">새 대화</button>');
+const CHAT = [
+  () => chatHead + `<div class="cs"><div style="display:flex;flex-direction:column;gap:8px">${convo('')}${composer}</div><aside><div class="head" style="margin-bottom:6px"><h2 style="font-size:16px">추천 코디</h2><span class="cap">v1 · 소개팅</span></div>${resultList()}</aside></div>`,
+  () => chatHead + `<div class="center">${convo(`<div style="border:1px solid var(--line);padding:6px 16px">${resultList()}</div>`)}${composer}</div>`,
+  () => chatHead + `<div class="center" style="max-width:900px">${convo(`<div class="cards3">${LOOKS.map((l, i) => `<div class="oc"><div style="display:flex;justify-content:space-between"><span class="rank">${i + 1}</span><b>${l.score}</b></div><div class="p2">${l.p.map(([f]) => pic(f)).join('')}</div><b style="font-size:14px;line-height:1.35">${l.title}</b><button class="btn sec sm">♡ 저장</button></div>`).join('')}</div>`)}${composer}</div>`,
+  () => chatHead + `<div class="cs" style="grid-template-columns:minmax(0,1fr) 420px"><div style="display:flex;flex-direction:column;gap:8px">${convo('')}${composer}</div>
+    <aside style="display:flex;flex-direction:column;gap:14px;border-left:1px solid var(--line);padding-left:28px"><span class="cap">추천 1 · 88점</span><h2 style="font-size:20px">${LOOKS[1].title}</h2>${pieces(LOOKS[1], 84)}<ul class="rs">${LOOKS[1].rs.map((r) => `<li>${r}</li>`).join('')}</ul><div class="hr"></div>${resultList()}</aside></div>`,
+];
+
+/* ───── shop import ───── */
+const PH = [['navy-knit', '대표', 'on', 'p'], ['ivory-knit', '같은 색', 'on', 'm'], ['gray-sweatshirt', '다른 색', 'on', 'm'], ['white-shirt', '', '', ''], ['sky-blue-shirt', '', '', ''], ['black-slacks', '', '', ''], ['beige-trench-coat', '', '', ''], ['light-wide-denim', '', '', '']];
+const photoGrid = (n = 8, cols = 4) => `<div class="pgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${PH.slice(0, n).map(([f, m, on, r]) => `<div class="pp ${on}">${pic(f, m ? `<span class="mk">${m}</span>` : '')}${on ? `<div class="rl2"><span class="${r === 'p' ? 'on' : ''}">상품</span><span class="${r === 'm' ? 'on' : ''}">모델</span></div>` : ''}</div>`).join('')}</div>`;
+const urlRow = `<div class="cmp"><input class="inp" value="https://www.29cm.co.kr/products/4320432" aria-label="상품 페이지 주소"><button class="btn pri">불러오기</button></div>`;
+const prod = `<div class="prod">${pic('navy-knit')}<div><span class="cap">메리온 · 29cm.co.kr</span><b style="display:block;font-size:17px">젠트 셔츠 블라우스 2COLORS</b></div></div>`;
+const opts = `<div class="field">색상<div class="chips"><span class="chip on">BLACK</span><span class="chip">CHARCOAL</span></div></div>
+  <div class="field">사이즈<div class="chips"><span class="chip">S</span><span class="chip on">M</span><span class="chip">L</span></div></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><label class="field">카테고리<select class="sel"><option>상의</option></select></label><label class="field">세부 카테고리<select class="sel"><option>블라우스</option></select></label></div>`;
+const impActs = `<div class="acts" style="justify-content:flex-end"><span class="mut" style="font-size:13px;margin-right:auto">다음 단계에서 AI가 종류·색을 채워요</span><button class="btn gh">취소</button><button class="btn pri">사진 3장으로 등록</button></div>`;
+const IMPORT = [
+  () => head('쇼핑몰 주소로 가져오기', '', '') + urlRow + `<div class="ip"><div style="display:flex;flex-direction:column;gap:16px">${prod}<b>산 옵션의 사진을 골라 주세요</b>${photoGrid()}</div><div style="display:flex;flex-direction:column;gap:20px">${opts}${impActs}</div></div>`,
+  () => head('쇼핑몰 주소로 가져오기', '', '') + `<div style="max-width:880px;width:100%">${[['1', '상품 페이지 주소', urlRow, 'done'], ['2', '산 옵션의 사진', prod + `<div style="margin-top:14px">${photoGrid(8, 4)}</div>`, ''], ['3', '색상 · 사이즈 · 종류', `<div style="display:flex;flex-direction:column;gap:16px">${opts}${impActs}</div>`, '']].map(([n, t, c, d]) => `<div class="step ${d}"><span class="no">${d ? '✓' : n}</span><div style="display:flex;flex-direction:column;gap:12px"><h3 style="font-size:17px">${t}</h3>${c}</div></div>`).join('')}</div>`,
+  () => head('쇼핑몰 주소로 가져오기', '', '') + `<div class="center" style="max-width:820px">${urlRow}${prod}<b>산 옵션의 사진을 골라 주세요</b>${photoGrid(8, 4)}${opts}${impActs}</div>`,
+  () => head('쇼핑몰 주소로 가져오기', '', '') + urlRow + `<div class="md" style="grid-template-columns:minmax(0,1fr) 360px"><div style="display:flex;flex-direction:column;gap:16px">${prod}<b>산 옵션의 사진을 골라 주세요</b>${photoGrid(8, 4)}</div><aside class="dp" style="gap:20px">${opts}${impActs}</aside></div>`,
+];
+
+const PROPS = [
+  { name: '시안 1 · 툴바형', desc: '화면 위쪽에 정보와 도구를 한 줄로 모으고, 아래는 내용만. 가장 쇼핑몰다운 기본형이에요.',
+    note: '<b>옷장</b>: 카테고리 밑줄 탭 + 필터·정렬·보기 방식 한 줄. <b>오늘의 코디</b>: 날씨·조건을 한 줄로 두고 추천 1과 대안 2개를 한 화면에 세로로. 옷 사진은 작게(112px·84px). <b>대화</b>: 왼쪽 대화, 오른쪽 추천 목록. <b>가져오기</b>: 사진 고르기와 옵션을 좌우로.' },
+  { name: '시안 2 · 왼쪽 패널형', desc: '조건과 필터를 왼쪽 칸에 세워 두는 배치. 쇼핑몰의 필터 사이드바처럼 고르면서 바로 결과를 봐요.',
+    note: '<b>옷장</b>: 왼쪽 필터(카테고리·색·계절·상태) + 오른쪽 결과. <b>오늘의 코디</b>: 왼쪽에 날씨·날짜·일정·분위기, 오른쪽에 코디 3개 목록과 선택한 코디. <b>대화</b>: 추천을 대화 흐름 안에 목록으로. <b>가져오기</b>: 1·2·3 단계로.' },
+  { name: '시안 3 · 비교형', desc: '여러 개를 나란히 놓고 비교하는 배치. 옷장은 카테고리별 선반, 코디는 3개를 옆으로 나란히.',
+    note: '<b>옷장</b>: 아우터·상의·하의 선반으로 나눠 보기. <b>오늘의 코디</b>: 코디 3개를 같은 크기 카드로 나란히 비교. <b>대화</b>: 가운데 한 줄 대화, 추천은 카드 3장. <b>가져오기</b>: 가운데 한 줄 흐름.' },
+  { name: '시안 4 · 상세 패널형', desc: '목록에서 고르면 오른쪽에 자세히 보이는 배치. 정보를 많이 보면서도 화면을 옮기지 않아요.',
+    note: '<b>옷장</b>: 목록·격자에서 고르면 오른쪽에 옷 정보와 이 옷으로 만든 코디. <b>오늘의 코디</b>: 왼쪽 코디 목록, 오른쪽에 고른 코디 자세히. <b>대화</b>: 오른쪽에 고른 추천 자세히. <b>가져오기</b>: 오른쪽 패널에 옵션.' },
+];
+const SCR = { closet: [CLOSET, '옷장'], today: [TODAY, '오늘의 코디'], chat: [CHAT, '대화'], import: [IMPORT, '옷장'] };
+
+function fit() {
+  const box = document.getElementById('desk'), app = box.firstElementChild;
+  if (!app) return;
+  const k = Math.min(1, box.clientWidth / 1280);
+  app.style.transform = `scale(${k})`;
+  box.style.height = Math.ceil(app.offsetHeight * k) + 'px';
+}
+function paint() {
+  const p = PROPS[S.p];
+  document.getElementById('pname').textContent = p.name;
+  document.getElementById('pdesc').textContent = p.desc;
+  document.getElementById('pnote').innerHTML = p.note;
+  const [set, on] = SCR[S.scr];
+  document.getElementById('desk').innerHTML = `<div class="app">${frame(on, set[S.p]())}</div>`;
+  document.querySelectorAll('.pt').forEach((b, i) => b.setAttribute('aria-selected', String(i === S.p)));
+  document.querySelectorAll('#navsg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.nav)));
+  document.querySelectorAll('#scrsg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.scr)));
+  fit();
+}
+const pt = document.getElementById('ptabs');
+PROPS.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'pt'; b.setAttribute('role', 'tab'); b.textContent = p.name;
+  b.addEventListener('click', () => { S.p = i; history.replaceState(null, '', '#p' + (i + 1)); paint(); });
+  pt.appendChild(b);
+});
+document.getElementById('navsg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.nav = b.dataset.v; paint(); } });
+document.getElementById('scrsg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.scr = b.dataset.v; paint(); } });
+document.getElementById('desk').addEventListener('click', (e) => { const b = e.target.closest('.vt'); if (b) { S.view = b.dataset.view; paint(); } });
+const deskObs = new ResizeObserver(fit);
+deskObs.observe(document.getElementById('desk'));
+const fromHash = () => { const m = /^#p([1-4])$/.exec(location.hash); S.p = m ? Number(m[1]) - 1 : 0; paint(); };
+window.addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
