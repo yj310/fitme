@@ -5,32 +5,41 @@ import { useEffect, useRef } from "react";
 import { cx } from "@/lib/format";
 
 type ButtonVariant = "primary" | "ghost" | "subtle" | "danger";
+type ButtonSize = "md" | "sm";
 
+/* Studio White: 44px buttons (small 36px), 2px corners, black primary. */
 const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors disabled:opacity-50";
-const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-accent-ink hover:opacity-90",
-  ghost: "border border-line-strong bg-surface text-ink hover:bg-tile",
-  subtle: "text-muted hover:bg-tile hover:text-ink",
-  danger: "border border-danger bg-surface text-danger hover:bg-danger-soft",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] border border-transparent font-semibold whitespace-nowrap transition-colors disabled:opacity-40";
+const buttonSizes: Record<ButtonSize, string> = {
+  md: "h-11 px-5 text-[15px]",
+  sm: "h-9 px-3.5 text-sm",
 };
+const buttonVariants: Record<ButtonVariant, string> = {
+  primary: "bg-accent text-accent-ink hover:opacity-85",
+  ghost: "border-line-strong bg-surface text-ink hover:bg-fill",
+  subtle: "text-ink hover:bg-fill",
+  danger: "border-danger bg-surface text-danger hover:bg-danger-soft",
+};
+export const buttonCls = (variant: ButtonVariant = "primary", size: ButtonSize = "md") =>
+  cx(buttonBase, buttonSizes[size], buttonVariants[variant]);
 
 export function Button({
   variant = "primary",
+  size = "md",
   className,
   loading,
   children,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; loading?: boolean }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize; loading?: boolean }) {
   return (
     <button
       type="button"
       {...props}
       disabled={props.disabled || loading}
       aria-busy={loading || undefined}
-      className={cx(buttonBase, buttonVariants[variant], className)}
+      className={cx(buttonCls(variant, size), className)}
     >
-      {loading && <Spinner size={14} />}
+      {loading && <Spinner size={16} />}
       {children}
     </button>
   );
@@ -39,16 +48,18 @@ export function Button({
 export function ButtonLink({
   href,
   variant = "primary",
+  size = "md",
   className,
   children,
 }: {
   href: string;
   variant?: ButtonVariant;
+  size?: ButtonSize;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Link href={href} className={cx(buttonBase, buttonVariants[variant], className)}>
+    <Link href={href} className={cx(buttonCls(variant, size), className)}>
       {children}
     </Link>
   );
@@ -63,7 +74,7 @@ export function Card({
   return (
     <Tag
       {...rest}
-      className={cx("flex min-w-0 flex-col gap-2.5 rounded-[14px] border border-line bg-surface px-4 py-3.5", className)}
+      className={cx("flex min-w-0 flex-col gap-3 rounded-[2px] border border-line bg-surface px-5 py-5", className)}
     >
       {children}
     </Tag>
@@ -72,7 +83,7 @@ export function Card({
 
 export function CardTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-2 text-[13.5px] font-semibold">
+    <div className="flex items-center justify-between gap-2 text-base font-bold">
       <h2 className="flex items-center gap-2">{children}</h2>
       {right}
     </div>
@@ -95,15 +106,14 @@ export function Chip({
   disabled?: boolean;
 }) {
   const cls = cx(
-    "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs leading-4 whitespace-nowrap transition-colors",
-    on ? "border-accent bg-accent text-accent-ink" : "border-line-strong bg-surface text-ink",
-    onClick && !on && "hover:bg-tile",
+    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[2px] border px-3.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40",
+    on ? "border-accent bg-accent text-accent-ink" : "border-[#e0e0e0] bg-surface text-ink dark:border-line-strong",
+    onClick && !on && "hover:border-ink",
     className,
   );
   if (!onClick) return <span className={cls}>{children}</span>;
   return (
     <button type="button" className={cls} aria-pressed={on} onClick={onClick} title={title} disabled={disabled}>
-      {on && <span aria-hidden>✓</span>}
       {children}
     </button>
   );
@@ -126,7 +136,7 @@ export function Badge({
     danger: "bg-danger-soft text-danger",
   };
   return (
-    <span className={cx("inline-block rounded px-1.5 py-px text-[10.5px] font-semibold whitespace-nowrap", tones[tone], className)}>
+    <span className={cx("inline-block rounded-[2px] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap", tones[tone], className)}>
       {children}
     </span>
   );
@@ -162,9 +172,9 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cx("flex flex-col items-center gap-2 rounded-[14px] border border-dashed border-line-strong px-6 py-10 text-center", className)}>
+    <div className={cx("flex flex-col items-center gap-2 rounded-[2px] border border-dashed border-line-strong px-6 py-12 text-center", className)}>
       <p className="font-semibold">{title}</p>
-      {description && <p className="text-[13px] text-muted">{description}</p>}
+      {description && <p className="text-sm text-muted">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -180,7 +190,7 @@ export function ErrorState({
   className?: string;
 }) {
   return (
-    <div role="alert" className={cx("flex flex-col items-center gap-2 rounded-[14px] bg-danger-soft px-6 py-6 text-center text-danger", className)}>
+    <div role="alert" className={cx("flex flex-col items-center gap-3 rounded-[2px] bg-danger-soft px-6 py-6 text-center text-danger", className)}>
       <p className="font-semibold">⚠ {message}</p>
       {onRetry && (
         <Button variant="ghost" onClick={onRetry}>
@@ -207,10 +217,10 @@ export function Banner({
     danger: "bg-danger-soft text-danger",
   };
   return (
-    <div role="status" className={cx("flex items-start justify-between gap-3 rounded-[10px] px-3 py-2 text-[13px]", tones[tone])}>
+    <div role="status" className={cx("flex items-start justify-between gap-3 rounded-[2px] px-4 py-3 text-sm", tones[tone])}>
       <div className="min-w-0">{children}</div>
       {onClose && (
-        <button type="button" onClick={onClose} aria-label="닫기" className="shrink-0 px-1 font-semibold">
+        <button type="button" onClick={onClose} aria-label="닫기" className="-my-1 grid size-7 shrink-0 place-items-center text-base font-semibold">
           ×
         </button>
       )}
@@ -246,18 +256,18 @@ export function Modal({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto rounded-[14px] border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
+      className="m-auto rounded-[2px] border border-line bg-surface p-0 text-ink shadow-[0_30px_80px_rgba(0,0,0,.25)] backdrop:bg-black/40"
       style={{ width: `min(${width}px, calc(100vw - 32px))` }}
     >
       {open && (
         <div className="flex max-h-[85vh] flex-col">
-          <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <h2 className="font-semibold">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="닫기" className="px-2 text-lg text-muted">
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+            <h2 className="text-[17px] font-bold">{title}</h2>
+            <button type="button" onClick={onClose} aria-label="닫기" className="grid size-10 place-items-center text-xl text-ink">
               ×
             </button>
           </div>
-          <div className="overflow-y-auto px-5 py-4">{children}</div>
+          <div className="overflow-y-auto px-6 py-5">{children}</div>
         </div>
       )}
     </dialog>
@@ -266,16 +276,17 @@ export function Modal({
 
 export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
-    <label className="flex flex-col gap-1 text-[13px]">
-      <span className="font-medium text-muted">{label}</span>
+    <label className="flex flex-col gap-1.5 text-[13px]">
+      <span className="font-semibold text-muted">{label}</span>
       {children}
       {hint && <span className="text-xs text-muted">{hint}</span>}
     </label>
   );
 }
 
+/* 44px tall fields (textareas grow from there), 2px corners. */
 export const inputCls =
-  "w-full rounded-[8px] border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] text-ink placeholder:text-muted";
+  "min-h-11 w-full rounded-[2px] border border-[#dadada] bg-surface px-3.5 py-2.5 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-muted dark:border-line-strong";
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />;
@@ -303,7 +314,7 @@ export function Select({
       aria-label={ariaLabel}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={cx(inputCls, invalid && "border-warn", className)}
+      className={cx(inputCls, "fm-select h-11 py-0", invalid && "border-warn", className)}
     >
       {placeholder !== undefined && <option value="">{placeholder}</option>}
       {options.map((o) => (
@@ -315,12 +326,15 @@ export function Select({
   );
 }
 
+/** Page body padding used by every signed-in screen. */
+export const pageCls = "mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-10 pt-8 pb-28";
+
 export function PageHeader({ title, right, sub }: { title: string; right?: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h1 className="text-xl font-bold">{title}</h1>
-        {sub && <span className="text-[13px] text-muted">{sub}</span>}
+        <h1 className="text-2xl font-bold">{title}</h1>
+        {sub && <span className="text-[15px] font-medium text-muted">{sub}</span>}
       </div>
       {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
     </div>

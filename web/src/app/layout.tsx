@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import "./globals.css";
-
-const plex = IBM_Plex_Sans_KR({
-  variable: "--font-plex",
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
@@ -25,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${plex.variable} ${plexMono.variable} h-full`}>
+    <html lang="ko" className={`${plexMono.variable} h-full`}>
       <body className="min-h-full">
         <AuthProvider>{children}</AuthProvider>
       </body>

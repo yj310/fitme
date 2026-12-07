@@ -1,82 +1,83 @@
 @import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 /* Design tokens from the FITME mockup: neutral grays + one navy accent + success/warn. */
+/* Studio White (decided 2026-12-07, docs/design/screens): white, black, hairline greys.
+   No cream / beige backgrounds. Radius 2px, buttons 44px (small 36px), Pretendard. */
 :root {
-  --bg: #f4f5f7;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --ink: #1a1e28;
-  --muted: #5b6273;
-  --line: #dcdfe6;
-  --line-strong: #a9afbd;
-  --accent: #2c4a8c;
+  --ink: #111111;
+  --muted: #7a7a7a;
+  --line: #ebebeb;
+  --line-strong: #d6d6d6;
+  --accent: #111111;
   --accent-ink: #ffffff;
-  --accent-soft: #e7ecf7;
-  --tile: #eef0f4;
-  --app-bg: #f7f8fa;
-  --good: #2f7a52;
-  --good-soft: #e3f1e9;
-  --warn: #a5620f;
-  --warn-soft: #f8ecdc;
-  --danger: #b3261e;
-  --danger-soft: #fbe9e7;
-  --bubble: #2c4a8c;
+  --accent-soft: #f5f5f5;
+  --tile: #f2f2f2;
+  --app-bg: #ffffff;
+  --good: #1e7a46;
+  --good-soft: #e4f4ea;
+  --warn: #9a5a0e;
+  --warn-soft: #f5f5f5;
+  --danger: #c62828;
+  --danger-soft: #fdecec;
+  --bubble: #111111;
   --bubble-ink: #ffffff;
-  /* 피드백 게시판 (decision 15): soft style — grey fills instead of borders, one dark button colour,
-     status colours used for small dots, tinted chips and the progress bar. */
-  --fill: #f2f4f6;
-  --fill-weak: #f9fafb;
-  --fill-strong: #e5e8eb;
-  --tx: #191f28;
-  --tx-2: #4e5968;
-  --tx-3: #8b95a1;
+  --fill: #f5f5f5;
+  --fill-weak: #fafafa;
+  --fill-strong: #ebebeb;
+  --tx: #111111;
+  --tx-2: #4a4a4a;
+  --tx-3: #7a7a7a;
   --tx-inverse: #ffffff;
-  --st-new: #f04452;
+  --st-new: #e5484d;
   --st-new-soft: #fdecee;
-  --st-doing: #3182f6;
-  --st-doing-soft: #e8f3ff;
-  --st-done: #12a150;
-  --st-done-soft: #e5f6ec;
-  --st-hold: #8b95a1;
-  --st-hold-soft: #f2f4f6;
+  --st-doing: #2b5db8;
+  --st-doing-soft: #e8eef9;
+  --st-done: #1e7a46;
+  --st-done-soft: #e4f4ea;
+  --st-hold: #7a7a7a;
+  --st-hold-soft: #f2f2f2;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111319;
-    --surface: #1a1d25;
-    --ink: #e8eaf0;
-    --muted: #9ba2b3;
-    --line: #2b2f3a;
-    --line-strong: #4a5060;
-    --accent: #93acea;
-    --accent-ink: #10131a;
-    --accent-soft: #222b42;
-    --tile: #252935;
-    --app-bg: #15171e;
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --ink: #f2f2f2;
+    --muted: #9a9a9a;
+    --line: #2a2a2a;
+    --line-strong: #3d3d3d;
+    --accent: #f2f2f2;
+    --accent-ink: #111111;
+    --accent-soft: #222222;
+    --tile: #1e1e1e;
+    --app-bg: #0e0e0e;
     --good: #6cc396;
     --good-soft: #1c3027;
     --warn: #e0a55a;
-    --warn-soft: #33281a;
+    --warn-soft: #222222;
     --danger: #f2b8b5;
     --danger-soft: #3a1d1b;
-    --bubble: #3a5aa6;
-    --bubble-ink: #ffffff;
-    --fill: #252933;
-    --fill-weak: #1f222b;
-    --fill-strong: #323744;
-    --tx: #eef0f3;
-    --tx-2: #c2c8d0;
-    --tx-3: #8b95a1;
-    --tx-inverse: #111318;
+    --bubble: #f2f2f2;
+    --bubble-ink: #111111;
+    --fill: #1e1e1e;
+    --fill-weak: #181818;
+    --fill-strong: #2a2a2a;
+    --tx: #f2f2f2;
+    --tx-2: #c4c4c4;
+    --tx-3: #9a9a9a;
+    --tx-inverse: #111111;
     --st-new: #ff6b77;
     --st-new-soft: #3a1f24;
-    --st-doing: #5c9dff;
+    --st-doing: #7aa2ec;
     --st-doing-soft: #1b2a44;
     --st-done: #3ccf7a;
     --st-done-soft: #173326;
-    --st-hold: #9aa3ad;
-    --st-hold-soft: #2a2e37;
+    --st-hold: #9a9a9a;
+    --st-hold-soft: #2a2a2a;
     color-scheme: dark;
   }
 }
@@ -116,7 +117,7 @@
   --color-st-done-soft: var(--st-done-soft);
   --color-st-hold: var(--st-hold);
   --color-st-hold-soft: var(--st-hold-soft);
-  --font-sans: var(--font-plex), "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
@@ -128,8 +129,8 @@ body {
 
 body {
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   /* Korean wraps between words, not inside one ("골|라요"); a long URL can still break. */
   word-break: keep-all;
@@ -144,13 +145,13 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+  letter-spacing: -0.02em;
 }
 
 /* Visible keyboard focus everywhere (spec 14.3). */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 button {
@@ -176,7 +177,7 @@ button[aria-busy="true"]:disabled {
 .skeleton {
   background: var(--tile);
   animation: fitme-pulse 1.4s ease-in-out infinite;
-  border-radius: 10px;
+  border-radius: 2px;
 }
 
 /* 피드백 게시판 (decision 15): soft fields show a soft ring instead of the global outline. */
@@ -187,4 +188,23 @@ button[aria-busy="true"]:disabled {
 }
 .soft-within :focus-visible {
   outline: none;
+}
+
+/* Select: our own chevron, 14px in from the right edge, with room so text never runs under it. */
+select.fm-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237a7a7a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* Long item names: two lines, then cut, never a one-line ellipsis. */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

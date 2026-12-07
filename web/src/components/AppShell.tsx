@@ -16,11 +16,19 @@ const NAV = [
   { href: "/today", label: "오늘의 코디" },
   { href: "/saved", label: "저장한 코디" },
   { href: "/me", label: "내 프로필" },
-  { href: "/settings", label: "설정" },
 ];
 
 export function Logo({ className }: { className?: string }) {
-  return <span className={cx("font-bold tracking-[0.18em] text-accent", className)}>FITME</span>;
+  return <span className={cx("text-[19px] font-extrabold tracking-[0.28em] text-ink", className)}>FITME</span>;
+}
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+    </svg>
+  );
 }
 
 /** Guards the signed-in app: logged out → /welcome, onboarding not finished → /onboarding. */
@@ -54,43 +62,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const navLink = (on: boolean) =>
+    cx(
+      "inline-flex h-16 items-center gap-1.5 px-3.5 whitespace-nowrap",
+      on ? "font-bold text-ink shadow-[inset_0_-2px_0_var(--ink)]" : "font-medium text-muted hover:text-ink",
+    );
+  const isOn = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   return (
-    <div className="flex h-screen min-w-[1024px] flex-col">
+    <div className="flex h-screen min-w-[1024px] flex-col bg-bg">
       <DevBand />
-      <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)]">
-        <aside className="flex h-full flex-col gap-0.5 overflow-y-auto border-r border-line bg-surface px-3 py-[18px]">
-          <Link href="/chat" className="mb-4 px-2.5">
-            <Logo />
-          </Link>
-          <nav aria-label="주 메뉴" className="flex flex-col gap-0.5">
-            {[...NAV, ...(me.is_admin ? [{ href: "/admin/feedback", label: "피드백 관리" }] : [])].map((n) => {
-              const on = pathname === n.href || pathname.startsWith(`${n.href}/`);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={on ? "page" : undefined}
-                  className={cx(
-                    "flex justify-between rounded-lg px-2.5 py-[7px]",
-                    on ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-tile hover:text-ink",
-                  )}
-                >
-                  <span>{n.label}</span>
-                  {"count" in n && n.count && <span className="font-mono text-xs">{me.closet_count}</span>}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="mt-auto flex flex-col gap-1 border-t border-line px-2.5 pt-3 text-xs">
-            <span className="text-muted">추구미</span>
-            <Link href="/me" className="font-semibold text-ink hover:text-accent">
-              {me.default_style?.style_name ?? "아직 없어요"}
+      <header className="flex h-16 shrink-0 items-center gap-1 border-b border-line bg-surface px-10">
+        <Link href="/chat" className="mr-8">
+          <Logo />
+        </Link>
+        <nav aria-label="주 메뉴" className="flex items-center gap-1">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined} className={navLink(isOn(n.href))}>
+              {n.label}
+              {"count" in n && n.count && <span className="text-[13px] font-semibold text-muted">{me.closet_count}</span>}
             </Link>
-          </div>
-        </aside>
-        {/* The feedback tab is fixed to the right edge: keep a gutter for it so it never covers content. */}
-        <main className={cx("h-full min-h-0 min-w-0 overflow-y-auto", showFeedback && "pr-10")}>{children}</main>
-      </div>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          {me.is_admin && (
+            <Link href="/admin/feedback" aria-current={isOn("/admin/feedback") ? "page" : undefined} className={navLink(isOn("/admin/feedback"))}>
+              피드백 관리
+            </Link>
+          )}
+          <Link
+            href="/settings"
+            aria-label="설정"
+            title="설정"
+            aria-current={isOn("/settings") ? "page" : undefined}
+            className={cx("grid size-10 place-items-center rounded-[2px]", isOn("/settings") ? "bg-fill text-ink" : "text-ink hover:bg-fill")}
+          >
+            <GearIcon />
+          </Link>
+        </div>
+      </header>
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
       {showFeedback && <FeedbackButton />}
     </div>
   );
