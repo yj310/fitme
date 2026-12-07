@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, QUOTA_MESSAGE, deleteItem, errorMessage, patchItem, tagItem, uploadImage } from "@/lib/api";
 import { cx } from "@/lib/format";
 import { resizeForUpload } from "@/lib/image";
-import { autoName } from "@/lib/taxonomy";
+import { autoName, label } from "@/lib/taxonomy";
 import type { Item, PhotoRef, PhotoRole } from "@/lib/types";
 import { ItemThumb } from "../ItemThumb";
-import { Badge, Banner, Button, Chip, Modal } from "../ui";
+import { Badge, Banner, Button, Modal } from "../ui";
 import { PHOTO_ROLES, photoLabel } from "./photoLabel";
 import { TagForm, tagsChanged, type TagDraft } from "./TagForm";
 
@@ -70,6 +71,9 @@ function toDraft(item: Item): TagDraft {
   };
 }
 
+export const tagSourceLabel = (s: Item["tag_source"]) => (s === "ai" ? "AI 태그" : s === "user_edited" ? "AI 태그 + 수정" : "직접 입력");
+
+/** Option A: quick edit in a centred window over the closet. '상세 보기' opens the full page (option C). */
 export function ItemEditModal({
   item,
   onClose,
@@ -82,20 +86,27 @@ export function ItemEditModal({
   onDeleted: (id: string) => void;
 }) {
   return (
-    <Modal open={Boolean(item)} title="옷 정보" onClose={onClose} width={720}>
-      {item && <Body key={item.id} item={item} onClose={onClose} onChanged={onChanged} onDeleted={onDeleted} />}
+    <Modal open={Boolean(item)} title="옷 정보" onClose={onClose} width={880}>
+      {item && <ItemEditor key={item.id} item={item} layout="modal" onDone={onClose} onChanged={onChanged} onDeleted={onDeleted} />}
     </Modal>
   );
 }
 
-function Body({
+/**
+ * Photos + tags editor shared by the quick-edit window and the item page.
+ * `modal`: 300px gallery, closes on save. `page`: 400px gallery, stays open and says what was saved.
+ */
+export function ItemEditor({
   item,
-  onClose,
+  layout,
+  onDone,
   onChanged,
   onDeleted,
 }: {
   item: Item;
-  onClose: () => void;
+  layout: "modal" | "page";
+  /** Called after a successful save, archive or delete (the modal closes here). */
+  onDone?: () => void;
   onChanged: (item: Item) => void;
   onDeleted: (id: string) => void;
 }) {
@@ -104,13 +115,21 @@ function Body({
   const [photos, setPhotos] = useState<EditPhoto[]>(() => initialPhotos(item));
   const [photosChanged, setPhotosChanged] = useState(false);
   const [tagNote, setTagNote] = useState<string | null>(null);
+  const [doneNote, setDoneNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const isPage = layout === "page";
+
+  const finish = (note: string) => {
+    if (isPage) setDoneNote(note);
+    onDone?.();
+  };
 
   const save = async () => {
     setBusy("save");
     setError(null);
+    setDoneNote(null);
     try {
       const changed = tagsChanged(item, draft);
       let photoPatch = {};
@@ -137,8 +156,10 @@ function Body({
         memo: draft.memo.trim() || null,
         ...(changed && item.tag_source === "ai" ? { tag_source: "user_edited" as const } : {}),
       });
+      setPhotosChanged(false);
+      setTagNote(null);
       onChanged(updated);
-      onClose();
+      finish("저장 완료");
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -152,6 +173,7 @@ function Body({
     setBusy("retag");
     setError(null);
     setTagNote(null);
+    setDoneNote(null);
     try {
       const up = await uploadPending(photos);
       setPhotos(up);
@@ -168,10 +190,11 @@ function Body({
   const toggleArchive = async () => {
     setBusy("archive");
     setError(null);
+    setDoneNote(null);
     try {
       const updated = await patchItem(item.id, { is_active: !item.is_active });
       onChanged(updated);
-      onClose();
+      finish(updated.is_active ? "보관 해제 완료" : "보관 완료");
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -185,86 +208,132 @@ function Body({
     try {
       await deleteItem(item.id);
       onDeleted(item.id);
-      onClose();
+      onDone?.();
     } catch (e) {
       setError(errorMessage(e));
       setBusy(null);
     }
   };
 
+  const fit = draft.fit && draft.fit !== "none" ? label("fit", draft.fit) : "";
+  const cap = [label("category", draft.category), fit, tagSourceLabel(item.tag_source)].filter(Boolean).join(" · ");
+
   return (
-    <div className="grid grid-cols-[220px_minmax(0,1fr)] gap-5">
-      <div className="flex flex-col gap-2">
-        <ItemThumb src={photos[0]?.url || item.image_url} alt={item.name} subcategory={item.subcategory} color={item.color} />
-        <PhotoManager
-          photos={photos}
-          onChange={(next) => {
-            setPhotos(next);
-            setPhotosChanged(true);
-          }}
-          onRetag={retag}
-          retagging={busy === "retag"}
-          disabled={busy !== null}
-        />
-        <div className="flex flex-wrap gap-1">
-          {!item.is_active && <Badge tone="muted">보관 중</Badge>}
-          <Badge tone="muted">
-            {item.tag_source === "ai" ? "AI 태그" : item.tag_source === "user_edited" ? "AI 태그 + 수정" : "직접 입력"}
-          </Badge>
+    <div className={cx("grid items-start", isPage ? "grid-cols-[400px_minmax(0,1fr)] gap-12" : "grid-cols-[300px_minmax(0,1fr)] gap-7")}>
+      <Gallery
+        item={item}
+        photos={photos}
+        columns={isPage ? 4 : 3}
+        onChange={(next) => {
+          setPhotos(next);
+          setPhotosChanged(true);
+        }}
+        onRetag={retag}
+        retagging={busy === "retag"}
+        disabled={busy !== null}
+      />
+
+      <div className="flex min-w-0 flex-col gap-[18px]">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+              {cap}
+              {!item.is_active && <Badge tone="muted">보관 중</Badge>}
+            </span>
+            <h2 className={cx("font-bold tracking-[-0.02em]", isPage ? "text-[26px] leading-tight" : "text-[22px] leading-snug")}>
+              {draft.name.trim() || item.name}
+            </h2>
+          </div>
+          {!isPage && (
+            <Link
+              href={`/closet/${encodeURIComponent(item.id)}`}
+              className="mt-0.5 inline-flex h-9 shrink-0 items-center gap-1 px-1 text-sm font-semibold text-ink underline underline-offset-4 hover:opacity-70"
+            >
+              상세 보기
+            </Link>
+          )}
         </div>
-        <p className="text-xs text-muted">보관한 옷은 코디 추천에서 빠져요.</p>
-      </div>
-      <div className="flex flex-col gap-3">
+
         {tagNote && <Banner tone="good">{tagNote}</Banner>}
+        {doneNote && (
+          <Banner tone="good" onClose={() => setDoneNote(null)}>
+            {doneNote}
+          </Banner>
+        )}
         <TagForm value={draft} onChange={setDraft} />
         {error && <Banner tone="danger">{error}</Banner>}
-        {confirmDelete ? (
-          <div className="flex flex-col gap-2 rounded-[10px] bg-danger-soft p-3 text-[13px] text-danger">
-            <p>이 옷과 사진을 삭제할까요? 되돌릴 수 없어요.</p>
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
-                취소
-              </Button>
-              <Button variant="danger" onClick={remove} loading={busy === "delete"}>
-                삭제
+
+        <div className="border-t border-line pt-4">
+          {confirmDelete ? (
+            <div role="alert" className="flex flex-col gap-3 border border-danger p-4 text-sm text-danger">
+              <p className="font-semibold">삭제하면 이 옷과 사진을 되돌릴 수 없어요.</p>
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
+                  취소
+                </Button>
+                <Button variant="danger" size="sm" onClick={remove} loading={busy === "delete"}>
+                  삭제
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="subtle" size="sm" onClick={() => setConfirmDelete(true)} disabled={busy !== null}>
+                  삭제
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleArchive}
+                  loading={busy === "archive"}
+                  disabled={busy !== null}
+                  title="보관한 옷은 코디 추천에서 빠져요"
+                >
+                  {item.is_active ? "보관하기" : "보관 해제"}
+                </Button>
+              </div>
+              <Button onClick={save} loading={busy === "save"} disabled={busy !== null}>
+                저장
               </Button>
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap justify-between gap-2">
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={toggleArchive} loading={busy === "archive"} disabled={busy !== null}>
-                {item.is_active ? "보관하기" : "보관 해제"}
-              </Button>
-              <Button variant="subtle" onClick={() => setConfirmDelete(true)} disabled={busy !== null}>
-                삭제
-              </Button>
-            </div>
-            <Button onClick={save} loading={busy === "save"} disabled={busy !== null}>
-              저장
-            </Button>
-          </div>
-        )}
+          )}
+          <p className="mt-2 text-xs text-muted">보관한 옷은 코디 추천에서 빠져요.</p>
+        </div>
       </div>
     </div>
   );
 }
 
-function PhotoManager({
+function PlusIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+/** Big photo on top, every photo below with its role ('대표' first), then 사진 추가 and AI 태그 다시 받기. */
+function Gallery({
+  item,
   photos,
+  columns,
   onChange,
   onRetag,
   retagging,
   disabled,
 }: {
+  item: Item;
   photos: EditPhoto[];
+  columns: 3 | 4;
   onChange: (p: EditPhoto[]) => void;
   onRetag: () => void;
   retagging: boolean;
   disabled: boolean;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const extras = photos.slice(1);
+  const [viewKey, setViewKey] = useState<string | null>(null);
+  const shown = photos.find((p) => p.key === viewKey) ?? photos[0];
   // Previews of photos picked in this window are object URLs: free them when the window closes.
   const live = useRef(photos);
   useEffect(() => {
@@ -295,49 +364,63 @@ function PhotoManager({
     ]);
   };
 
+  const roleSelect =
+    "fm-select h-8 w-full rounded-[2px] border border-[#dadada] bg-surface pl-2 !pr-6 text-xs font-medium text-ink ![background-position:right_8px_center] disabled:opacity-40 dark:border-line-strong";
+
   return (
     <div className="flex flex-col gap-2">
-      {photos[0] && (
-        <label className="flex items-center gap-2 text-[11.5px] text-muted">
-          대표 사진
-          <select
-            aria-label="대표 사진 종류"
-            value={photos[0].role}
-            disabled={disabled}
-            onChange={(e) => set(photos[0].key, { role: e.target.value as PhotoRole })}
-            className="min-w-0 flex-1 rounded-[6px] border border-line-strong bg-surface px-1 py-0.5 text-[11px] text-ink"
-          >
-            {PHOTO_ROLES.map((r) => (
-              <option key={r.code} value={r.code}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {extras.length > 0 && (
-        <ul className="grid grid-cols-3 gap-1.5" aria-label="다른 사진">
-          {extras.map((p) => (
-            <li key={p.key} className="flex flex-col gap-1">
-              <span className="relative block aspect-square overflow-hidden rounded-[8px] bg-tile">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.url} alt={photoLabel(p.role, p.other_color)} className="h-full w-full object-cover" />
+      <ItemThumb
+        key={shown?.url || item.image_url || "none"}
+        src={shown?.url || item.image_url}
+        alt={shown ? `${item.name} · ${photoLabel(shown.role, shown.other_color)}` : item.name}
+        subcategory={item.subcategory}
+        color={item.color}
+        aspect="portrait"
+      />
+
+      <ul className={cx("grid gap-1.5", columns === 4 ? "grid-cols-4" : "grid-cols-3")} aria-label="사진">
+        {photos.map((p, i) => {
+          const main = i === 0;
+          const name = photoLabel(p.role, p.other_color);
+          return (
+            <li key={p.key} className="flex min-w-0 flex-col gap-1">
+              <span className="relative block">
                 <button
                   type="button"
-                  aria-label="이 사진 빼기"
-                  onClick={() => remove(p.key)}
-                  disabled={disabled}
-                  className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-black/55 text-[12px] leading-none text-white"
+                  onClick={() => setViewKey(p.key)}
+                  aria-label={`${main ? "대표 · " : ""}${name} 사진 크게 보기`}
+                  aria-pressed={shown?.key === p.key}
+                  className={cx(
+                    "block aspect-square w-full overflow-hidden bg-tile",
+                    shown?.key === p.key && "outline-2 -outline-offset-2 outline-ink",
+                  )}
                 >
-                  ×
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt="" className="h-full w-full object-cover" />
                 </button>
+                {main && (
+                  <span className="pointer-events-none absolute top-0 left-0 flex h-5 items-center bg-ink px-1.5 text-[11px] font-bold text-bg">
+                    대표
+                  </span>
+                )}
+                {!main && (
+                  <button
+                    type="button"
+                    aria-label="이 사진 빼기"
+                    onClick={() => remove(p.key)}
+                    disabled={disabled}
+                    className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-black/60 text-sm leading-none text-white disabled:opacity-40"
+                  >
+                    ×
+                  </button>
+                )}
               </span>
               <select
-                aria-label="사진 종류"
+                aria-label={main ? "대표 사진 종류" : "사진 종류"}
                 value={p.role}
                 disabled={disabled}
                 onChange={(e) => set(p.key, { role: e.target.value as PhotoRole })}
-                className="w-full rounded-[6px] border border-line-strong bg-surface px-1 py-0.5 text-[11px]"
+                className={roleSelect}
               >
                 {PHOTO_ROLES.map((r) => (
                   <option key={r.code} value={r.code}>
@@ -345,40 +428,55 @@ function PhotoManager({
                   </option>
                 ))}
               </select>
-              <div className="flex items-center justify-between gap-1">
-                {p.role !== "worn" ? (
-                  <Chip on={p.other_color} onClick={() => set(p.key, { other_color: !p.other_color })} className="!px-1.5 !py-0 !text-[10.5px]">
-                    다른 색
-                  </Chip>
-                ) : (
-                  <span />
-                )}
-                {!p.other_color && (
-                  <button type="button" className="text-[10.5px] text-muted underline" onClick={() => makeMain(p.key)} disabled={disabled}>
-                    대표로
-                  </button>
-                )}
-              </div>
+              {!main && (
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  {p.role !== "worn" ? (
+                    <button
+                      type="button"
+                      aria-pressed={p.other_color}
+                      onClick={() => set(p.key, { other_color: !p.other_color })}
+                      disabled={disabled}
+                      className={cx(
+                        "inline-flex h-6 items-center rounded-[2px] border px-1.5 text-[11px] font-semibold whitespace-nowrap disabled:opacity-40",
+                        p.other_color ? "border-ink bg-ink text-bg" : "border-[#e0e0e0] text-muted hover:border-ink dark:border-line-strong",
+                      )}
+                    >
+                      다른 색
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  {!p.other_color && (
+                    <button
+                      type="button"
+                      className="h-6 text-[11px] font-semibold text-muted underline underline-offset-2 hover:text-ink disabled:opacity-40"
+                      onClick={() => makeMain(p.key)}
+                      disabled={disabled}
+                    >
+                      대표로
+                    </button>
+                  )}
+                </div>
+              )}
             </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex flex-wrap gap-1.5">
-        <Button
-          variant="ghost"
-          className="!px-2.5 !py-1 text-xs"
-          onClick={() => fileRef.current?.click()}
-          disabled={disabled || photos.length >= MAX_PHOTOS}
-          title="직접 입은 사진을 올리면 AI가 가장 먼저 참고해요"
-        >
-          + 사진 추가
-        </Button>
-        {photos.length > 0 && (
-          <Button variant="subtle" className={cx("!px-2.5 !py-1 text-xs")} onClick={onRetag} loading={retagging} disabled={disabled}>
-            AI 태그 다시 받기
-          </Button>
-        )}
-      </div>
+          );
+        })}
+        <li className="flex min-w-0 flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={disabled || photos.length >= MAX_PHOTOS}
+            title="직접 입은 사진을 올리면 AI가 가장 먼저 참고해요"
+            className="grid aspect-square w-full place-items-center bg-tile text-ink hover:bg-fill disabled:opacity-40"
+          >
+            <PlusIcon />
+            <span className="sr-only">사진 추가</span>
+          </button>
+          <span aria-hidden className="text-[11px] text-muted">
+            사진 추가
+          </span>
+        </li>
+      </ul>
       <input
         ref={fileRef}
         type="file"
@@ -391,7 +489,13 @@ function PhotoManager({
           e.target.value = "";
         }}
       />
-      <p className="text-[11px] text-muted">
+
+      {photos.length > 0 && (
+        <Button variant="ghost" size="sm" className="mt-1 w-full" onClick={onRetag} loading={retagging} disabled={disabled}>
+          AI 태그 다시 받기
+        </Button>
+      )}
+      <p className="text-xs text-muted">
         &lsquo;내가 입은&rsquo; 사진은 AI가 가장 먼저 참고해요. 색이 다른 사진은 &lsquo;다른 색&rsquo;으로 표시해 주세요.
       </p>
     </div>
