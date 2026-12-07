@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FITME 화면 시안</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
 <style>
 /* VOICE: a screen-by-screen choice board for Studio White: 2–3 options per remaining screen.
    IDEA: a studio's comparison sheet; each tab is the app as it would ship, menu on top or on the left.
@@ -429,6 +430,55 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .pal .foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .hsw .cards3 .btn{width:100%;padding:0 8px}
 .dimbg{position:absolute;inset:64px 0 0 0;background:rgba(0,0,0,.28);z-index:4}
+
+/* ───── design tone options ───── */
+.tone{--pg:#fff;--card:#fff;--ink:#111;--muted:#7A7A7A;--line:#EBEBEB;--r:2px;--rc:0px;--rp:0px;--pill:2px;--sh:none;--shh:none;--pri:#111;--pri-ink:#fff;--sec:#fff;--sec-bd:#D6D6D6;--chip:#fff;--chip-bd:#E0E0E0;--on:#111;--on-ink:#fff;--soft:#F5F5F5;--acc:#111;--hf:'Pretendard Variable',Pretendard,sans-serif;--hw:700;--inp-bg:#fff;--inp-bd:#DADADA;--cardbd:1px solid var(--line);
+  background:var(--pg);color:var(--ink);display:grid;grid-template-columns:330px minmax(0,1fr);gap:36px;padding:32px 40px 40px;min-height:860px;font-size:15px}
+.tone h1,.tone h2,.tone h3{font-family:var(--hf);font-weight:var(--hw);letter-spacing:-.02em;margin:0}
+.tone .spec{display:flex;flex-direction:column;gap:18px;background:var(--card);border:var(--cardbd);border-radius:var(--rc);box-shadow:var(--sh);padding:22px;align-self:start}
+.tone .spec .lab{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.tone .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.t-btn{height:44px;padding:0 20px;border-radius:var(--pill);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;white-space:nowrap;flex-shrink:0;transition:transform .12s,box-shadow .12s}
+.t-btn.sm{height:36px;padding:0 14px;font-size:14px}
+.t-btn.pri{background:var(--pri);color:var(--pri-ink);box-shadow:var(--btnsh,none)}
+.t-btn.sec{background:var(--sec);border-color:var(--sec-bd);color:var(--ink)}
+.t-btn.gh{color:var(--ink)}
+.t-btn.press{transform:scale(.97)}
+.t-btn svg{width:18px;height:18px}
+.t-chip{height:36px;padding:0 14px;border-radius:var(--pill);border:1px solid var(--chip-bd);background:var(--chip);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+.t-chip.on{background:var(--on);color:var(--on-ink);border-color:var(--on)}
+.t-chip small{font-size:12px;opacity:.6;font-weight:600}
+.t-inp{height:44px;width:100%;border-radius:var(--r);border:1px solid var(--inp-bd);background:var(--inp-bg);padding:0 14px;font-size:15px;color:var(--ink);font-family:inherit}
+.t-sel{appearance:none;padding-right:40px;background:var(--inp-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237a7a7a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+.t-tog{width:44px;height:26px;border-radius:13px;background:var(--on);position:relative;flex-shrink:0}.t-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.t-badge{font-size:12px;font-weight:700;padding:4px 9px;border-radius:var(--pill);background:var(--soft);color:var(--ink)}
+.t-badge.acc{background:var(--acc-soft,var(--soft));color:var(--acc)}
+.tone .main{display:flex;flex-direction:column;gap:22px;min-width:0}
+.tone .thead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.tone .thead h1{font-size:28px}.tone .thead h1 small{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:15px;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0}
+.t-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.t-item{display:flex;flex-direction:column;gap:8px}
+.t-ph{aspect-ratio:3/4;border-radius:var(--rp);overflow:hidden;background:#F2F2F2;position:relative;box-shadow:var(--phsh,none)}
+.t-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.t-ph .wish{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}
+.t-ph .wish svg{width:16px;height:16px}
+.t-item b{font-size:14px;font-weight:600;line-height:1.4}.t-item span{font-size:13px;color:var(--muted)}
+.t-two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.t-card{background:var(--card);border:var(--cardbd);border-radius:var(--rc);box-shadow:var(--sh);padding:20px;display:flex;flex-direction:column;gap:14px}
+.t-pcs{display:grid;grid-template-columns:repeat(4,84px);gap:6px}.t-pcs .t-ph{aspect-ratio:3/4}
+.t-score{font-family:var(--hf);font-size:34px;font-weight:var(--hw);line-height:1}
+.t-rs{margin:0;padding-left:18px;font-size:14px;color:#4A4A4A;display:flex;flex-direction:column;gap:4px}
+.t-bub{padding:12px 16px;border-radius:var(--rb,var(--r));font-size:14px;line-height:1.55;max-width:82%}
+.t-bub.me{align-self:flex-end;background:var(--pri);color:var(--pri-ink)}
+.t-bub.ai{align-self:flex-start;background:var(--soft)}
+.t-cmp{display:flex;gap:8px}
+.tone-a{--r:10px;--rc:16px;--rp:12px;--pill:999px;--sh:0 1px 2px rgba(17,17,17,.04),0 8px 24px rgba(17,17,17,.06);--cardbd:1px solid #F0F0F0;--pri:#1A1A1A;--sec:#F2F3F5;--sec-bd:transparent;--chip:#F2F3F5;--chip-bd:transparent;--on:#1A1A1A;--soft:#F2F3F5;--inp-bg:#F7F8FA;--inp-bd:transparent;--rb:18px;--btnsh:0 4px 12px rgba(17,17,17,.18)}
+.tone-b{--pg:#F4F5F7;--r:8px;--rc:14px;--rp:10px;--pill:10px;--sh:0 1px 3px rgba(16,24,40,.07),0 1px 2px rgba(16,24,40,.04);--cardbd:1px solid #E9EBEF;--sec-bd:#E2E4E8;--chip-bd:#E2E4E8;--soft:#F1F2F4;--inp-bd:#E2E4E8;--rb:14px;--phsh:0 1px 2px rgba(16,24,40,.08)}
+.tone-c{--r:10px;--rc:14px;--rp:10px;--pill:999px;--sh:0 1px 2px rgba(17,17,17,.04);--cardbd:1px solid #EDEDED;--pri:#2E3A8C;--acc:#2E3A8C;--acc-soft:#ECEEF8;--on:#2E3A8C;--sec:#fff;--sec-bd:#D9DCEA;--chip:#fff;--chip-bd:#E1E3EC;--soft:#F3F4F9;--rb:16px}
+.tone-d{--r:2px;--rc:4px;--rp:4px;--pill:999px;--hf:'Noto Serif KR',serif;--hw:700;--sec:#fff;--sec-bd:#111;--chip-bd:#D6D6D6;--cardbd:1px solid var(--line);--rb:4px}
+.tone-d .t-btn.pri{border-color:#111}
+.tone-d .thead h1{font-size:34px}
+.tone-d .t-item b{font-family:'Noto Serif KR',serif;font-weight:500}
 </style>
 </head>
 <body>
@@ -853,8 +903,46 @@ const HIST = [
     f: () => chatFrame(`<div class="cm">${cbar(`<div class="srch" style="width:260px">${ic('search')}<input class="inp" style="height:36px;min-height:0" placeholder="대화 검색"><kbd>⌘K</kbd></div><button class="btn pri sm">${ic('plus')}새 대화</button>`)}${scrollWin}${cmpw}</div><div class="dimbg"></div><div class="pal"><div class="srch">${ic('search')}<input class="inp" value="출근"></div><div class="r"><div class="hg">고정</div><div class="hr2 on"><span><b>금요일 <mark>출근</mark>룩 단정하게</b><small>오늘 · 코디 3</small></span><span class="cap">↵ 열기</span></div><div class="hg">결과 2</div><div class="hr2"><span><b>비 오는 날 <mark>출근</mark></b><small>어제 · 코디 3</small></span><span class="cap">12월 6일</span></div><div class="hr2"><span><b>면접 코디, 너무 딱딱하지 않게</b><small>내용: …<mark>출근</mark>할 때도 입을 수 있게…</small></span><span class="cap">12월 2일</span></div></div><div class="foot"><span>↑↓ 이동</span><span>↵ 열기</span><span>esc 닫기</span><span style="margin-left:auto">전체 기록 48</span></div></div>`) },
 ];
 
+
+/* ───── 디자인 톤: 결정 필요 ───── */
+const TIMG = ['beige-trench-coat', 'navy-knit', 'light-wide-denim', 'black-loafers'];
+const tph = (f, extra = '') => `<div class="t-ph">${img(f)}${extra}</div>`;
+const toneSheet = (cls) => `<div class="tone ${cls}">
+  <div class="spec">
+    <span class="lab">버튼</span>
+    <div class="row"><span class="t-btn pri">${ic('plus')}옷 등록</span><span class="t-btn sec">${ic('link')}가져오기</span></div>
+    <div class="row"><span class="t-btn pri sm">저장</span><span class="t-btn sec sm">다시 짜기</span><span class="t-btn gh sm">취소</span><span class="t-btn pri sm press" title="누른 상태">누름</span></div>
+    <span class="lab">칩</span>
+    <div class="row"><span class="t-chip on">전체 <small>27</small></span><span class="t-chip">아우터 <small>5</small></span><span class="t-chip">상의 <small>9</small></span></div>
+    <span class="lab">입력 · 선택</span>
+    <input class="t-inp" placeholder="대화 검색"><select class="t-inp t-sel"><option>오늘 · 12/7 (월)</option></select>
+    <span class="lab">토글 · 배지</span>
+    <div class="row" style="justify-content:space-between"><span style="font-size:14px">화면 캡처 첨부</span><span class="t-tog"></span></div>
+    <div class="row"><span class="t-badge">받음</span><span class="t-badge acc">검토 중</span><span class="t-badge" style="background:#E4F4EA;color:#1E7A46">반영됨</span></div>
+  </div>
+  <div class="main">
+    <div class="thead"><h1>옷장<small>27벌</small></h1><div class="row"><span class="t-btn sec sm">${ic('link')}쇼핑몰 주소로 가져오기</span><span class="t-btn pri sm">${ic('plus')}옷 등록</span></div></div>
+    <div class="row"><span class="t-chip on">전체 <small>27</small></span><span class="t-chip">아우터 <small>5</small></span><span class="t-chip">상의 <small>9</small></span><span class="t-chip">하의 <small>7</small></span><span class="t-chip">신발 <small>5</small></span></div>
+    <div class="t-grid">${[['beige-trench-coat', '베이지 트렌치코트', '아우터 · 레귤러'], ['navy-knit', '네이비 니트', '상의 · 루즈'], ['light-wide-denim', '연청 와이드 데님', '하의 · 와이드'], ['black-loafers', '블랙 로퍼', '신발']].map(([f, n, m]) => `<div class="t-item">${tph(f, `<span class="wish">${ic('heart')}</span>`)}<b>${n}</b><span>${m}</span></div>`).join('')}</div>
+    <div class="t-two">
+      <div class="t-card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="t-badge acc">추천 1</span><h3 style="font-size:19px;margin-top:8px">아이보리 니트 + 블랙 슬랙스</h3></div><span class="t-score">88</span></div>
+        <div class="t-pcs">${['ivory-knit', 'black-slacks', 'black-loafers', 'beige-trench-coat'].map((f) => tph(f)).join('')}</div>
+        <ul class="t-rs"><li>9° 맑음, 트렌치로 바람 막기</li><li>미니멀 추구미와 같은 톤</li></ul>
+        <div class="row"><span class="t-btn pri sm">${ic('heart')}저장</span><span class="t-btn sec sm">${ic('refresh')}다시 짜기</span></div></div>
+      <div class="t-card" style="gap:10px"><div class="t-bub me">내일 소개팅, 꾸민 티 안 나게</div><div class="t-bub ai">자연스럽게 단정한 느낌으로 3개 골랐어요. 1번은 니트로 부드럽게 맞췄어요.</div><div class="row"><span class="t-chip">1번 좋아요</span><span class="t-chip">좀 더 따뜻하게</span></div><div class="t-cmp" style="margin-top:auto"><input class="t-inp" placeholder="예: 바지 빼고 다시 짜줘"><span class="t-btn pri">${ic('send')}</span></div></div>
+    </div>
+  </div></div>`;
+const TONE = [
+  { n: '지금 · 스튜디오 화이트', d: '비교용. 모서리 2px, 그림자 없음, 검정·회색 선만.', f: () => toneSheet('') },
+  { n: '안 A · 소프트 라운드', d: '버튼·칩은 알약 모양, 카드는 16px 둥근 모서리와 아주 옅은 그림자. 보조 버튼·칩·입력 칸은 테두리 대신 옅은 회색 면. 사진도 12px 둥글게. 누르면 살짝 눌리는 움직임.', f: () => toneSheet('tone-a') },
+  { n: '안 B · 레이어드 카드', d: '페이지 바탕을 아주 옅은 쿨그레이로, 내용은 흰 카드 위에. 모서리 8–14px, 카드에 얇은 그림자로 층이 보여요. 버튼은 살짝 둥근 사각.', f: () => toneSheet('tone-b') },
+  { n: '안 C · 포인트 컬러', d: '검정 대신 깊은 인디고 한 가지를 브랜드색으로: 주요 버튼, 선택된 칩, 배지, 내 말풍선. 나머지는 흰색·회색. 버튼은 알약, 카드는 14px.', f: () => toneSheet('tone-c') },
+  { n: '안 D · 에디토리얼', d: '제목·점수·옷 이름에 명조(Noto Serif KR)를 써서 잡지 느낌. 본문은 Pretendard 그대로. 버튼은 알약 외곽선, 모서리는 얇게 4px.', f: () => toneSheet('tone-d') },
+];
+
 const PAGES = [
-  { id: 'history', name: '대화 기록 · 결정 필요', opts: HIST, intro: '대화가 많아져도 찾을 수 있게 4가지로 그렸어요. 공통: 왼쪽 위 제목은 지금 대화 이름(연필로 바꾸기), 위로 더 있으면 흐림 + ‘↑ 이전 메시지’ 버튼, 과정은 접어 두기, 버튼은 테두리로.' },
+  { id: 'tone', name: '디자인 톤 · 결정 필요', opts: TONE, intro: '배치·흰 바탕·Pretendard는 그대로, 딱딱한 느낌만 바꾸는 4가지. 같은 부품(버튼·칩·입력·토글·배지)과 화면 조각(옷장·오늘의 코디·대화)에 적용해 비교해요. 어느 안이든 함께 넣을 것: 눌렀을 때 움직임, 마우스 올림 상태, 아이콘 있는 버튼, 빈 화면 그림.' },
+  { id: 'history', name: '대화 기록 · 안 1 확정', done: true, opts: HIST, intro: '대화가 많아져도 찾을 수 있게 4가지로 그렸어요. 공통: 왼쪽 위 제목은 지금 대화 이름(연필로 바꾸기), 위로 더 있으면 흐림 + ‘↑ 이전 메시지’ 버튼, 과정은 접어 두기, 버튼은 테두리로.' },
   { id: 'feedback', name: '피드백 창 2', done: true, opts: FB2, intro: '확정.' },
   { id: 'saved', name: '저장한 코디', done: true, opts: [SAVEDP[6]], intro: '안 G · 한 줄 스트립으로 확정.' },
   { id: 'feedback-all', name: '피드백 창 1~4 (지난 안)', opts: FEEDBACK, intro: '비교용으로 남겨 둔 지난 시안이에요.' },
