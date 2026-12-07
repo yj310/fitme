@@ -192,6 +192,9 @@ button[aria-busy="true"]:disabled {
 
 /* Select: our own chevron, 14px in from the right edge, with room so text never runs under it. */
 select.fm-select {
+  /* Unlayered, so it wins over the shared input class's py-2.5: a 36px select keeps room for its text. */
+  padding-top: 0;
+  padding-bottom: 0;
   appearance: none;
   -webkit-appearance: none;
   padding-right: 42px;

@@ -293,6 +293,11 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export const inputCls =
   "min-h-11 w-full rounded-[2px] border border-[#dadada] bg-surface px-3.5 py-2.5 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-muted dark:border-line-strong";
 
+/* Selects carry no vertical padding (the 44px/36px height centres the text); `inputCls`'s py-2.5 would
+   leave a 36px select only 14px for a 20px line and cut the text. */
+export const selectCls =
+  "fm-select h-11 w-full rounded-[2px] border border-[#dadada] bg-surface px-3.5 text-[15px] font-medium text-ink dark:border-line-strong";
+
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />;
 }
@@ -319,7 +324,7 @@ export function Select({
       aria-label={ariaLabel}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={cx(inputCls, "fm-select h-11 py-0", invalid && "border-warn", className)}
+      className={cx(selectCls, invalid && "border-warn", className)}
     >
       {placeholder !== undefined && <option value="">{placeholder}</option>}
       {options.map((o) => (
