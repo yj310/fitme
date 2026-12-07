@@ -2,11 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { errorMessage, nearestRegion, searchRegions } from "@/lib/api";
+import { cx } from "@/lib/format";
 import type { Region } from "@/lib/types";
 import { Button, inputCls, Spinner } from "./ui";
 
-/** 시·군·구 search (KMA grid table) + browser location (spec F06). */
-export function RegionPicker({ onSelect }: { onSelect: (r: Region) => void }) {
+/** 시·군·구 search (KMA grid table) + browser location (spec F06). `size="sm"` makes the field and button 36px. */
+export function RegionPicker({
+  onSelect,
+  size = "md",
+  autoFocus,
+  className,
+}: {
+  onSelect: (r: Region) => void;
+  size?: "md" | "sm";
+  autoFocus?: boolean;
+  className?: string;
+}) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Region[]>([]);
   const [busy, setBusy] = useState(false);
@@ -66,27 +77,30 @@ export function RegionPicker({ onSelect }: { onSelect: (r: Region) => void }) {
   const shown = q.trim() ? results : [];
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cx("flex flex-col gap-2", className)}>
       <div className="flex gap-2">
         <input
+          type="search"
           aria-label="지역 검색"
-          className={inputCls}
+          className={cx(inputCls, size === "sm" && "!h-9 !min-h-9 !py-0 !text-sm")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="시·군·구 검색"
+          // Only when the person just asked to change the region.
+          autoFocus={autoFocus}
         />
-        <Button variant="ghost" onClick={locate} loading={locating}>
+        <Button variant="ghost" size={size} onClick={locate} loading={locating}>
           현재 위치
         </Button>
       </div>
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p className="text-[13px] text-danger">{error}</p>}
       {busy && (
-        <span className="flex items-center gap-1 text-xs text-muted">
-          <Spinner size={12} /> 찾는 중
+        <span className="flex items-center gap-1.5 text-[13px] text-muted">
+          <Spinner size={12} /> 검색 중
         </span>
       )}
       {shown.length > 0 && (
-        <ul className="max-h-48 overflow-y-auto rounded-[8px] border border-line">
+        <ul className="max-h-60 overflow-y-auto rounded-[2px] border border-line bg-surface">
           {shown.map((r) => (
             <li key={r.code}>
               <button
@@ -96,7 +110,7 @@ export function RegionPicker({ onSelect }: { onSelect: (r: Region) => void }) {
                   setQ("");
                   setResults([]);
                 }}
-                className="w-full px-3 py-1.5 text-left text-[13px] hover:bg-tile"
+                className="flex h-10 w-full items-center px-3.5 text-left text-sm hover:bg-fill"
               >
                 {r.name}
               </button>
@@ -104,7 +118,7 @@ export function RegionPicker({ onSelect }: { onSelect: (r: Region) => void }) {
           ))}
         </ul>
       )}
-      {q.trim() && !busy && shown.length === 0 && !error && <p className="text-xs text-muted">검색 결과가 없어요.</p>}
+      {q.trim() && !busy && shown.length === 0 && !error && <p className="text-[13px] text-muted">검색 결과 없음</p>}
     </div>
   );
 }

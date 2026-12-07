@@ -4,18 +4,48 @@ import { useState } from "react";
 import { errorMessage, setFavorite } from "@/lib/api";
 import { cx } from "@/lib/format";
 import { label } from "@/lib/taxonomy";
-import type { MissingCategory, OutfitCard } from "@/lib/types";
+import type { MissingCategory, OutfitCard, OutfitItem } from "@/lib/types";
 import { ItemThumb } from "./ItemThumb";
-import { Banner } from "./ui";
+import { Banner, buttonCls } from "./ui";
 
+const HEART = "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z";
+
+export function HeartIcon({ filled, size = 18 }: { filled?: boolean; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      <path d={HEART} />
+    </svg>
+  );
+}
+
+/**
+ * Save / unsave an outfit.
+ * - `kind="chip"` (default): the small pill used by the older cards (`size` sm / md).
+ * - `kind="primary"`: a 36px black button, "저장" / "저장됨" (today's main look).
+ * - `kind="ghost"`: a 36px text button with a heart (alternatives).
+ * - `kind="icon"`: a 40px heart only (saved-outfit rows).
+ */
 export function FavoriteButton({
   outfit,
   onChange,
   size = "sm",
+  kind = "chip",
 }: {
   outfit: OutfitCard;
   onChange?: (o: OutfitCard) => void;
   size?: "sm" | "md";
+  kind?: "chip" | "primary" | "ghost" | "icon";
 }) {
   const [on, setOn] = useState(outfit.is_favorite);
   const [busy, setBusy] = useState(false);
@@ -44,24 +74,42 @@ export function FavoriteButton({
     }
   };
 
+  const cls =
+    kind === "primary"
+      ? buttonCls(on ? "ghost" : "primary", "sm")
+      : kind === "ghost"
+        ? buttonCls("subtle", "sm")
+        : kind === "icon"
+          ? "grid size-10 shrink-0 place-items-center rounded-[2px] text-ink transition-colors hover:bg-fill disabled:opacity-40"
+          : cx(
+              "inline-flex items-center gap-1 rounded-[2px] border font-semibold transition-colors",
+              size === "sm" ? "h-7 px-2 text-xs" : "h-9 px-3 text-[13px]",
+              on ? "border-ink bg-surface text-ink" : "border-line-strong bg-surface text-muted hover:text-ink",
+            );
+
   return (
     <span className="inline-flex flex-col items-end">
       <button
         type="button"
         aria-pressed={on}
         aria-label={on ? "저장 해제" : "코디 저장"}
-        title={on ? "저장 해제" : "♥ 저장"}
+        title={on ? "저장 해제" : "저장"}
         onClick={toggle}
         disabled={busy}
         aria-busy={busy}
-        className={cx(
-          "inline-flex items-center gap-1 rounded-full border font-semibold transition-colors",
-          size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1.5 text-[13px]",
-          on ? "border-accent bg-accent-soft text-accent" : "border-line-strong bg-surface text-muted hover:text-ink",
-        )}
+        className={cls}
       >
-        <span aria-hidden>{on ? "♥" : "♡"}</span>
-        {size === "md" && (on ? "저장됨" : "저장")}
+        {kind === "chip" ? (
+          <>
+            <span aria-hidden>{on ? "♥" : "♡"}</span>
+            {size === "md" && (on ? "저장됨" : "저장")}
+          </>
+        ) : (
+          <>
+            <HeartIcon filled={on} size={kind === "icon" ? 20 : 16} />
+            {kind !== "icon" && (on ? "저장됨" : "저장")}
+          </>
+        )}
       </button>
       {error && <span className="mt-1 text-[11px] text-danger">{error}</span>}
     </span>
@@ -73,23 +121,77 @@ export function OutfitThumbs({ outfit, max = 4, className }: { outfit: OutfitCar
   return (
     <div className={cx("grid gap-1.5", className)} style={{ gridTemplateColumns: `repeat(${Math.max(items.length, 3)}, minmax(0, 1fr))` }}>
       {items.map((i) => (
-        <ItemThumb key={i.id} src={i.image_url} alt={i.name} subcategory={i.subcategory} color={i.color} rounded="rounded-[8px]" />
+        <ItemThumb key={i.id} src={i.image_url} alt={i.name} subcategory={i.subcategory} color={i.color} rounded="rounded-[2px]" />
       ))}
     </div>
+  );
+}
+
+/** Bags and accessories are an optional finishing touch, shown as a line under the outfit. */
+const isExtra = (i: OutfitItem) => i.role === "bag" || i.role === "accessory";
+
+/**
+ * The outfit's clothes side by side as small 3:4 photos (Studio White `pieces()`), so the whole look reads at a glance.
+ * `width` is each photo's width in px. Names wrap to two lines under photos 60px and wider; smaller ones carry none.
+ */
+export function OutfitPieces({
+  outfit,
+  width = 112,
+  labels,
+  className,
+}: {
+  outfit: OutfitCard;
+  width?: number;
+  labels?: boolean;
+  className?: string;
+}) {
+  const clothes = outfit.items.filter((i) => !isExtra(i));
+  const items = clothes.length ? clothes : outfit.items;
+  const named = (labels ?? true) && width >= 60;
+  return (
+    <ul
+      aria-label="코디 구성"
+      className={cx("grid gap-2", className)}
+      style={{ gridTemplateColumns: `repeat(${items.length}, ${width}px)` }}
+    >
+      {items.map((i) => (
+        <li key={i.id} className="min-w-0">
+          <div className="aspect-[3/4]">
+            <ItemThumb src={i.image_url} alt={i.name} subcategory={i.subcategory} color={i.color} rounded="rounded-none" fill />
+          </div>
+          {named && (
+            <span aria-hidden className="clamp-2 mt-1.5 text-xs leading-[1.4] text-muted">
+              {i.name}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "소품 · 블랙 숄더백, 실버 목걸이": the bag / accessory added to the outfit, if any. */
+export function AccessoryLine({ outfit, className }: { outfit: OutfitCard; className?: string }) {
+  const extras = outfit.items.filter(isExtra);
+  if (!extras.length) return null;
+  return (
+    <p className={cx("text-[13px] text-muted", className)}>
+      <span className="font-semibold">소품</span> · {extras.map((i) => i.name).join(", ")}
+    </p>
   );
 }
 
 /** Compact card for the chat result panel. */
 export function CompactOutfitCard({ outfit, onChange }: { outfit: OutfitCard; onChange?: (o: OutfitCard) => void }) {
   return (
-    <article className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3">
+    <article className="flex flex-col gap-2 rounded-[2px] border border-line bg-surface p-3">
       <OutfitThumbs outfit={outfit} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="truncate text-[13px] font-semibold">
+          <h3 className="clamp-2 text-[13px] font-semibold">
             {outfit.rank} · {outfit.title}
           </h3>
-          {outfit.reasons[0] && <p className="line-clamp-2 text-xs text-muted">{outfit.reasons[0]}</p>}
+          {outfit.reasons[0] && <p className="clamp-2 text-xs text-muted">{outfit.reasons[0]}</p>}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           <ScoreText score={outfit.score} />
@@ -102,9 +204,25 @@ export function CompactOutfitCard({ outfit, onChange }: { outfit: OutfitCard; on
 
 export function ScoreText({ score, large }: { score: number; large?: boolean }) {
   return (
-    <span className={cx("font-mono font-semibold text-accent", large ? "text-2xl" : "text-[15px]")} aria-label={`점수 ${Math.round(score)}점`}>
+    <span
+      className={cx("font-bold tracking-[-0.03em] text-ink tabular-nums", large ? "text-2xl" : "text-[15px]")}
+      aria-label={`점수 ${Math.round(score)}점`}
+    >
       {Math.round(score)}
     </span>
+  );
+}
+
+/** Big score on the right of a look: "86" with "점" under it. */
+export function ScoreBig({ score, size = 40 }: { score: number; size?: number }) {
+  return (
+    <p className="text-right leading-none font-bold tracking-[-0.03em] tabular-nums">
+      <span className="sr-only">점수 </span>
+      <span style={{ fontSize: size }}>{Math.round(score)}</span>
+      <span className="mt-1.5 block text-xs font-semibold tracking-normal text-muted">
+        점
+      </span>
+    </p>
   );
 }
 
@@ -117,16 +235,16 @@ export function ScoreBreakdown({ outfit }: { outfit: OutfitCard }) {
     ["개인 선호", d.preference],
   ];
   return (
-    <dl className="grid grid-cols-4 gap-2 text-[11px]">
+    <dl className="grid grid-cols-4 gap-3 text-xs text-muted">
       {rows.map(([k, v]) => (
-        <div key={k} className="flex flex-col gap-1">
-          <dt className="text-muted">{k}</dt>
-          <dd className="flex items-center gap-1.5">
-            <span className="h-1.5 flex-1 overflow-hidden rounded bg-line">
-              <span className="block h-full rounded bg-accent" style={{ width: `${Math.max(0, Math.min(100, v))}%` }} />
-            </span>
-            <span className="font-mono">{Math.round(v)}</span>
-          </dd>
+        <div key={k} className="flex flex-col gap-[5px]">
+          <div className="flex items-baseline gap-1">
+            <dt>{k}</dt>
+            <dd className="tabular-nums">{Math.round(v)}</dd>
+          </div>
+          <span aria-hidden className="block h-[3px] bg-line">
+            <span className="block h-full bg-ink" style={{ width: `${Math.max(0, Math.min(100, v))}%` }} />
+          </span>
         </div>
       ))}
     </dl>
@@ -149,22 +267,18 @@ export function OutfitGridCard({
   action?: React.ReactNode;
 }) {
   return (
-    <article className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-3.5">
+    <article className="flex flex-col gap-2.5 rounded-[2px] border border-line bg-surface p-4">
       <OutfitThumbs outfit={outfit} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          {heading && <p className="text-[11px] font-semibold text-muted">{heading}</p>}
-          <h3 className="text-[13.5px] font-semibold">{outfit.title}</h3>
-          {outfit.reasons[0] && <p className="line-clamp-2 text-xs text-muted">{outfit.reasons[0]}</p>}
+          {heading && <p className="text-xs font-bold text-muted">{heading}</p>}
+          <h3 className="text-[15px] font-bold">{outfit.title}</h3>
+          {outfit.reasons[0] && <p className="clamp-2 text-[13px] text-muted">{outfit.reasons[0]}</p>}
         </div>
         <ScoreText score={outfit.score} />
       </div>
-      <div className="flex items-center justify-between gap-2 text-[11.5px] text-muted">
-        {action ?? (
-          <span className="truncate">
-            {showMeta && [outfit.occasion, outfit.target_date].filter(Boolean).join(" · ")}
-          </span>
-        )}
+      <div className="flex items-center justify-between gap-2 text-xs text-muted">
+        {action ?? <span>{showMeta && [outfit.occasion, outfit.target_date].filter(Boolean).join(" · ")}</span>}
         <FavoriteButton outfit={outfit} onChange={onChange} />
       </div>
     </article>
