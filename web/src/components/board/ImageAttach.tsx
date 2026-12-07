@@ -1,6 +1,6 @@
 "use client";
 
-// Pictures for 피드백 게시판: click to pick, drag & drop, or paste a screenshot (⌘/Ctrl+V).
+// Pictures for 피드백: click to pick, drag & drop, or paste a screenshot (⌘/Ctrl+V).
 // Images are resized in the browser and uploaded to the private 'board' bucket only when the post is sent.
 
 import { ImagePlus, X } from "lucide-react";
@@ -34,7 +34,7 @@ export function useImageAttach(max = MAX_IMAGES) {
       if (!list.length) return;
       setItems((cur) => {
         const room = max - cur.length;
-        if (list.length > room) setNote(`사진은 ${max}장까지 넣을 수 있어요.`);
+        if (list.length > room) setNote(`사진 최대 ${max}장`);
         else setNote(null);
         return [...cur, ...list.slice(0, Math.max(0, room)).map((blob) => ({ id: crypto.randomUUID(), blob, url: URL.createObjectURL(blob), label }))];
       });
@@ -71,7 +71,7 @@ export function useImageAttach(max = MAX_IMAGES) {
     [add],
   );
 
-  return { items, add, remove, clear, onPaste, note };
+  return { items, add, remove, clear, onPaste, note, max };
 }
 
 export type ImageAttachState = ReturnType<typeof useImageAttach>;
@@ -86,11 +86,11 @@ export async function uploadAttached(items: Attached[]): Promise<string[]> {
   return paths;
 }
 
-/** Soft style: one row button (grey on a white surface, white on a grey one) and thumbnails. */
-export function AttachArea({ state, tone = "fill" }: { state: ImageAttachState; tone?: "fill" | "white" }) {
+/** Studio White: one 44px hairline row (pick, drop or paste) and thumbnails. `tone` is kept for older callers. */
+export function AttachArea({ state, label = "사진 첨부" }: { state: ImageAttachState; tone?: "fill" | "white"; label?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const full = state.items.length >= MAX_IMAGES;
+  const full = state.items.length >= state.max;
   return (
     <div className="flex flex-col gap-2">
       <button
@@ -107,17 +107,17 @@ export function AttachArea({ state, tone = "fill" }: { state: ImageAttachState; 
           setOver(false);
           state.add(e.dataTransfer.files);
         }}
-        title="끌어다 놓거나, 클릭하거나, 스크린샷을 ⌘/Ctrl+V로 붙여 넣을 수 있어요"
+        title="끌어다 놓기 · 클릭 · ⌘/Ctrl+V"
         className={cx(
-          "flex h-11 w-full items-center gap-2 rounded-xl px-3.5 text-sm text-tx-2 transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-          over ? "bg-st-doing-soft text-st-doing" : tone === "white" ? "bg-surface" : "bg-fill",
+          "flex h-11 w-full items-center gap-2 rounded-[2px] border px-3.5 text-sm text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+          over ? "border-ink bg-fill" : "border-line bg-surface hover:border-line-strong",
         )}
       >
-        <ImagePlus aria-hidden size={16} strokeWidth={1.75} />
-        <span className="font-semibold text-tx">사진 넣기</span>
-        <span className="hidden text-xs text-tx-3 sm:inline">끌어다 놓기 · ⌘/Ctrl+V</span>
-        <span className="ml-auto text-[13px] tabular-nums text-tx-3">
-          {state.items.length}/{MAX_IMAGES}
+        <ImagePlus aria-hidden size={16} strokeWidth={1.75} className="text-ink" />
+        <span className="font-semibold text-ink">{label}</span>
+        <span className="hidden text-xs sm:inline">끌어다 놓기 · ⌘/Ctrl+V</span>
+        <span className="ml-auto text-[13px] tabular-nums">
+          {state.items.length}/{state.max}
         </span>
       </button>
       <input
@@ -132,7 +132,7 @@ export function AttachArea({ state, tone = "fill" }: { state: ImageAttachState; 
         }}
       />
       {state.items.length > 0 && <Thumbs items={state.items} onRemove={state.remove} />}
-      {state.note && <span className="text-xs text-st-new">{state.note}</span>}
+      {state.note && <span className="text-xs text-danger">{state.note}</span>}
     </div>
   );
 }
@@ -141,15 +141,15 @@ function Thumbs({ items, onRemove }: { items: Attached[]; onRemove: (id: string)
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((it) => (
-        <li key={it.id} className="relative h-[58px] w-[76px] overflow-hidden rounded-[10px] bg-fill">
+        <li key={it.id} className="relative h-[58px] w-[76px] overflow-hidden rounded-[2px] border border-line bg-fill">
           {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
           <img src={it.url} alt="" className="h-full w-full object-cover" />
-          {it.label && <span className="absolute inset-x-0 bottom-0 bg-black/45 py-px text-center text-[10.5px] text-white">{it.label}</span>}
+          {it.label && <span className="absolute inset-x-0 bottom-0 bg-black/55 py-px text-center text-[10.5px] text-white">{it.label}</span>}
           <button
             type="button"
             aria-label="사진 빼기"
             onClick={() => onRemove(it.id)}
-            className="absolute right-1 top-1 grid h-[18px] w-[18px] place-items-center rounded-full bg-black/50 text-white"
+            className="absolute top-1 right-1 grid size-[18px] place-items-center rounded-full bg-black/60 text-white"
           >
             <X aria-hidden size={11} strokeWidth={2.5} />
           </button>

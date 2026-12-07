@@ -1,15 +1,15 @@
 "use client";
 
-// 피드백 관리 (decision 14): list on the left, the selected post on the right.
+// 피드백 관리 (decision 14), Studio White: list on the left, the selected post on the right, hairline divider.
 // Keys: J/K move, 1–4 set the status. Only for admins (the API checks too).
 
 import { Image as ImageIcon, MessageCircle, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AttachArea, uploadAttached, useImageAttach } from "@/components/board/ImageAttach";
 import { KIND, STATUS, STATUS_ORDER, when } from "@/components/board/meta";
-import { BoardImages, KindChip, KindIcon, SoftButton, StatusChip, Timeline } from "@/components/board/parts";
+import { BoardImages, KindChip, KindIcon, StatusChip, Timeline } from "@/components/board/parts";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { Banner, EmptyState, ErrorState, LoadingState } from "@/components/ui";
+import { Banner, Button, Chip, EmptyState, ErrorState, LoadingState, inputCls } from "@/components/ui";
 import { adminListBoard, adminReplyBoard, adminSetBoardStatus, errorMessage } from "@/lib/api";
 import { cx } from "@/lib/format";
 import type { BoardPost, BoardStatus } from "@/lib/types";
@@ -24,7 +24,7 @@ export default function AdminFeedbackPage() {
   if (!me.is_admin) {
     return (
       <div className="px-[26px] py-[22px]">
-        <EmptyState title="관리자만 볼 수 있어요" description="피드백은 화면 오른쪽의 '피드백' 버튼으로 남길 수 있어요." />
+        <EmptyState title="관리자 전용" description="피드백은 오른쪽 아래 '피드백' 버튼으로" />
       </div>
     );
   }
@@ -106,25 +106,26 @@ function Board() {
   if (!posts) return <LoadingState />;
 
   return (
-    <div className="grid h-full grid-cols-[400px_minmax(0,1fr)] gap-3 bg-fill p-3">
-      <section className="flex min-h-0 flex-col overflow-hidden rounded-[20px] bg-surface">
-        <div className="flex flex-col gap-3.5 px-[18px] pb-2.5 pt-[22px]">
-          <div className="flex items-center justify-between px-1">
-            <h1 className="text-[22px] font-bold tracking-[-0.03em] text-tx">피드백 관리</h1>
-            <button type="button" onClick={load} className="h-8 rounded-[10px] bg-fill px-3 text-[13px] font-semibold text-tx-2 hover:bg-fill-strong">
+    <div className="grid h-full grid-cols-[400px_minmax(0,1fr)] bg-surface">
+      <section className="flex min-h-0 flex-col overflow-hidden border-r border-line">
+        <div className="flex flex-col gap-3.5 border-b border-line px-6 pt-6">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold">피드백 관리</h1>
+            <Button variant="ghost" size="sm" onClick={load}>
               새로고침
-            </button>
+            </Button>
           </div>
-          <label className="soft-within flex h-11 items-center gap-2 rounded-xl bg-fill px-3.5 text-tx-3">
-            <Search aria-hidden size={16} strokeWidth={1.75} />
+          <label className="relative block">
+            <Search aria-hidden size={16} strokeWidth={1.75} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
             <input
-              className="w-full bg-transparent text-[14.5px] text-tx outline-none placeholder:text-tx-3"
-              placeholder="내용 · 남긴 사람 · 화면 · #번호 검색"
+              className={cx(inputCls, "h-11 !pl-10")}
+              aria-label="검색"
+              placeholder="내용 · 남긴 사람 · 화면 · #번호"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
           </label>
-          <div className="flex gap-1 overflow-x-auto" role="tablist">
+          <div className="-mb-px flex overflow-x-auto" role="tablist">
             {TABS.map(([k, l]) => (
               <button
                 key={k}
@@ -135,17 +136,17 @@ function Board() {
                   setPinned(null);
                 }}
                 className={cx(
-                  "h-[34px] shrink-0 whitespace-nowrap rounded-full px-3 text-[13.5px] font-semibold",
-                  tab === k ? "bg-tx text-tx-inverse" : "text-tx-2 hover:bg-fill",
+                  "h-11 shrink-0 px-3 text-sm whitespace-nowrap first:pl-0",
+                  tab === k ? "font-bold text-ink shadow-[inset_0_-2px_0_var(--ink)]" : "font-medium text-muted hover:text-ink",
                 )}
               >
                 {l}
-                <span className="ml-1 tabular-nums opacity-60">{counts[k]}</span>
+                <span className="ml-1 text-[13px] tabular-nums opacity-70">{counts[k]}</span>
               </button>
             ))}
           </div>
         </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-2.5 pt-1">
+        <ul className="min-h-0 flex-1 overflow-y-auto">
           {visible.map((p) => {
             const replies = p.comments.filter((c) => c.kind === "comment").length;
             return (
@@ -153,20 +154,21 @@ function Board() {
                 <button
                   type="button"
                   onClick={() => setSel(p.id)}
+                  aria-current={current?.id === p.id || undefined}
                   className={cx(
-                    "grid w-full grid-cols-[8px_minmax(0,1fr)_auto] gap-3 rounded-[14px] px-3 py-3.5 text-left",
-                    current?.id === p.id ? "bg-fill" : "hover:bg-fill-weak",
+                    "grid w-full grid-cols-[8px_minmax(0,1fr)_auto] gap-3 border-b border-line px-6 py-3.5 text-left",
+                    current?.id === p.id ? "bg-fill shadow-[inset_2px_0_0_var(--ink)]" : "hover:bg-fill-weak",
                   )}
                 >
-                  <span aria-hidden className={cx("mt-2 h-1.5 w-1.5 rounded-full", STATUS[p.status].dot)} />
+                  <span aria-hidden className={cx("mt-2 size-1.5 rounded-full", STATUS[p.status].dot)} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-tx">{p.title}</span>
-                    <span className="mt-0.5 flex items-center gap-1 truncate text-[13px] text-tx-3">
+                    <span className="block truncate text-[15px] font-semibold text-ink">{p.title}</span>
+                    <span className="mt-0.5 flex items-center gap-1 truncate text-[13px] text-muted">
                       <KindIcon kind={p.kind} size={13} />
                       {KIND[p.kind].label} · {p.author} · {p.page ?? "—"}
                     </span>
                   </span>
-                  <span className="flex flex-col items-end gap-1 text-[12.5px] tabular-nums text-tx-3">
+                  <span className="flex flex-col items-end gap-1 text-xs text-muted tabular-nums">
                     <span>{when(p.created_at)}</span>
                     <span className="flex gap-2">
                       {p.images.length > 0 && (
@@ -187,16 +189,16 @@ function Board() {
               </li>
             );
           })}
-          {!visible.length && <p className="p-5 text-sm text-tx-3">{posts.length ? "이 상태의 피드백이 없어요." : "아직 들어온 피드백이 없어요."}</p>}
+          {!visible.length && <p className="px-6 py-5 text-sm text-muted">{posts.length ? "해당 피드백 없음" : "피드백 없음"}</p>}
         </ul>
       </section>
-      <section className="min-h-0 overflow-y-auto rounded-[20px] bg-surface">
-        <div className="max-w-[800px] px-9 pb-10 pt-[30px]">
+      <section className="min-h-0 overflow-y-auto">
+        <div className="max-w-[800px] px-10 pt-8 pb-28">
           {error && <Banner tone="danger">{error}</Banner>}
           {current ? (
             <Detail key={current.id} post={current} onStatus={(s) => setStatus(current, s)} onReplied={replace} />
           ) : (
-            <p className="text-tx-3">왼쪽에서 피드백을 골라 주세요.</p>
+            <p className="text-muted">선택된 피드백 없음</p>
           )}
         </div>
       </section>
@@ -227,13 +229,13 @@ function Detail({ post, onStatus, onReplied }: { post: BoardPost; onStatus: (s: 
 
   return (
     <div className="flex flex-col gap-5">
-      {/* The key hint sits on the chip row, so the title gets the pane's full width (beside the title it squeezed it into ~180px). */}
+      {/* The key hint sits on the chip row, so the title gets the pane's full width. */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <KindChip kind={post.kind} />
           <StatusChip status={post.status} />
-          <span className="ml-0.5 text-[13px] tabular-nums text-tx-3">#{post.id}</span>
-          <span className="ml-auto flex gap-2.5 text-xs text-tx-3">
+          <span className="ml-0.5 text-[13px] text-muted tabular-nums">#{post.id}</span>
+          <span className="ml-auto flex gap-2.5 text-xs text-muted">
             <span>
               <Kbd>J</Kbd>/<Kbd>K</Kbd> 이동
             </span>
@@ -242,9 +244,9 @@ function Detail({ post, onStatus, onReplied }: { post: BoardPost; onStatus: (s: 
             </span>
           </span>
         </div>
-        <h2 className="text-[26px] font-bold leading-[1.35] tracking-[-0.03em] text-tx">{post.title}</h2>
+        <h2 className="text-[26px] leading-[1.35] font-bold text-ink">{post.title}</h2>
       </div>
-      <div className="grid max-w-[520px] grid-cols-4 gap-1 rounded-[14px] bg-fill p-1" role="group" aria-label="상태 바꾸기">
+      <div className="grid max-w-[520px] grid-cols-4 border border-line" role="group" aria-label="상태 바꾸기">
         {STATUS_ORDER.map((s, i) => (
           <button
             key={s}
@@ -253,8 +255,8 @@ function Detail({ post, onStatus, onReplied }: { post: BoardPost; onStatus: (s: 
             aria-keyshortcuts={String(i + 1)}
             onClick={() => onStatus(s)}
             className={cx(
-              "h-10 rounded-[10px] text-sm font-semibold transition-colors",
-              post.status === s ? cx("bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.08)]", STATUS[s].text) : "text-tx-2 hover:text-tx",
+              "h-11 text-sm font-semibold transition-colors not-first:border-l not-first:border-line",
+              post.status === s ? "bg-accent text-accent-ink" : "text-muted hover:bg-fill hover:text-ink",
             )}
           >
             {STATUS[s].label}
@@ -262,44 +264,40 @@ function Detail({ post, onStatus, onReplied }: { post: BoardPost; onStatus: (s: 
         ))}
       </div>
       <dl className="grid grid-cols-[76px_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-        <dt className="text-tx-3">남긴 사람</dt>
-        <dd className="text-tx-2">
-          {post.author} <span className="text-tx-3">· {new Date(post.created_at).toLocaleString("ko-KR")}</span>
+        <dt className="text-muted">남긴 사람</dt>
+        <dd className="text-ink">
+          {post.author} <span className="text-muted">· {new Date(post.created_at).toLocaleString("ko-KR")}</span>
         </dd>
-        <dt className="text-tx-3">화면</dt>
-        <dd className="text-tx-2">{post.page ?? "—"}</dd>
-        <dt className="text-tx-3">기기</dt>
-        <dd className="text-tx-2">{post.device ?? "—"}</dd>
+        <dt className="text-muted">화면</dt>
+        <dd className="text-ink">{post.page ?? "—"}</dd>
+        <dt className="text-muted">기기</dt>
+        <dd className="text-ink">{post.device ?? "—"}</dd>
       </dl>
-      <p className="whitespace-pre-wrap rounded-2xl bg-fill-weak px-5 py-[18px] text-[15.5px] leading-[1.7] text-tx">{post.body}</p>
+      <p className="rounded-[2px] bg-fill px-5 py-4 text-[15px] leading-[1.7] whitespace-pre-wrap text-ink">{post.body}</p>
       <BoardImages images={post.images} size={180} />
       <Timeline comments={post.comments} authorName={post.author ?? "사용자"} />
-      <div className="flex flex-col gap-2.5 rounded-[18px] bg-fill p-3.5" onPaste={attach.onPaste}>
+      <div className="flex flex-col gap-2.5 rounded-[2px] border border-line p-4" onPaste={attach.onPaste}>
         <textarea
-          className="soft-field min-h-[72px] w-full resize-y rounded-xl bg-surface px-3.5 py-3 text-[15px] text-tx outline-none placeholder:text-tx-3"
+          aria-label="답변"
+          className={cx(inputCls, "min-h-[88px] resize-y")}
           value={text}
           maxLength={2000}
           onChange={(e) => setText(e.target.value)}
-          placeholder="답변 남기기 — 남긴 사람의 피드백 버튼에 새 소식으로 표시돼요"
+          placeholder="답변 입력"
         />
         <div className="flex flex-wrap gap-1.5">
           {QUICK.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setText(t)}
-              className="h-[30px] rounded-full bg-surface px-3 text-[13px] font-semibold text-tx-2 hover:text-tx"
-            >
+            <Chip key={t} onClick={() => setText(t)} title={t}>
               {t.split(".")[0]}
-            </button>
+            </Chip>
           ))}
         </div>
-        <AttachArea state={attach} tone="white" />
+        <AttachArea state={attach} />
         {error && <Banner tone="danger">{error}</Banner>}
         <div className="flex justify-end">
-          <SoftButton onClick={send} loading={busy} disabled={!text.trim() && !attach.items.length}>
+          <Button onClick={send} loading={busy} disabled={!text.trim() && !attach.items.length}>
             답변 보내기
-          </SoftButton>
+          </Button>
         </div>
       </div>
     </div>
@@ -307,5 +305,5 @@ function Detail({ post, onStatus, onReplied }: { post: BoardPost; onStatus: (s: 
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="rounded bg-fill px-[5px] py-px font-mono text-[11px] text-tx-2">{children}</kbd>;
+  return <kbd className="rounded-[2px] border border-line bg-fill px-[5px] py-px font-mono text-[11px] text-ink">{children}</kbd>;
 }
