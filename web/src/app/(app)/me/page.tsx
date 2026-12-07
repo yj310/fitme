@@ -1,21 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ItemThumb } from "@/components/ItemThumb";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { BodyForm, bodyDraftFrom, bodyPatch, type BodyDraft } from "@/components/profile/BodyForm";
 import {
   EMPTY_DRAFT,
-  StyleAttributeChips,
   StyleStepper,
   attributesOf,
   draftFrom,
   lookPerson,
+  styleSrc,
+  type LookPerson,
   type StyleDraft,
 } from "@/components/profile/StyleSteps";
 import { RegionPicker } from "@/components/RegionPicker";
-import { Badge, Banner, Button, Card, CardTitle, Chip, EmptyState, ErrorState, LoadingState, Modal, PageHeader, Select } from "@/components/ui";
+import { Banner, Button, EmptyState, ErrorState, LoadingState, Modal, Select, pageCls } from "@/components/ui";
 import {
   createStyleProfile,
   deleteExclusion,
@@ -28,8 +29,15 @@ import {
   patchStyleProfile,
 } from "@/lib/api";
 import { cx, shortDate } from "@/lib/format";
-import { PERSONAL_COLORS, label } from "@/lib/taxonomy";
-import type { LearningLog, OutfitCard, StyleProfile, User } from "@/lib/types";
+import { PERSONAL_COLORS, label, labels } from "@/lib/taxonomy";
+import type { LearningLog, StyleProfile, User } from "@/lib/types";
+
+/* 내 프로필 · Studio White 안 C: profile header (name + counts), then sections in two columns. */
+
+const OUTFIT_CAP = 100; // GET /outfits returns at most 100 rows
+
+const h2Cls = "text-lg font-bold";
+const capBtn = "text-xs font-semibold text-muted hover:text-ink";
 
 export default function MePage() {
   const { me, setMe, refreshMe } = useAuth();
@@ -53,59 +61,97 @@ export default function MePage() {
   if (!me) return <LoadingState />;
 
   return (
-    <div className="flex flex-col gap-4 px-[26px] py-[22px]">
-      <PageHeader
-        title="내 프로필"
-        sub={log ? `학습 ${log.total}회${log.last_updated ? ` · 마지막 갱신 ${shortDate(log.last_updated)}` : ""}` : undefined}
-      />
-      <div className="grid grid-cols-3 gap-4">
-        <StyleCard
-          onChanged={() => {
-            void refreshMe();
-            void loadLog();
-          }}
-        />
-        <PreferenceCard me={me} setMe={setMe} onChanged={loadLog} />
-        <BodyCard me={me} setMe={setMe} />
-      </div>
-      <div className="grid grid-cols-[2fr_1fr] gap-4">
-        <Card>
-          <CardTitle>학습 기록</CardTitle>
-          {logError ? (
-            <ErrorState message={logError} onRetry={loadLog} />
-          ) : !log ? (
-            <LoadingState />
-          ) : log.events.length === 0 ? (
-            <EmptyState
-              title="아직 학습한 내용이 없어요"
-              description="대화에서 제외 조건을 기억하거나 코디를 ♥ 저장하면 여기에 기록돼요."
-            />
-          ) : (
-            <ol className="flex flex-col">
-              {log.events.map((e, i) => (
-                <li key={i} className="grid grid-cols-[52px_16px_minmax(0,1fr)] items-start gap-2 py-1.5 text-[13px]">
-                  <span className="font-mono text-xs text-muted">{shortDate(e.date)}</span>
-                  <span aria-hidden className="mt-1.5 h-2 w-2 rounded-full bg-accent" />
-                  <span>
-                    {e.text}{" "}
-                    <Badge tone="muted">
-                      {{ exclusion: "제외 조건", dislike: "비선호", favorite: "♥ 저장", style_added: "추구미" }[e.type]}
-                    </Badge>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
-        <SavedPreview />
+    <div className={pageCls}>
+      <ProfileHero me={me} />
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-10">
+          <StyleSection
+            onChanged={() => {
+              void refreshMe();
+              void loadLog();
+            }}
+          />
+          <PreferenceSection me={me} setMe={setMe} onChanged={loadLog} />
+        </div>
+        <div className="flex flex-col gap-10">
+          <BodySection me={me} setMe={setMe} />
+          <LearningSection log={log} error={logError} onRetry={loadLog} />
+        </div>
       </div>
     </div>
   );
 }
 
-// ── 추구미 카드 ──
+function SectionHead({ title, right }: { title: string; right?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <h2 className={h2Cls}>{title}</h2>
+      {right}
+    </div>
+  );
+}
+
+// ── 머리말: 사진 · 이름 · 옷/코디/저장 수 ──
+function ProfileHero({ me }: { me: User }) {
+  const [counts, setCounts] = useState<{ made: number; saved: number } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([listOutfits({ limit: OUTFIT_CAP }), listOutfits({ favorite: true, limit: OUTFIT_CAP })])
+      .then(([all, fav]) => alive && setCounts({ made: all.outfits.length, saved: fav.outfits.length }))
+      .catch(() => alive && setCounts(null));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const name = me.nickname ?? "사용자";
+  const sub = [me.default_style?.style_name, label("personalColor", me.personal_color)].filter(Boolean).join(" · ");
+  const n = (v: number | undefined) => (v === undefined ? "—" : v >= OUTFIT_CAP ? `${OUTFIT_CAP}+` : String(v));
+
+  return (
+    <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-7 gap-y-5 border-b border-ink pb-7 md:grid-cols-[auto_minmax(0,1fr)_auto]">
+      <div className="grid size-[88px] shrink-0 place-items-center overflow-hidden rounded-full bg-tile text-2xl font-bold text-muted">
+        {me.avatar_url ? (
+          // Kakao profile photos come from an external host, so next/image optimisation is not used.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={me.avatar_url} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+        ) : (
+          <span aria-hidden>{name.slice(0, 1)}</span>
+        )}
+      </div>
+      <div className="min-w-0">
+        <h1 className="clamp-2 text-[26px] leading-tight font-bold">{name}</h1>
+        {sub && <p className="mt-1 text-muted">{sub}</p>}
+      </div>
+      <div className="col-span-2 flex gap-8 md:col-span-1">
+        <Stat label="옷" value={String(me.closet_count)} href="/closet" />
+        <Stat label="만든 코디" value={n(counts?.made)} />
+        <Stat label="저장" value={n(counts?.saved)} href="/saved" />
+      </div>
+    </header>
+  );
+}
+
+function Stat({ label: name, value, href }: { label: string; value: string; href?: string }) {
+  const body = (
+    <>
+      <b className="text-[26px] leading-[1.1] font-bold">{value}</b>
+      <span className="text-[13px] text-muted">{name}</span>
+    </>
+  );
+  return href ? (
+    <Link href={href} className="flex flex-col hover:opacity-70">
+      {body}
+    </Link>
+  ) : (
+    <div className="flex flex-col">{body}</div>
+  );
+}
+
+// ── 추구미 ──
 // Every 추구미 is made and edited with the same steps as onboarding; the default one drives the outfits.
-function StyleCard({ onChanged }: { onChanged: () => void }) {
+function StyleSection({ onChanged }: { onChanged: () => void }) {
   const { me } = useAuth();
   const [profiles, setProfiles] = useState<StyleProfile[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -150,62 +196,44 @@ function StyleCard({ onChanged }: { onChanged: () => void }) {
   };
 
   return (
-    <Card>
-      <CardTitle
-        right={
-          <Button variant="subtle" className="!px-2 !py-0.5 text-xs" onClick={() => setOpen("new")}>
-            + 추구미 추가
-          </Button>
-        }
-      >
-        추구미
-      </CardTitle>
+    <section className="flex flex-col gap-3.5" aria-labelledby="me-style">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="me-style" className={h2Cls}>
+          추구미{profiles && profiles.length > 0 && <span className="ml-2 text-[15px] font-medium text-muted">{profiles.length}개</span>}
+        </h2>
+        <button type="button" className={capBtn} onClick={() => setOpen("new")}>
+          + 추가
+        </button>
+      </div>
       {error && <Banner tone="danger">{error}</Banner>}
       {!profiles ? (
         <LoadingState />
       ) : !def ? (
-        <EmptyState title="추구미가 없어요" action={<Button onClick={() => setOpen("new")}>추구미 만들기</Button>} />
+        <EmptyState title="추구미 없음" action={<Button onClick={() => setOpen("new")}>추구미 만들기</Button>} />
       ) : (
         <>
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold">
-              {def.style_name} <Badge>대표</Badge>
-            </span>
-            <Button variant="subtle" className="!px-2 !py-0.5 text-xs" onClick={() => setOpen(def)}>
-              고치기
-            </Button>
-          </div>
-          <p className="text-xs text-muted">코디는 대표 추구미를 기준으로 골라요.</p>
-          <StyleAttributeChips a={def.attributes} />
-          {others.length > 0 && (
-            <div className="flex flex-col gap-1 border-t border-line pt-2 text-[13px]">
-              <span className="text-xs text-muted">다른 추구미</span>
-              {others.map((p) => (
-                <div key={p.id} className="flex items-center justify-between gap-1">
-                  <span className="truncate">{p.style_name}</span>
-                  <span className="flex shrink-0 gap-0.5">
-                    <Button variant="subtle" className="!px-1.5 !py-0 text-xs" onClick={() => act(() => patchStyleProfile(p.id, { is_default: true }))}>
-                      대표로
-                    </Button>
-                    <Button variant="subtle" className="!px-1.5 !py-0 text-xs" onClick={() => setOpen(p)}>
-                      고치기
-                    </Button>
-                    <Button variant="subtle" className="!px-1.5 !py-0 text-xs" onClick={() => act(() => deleteStyleProfile(p.id))}>
-                      삭제
-                    </Button>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          <ul className="flex flex-col border-t border-line">
+            <StyleRow p={def} person={person} isDefault onEdit={() => setOpen(def)} />
+            {others.map((p) => (
+              <StyleRow
+                key={p.id}
+                p={p}
+                person={person}
+                onEdit={() => setOpen(p)}
+                onMakeDefault={() => act(() => patchStyleProfile(p.id, { is_default: true }))}
+                onDelete={() => act(() => deleteStyleProfile(p.id))}
+              />
+            ))}
+          </ul>
+          <p className="text-xs font-semibold text-muted">코디 추천 기준: 대표 추구미</p>
         </>
       )}
       <Modal open={open !== null} title={open === "new" ? "새 추구미" : "추구미 고치기"} onClose={() => setOpen(null)} width={980}>
         {open !== null && (
           <>
             {open === "new" && def && (
-              <p className="mb-4 rounded-[12px] bg-accent-soft px-4 py-3 text-[13.5px] text-accent">
-                대표 추구미 &lsquo;{def.style_name}&rsquo;에서 시작해요. 이 추구미에서 달라지는 것만 바꿔 주세요.
+              <p className="mb-4 rounded-[2px] bg-fill px-4 py-3 text-sm">
+                시작점: 대표 추구미 &lsquo;{def.style_name}&rsquo; · 달라지는 것만 바꾸기
               </p>
             )}
             <StyleStepper
@@ -218,12 +246,79 @@ function StyleCard({ onChanged }: { onChanged: () => void }) {
           </>
         )}
       </Modal>
-    </Card>
+    </section>
   );
 }
 
-// ── 기억 · 설정 카드 ──
-function PreferenceCard({ me, setMe, onChanged }: { me: User; setMe: (u: User) => void; onChanged: () => void }) {
+function StyleRow({
+  p,
+  person,
+  isDefault,
+  onEdit,
+  onMakeDefault,
+  onDelete,
+}: {
+  p: StyleProfile;
+  person: LookPerson;
+  isDefault?: boolean;
+  onEdit: () => void;
+  onMakeDefault?: () => void;
+  onDelete?: () => void;
+}) {
+  const a = p.attributes;
+  const tags = a.style_tags.slice(0, 4);
+  const summary = [...labels("style", a.style_tags), ...labels("fit", a.silhouette.top).map((f) => `${f} 핏`)].join(" · ");
+  const colors = labels("color", a.preferred_colors).join(" · ");
+  const avoid = [...labels("subcategory", a.avoid.subcategories), ...labels("color", a.avoid.colors)].join(" · ");
+  return (
+    <li className="grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-line py-3.5">
+      <div className="grid grid-cols-2 gap-1.5" aria-hidden>
+        {[0, 1, 2, 3].map((i) =>
+          tags[i] ? (
+            <Image
+              key={i}
+              src={styleSrc(person, tags[i])}
+              alt=""
+              width={120}
+              height={160}
+              sizes="44px"
+              className="aspect-square w-full bg-tile object-cover object-top"
+            />
+          ) : (
+            <span key={i} className="aspect-square bg-tile" />
+          ),
+        )}
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        {isDefault && (
+          <span className="mb-1 inline-flex h-6 items-center self-start bg-fill px-2 text-xs font-bold whitespace-nowrap">대표</span>
+        )}
+        <b className="clamp-2 leading-snug">{p.style_name}</b>
+        {summary && <span className="text-[13px] text-muted">{summary}</span>}
+        {colors && <span className="text-[13px] text-muted">색 · {colors}</span>}
+        {avoid && <span className="text-[13px] text-muted">피함 · {avoid}</span>}
+      </div>
+      <div className="flex flex-col items-end gap-1">
+        <Button variant="subtle" size="sm" onClick={onEdit} aria-label={`${p.style_name} 고치기`}>
+          고치기
+        </Button>
+        {onMakeDefault && (
+          <Button variant="subtle" size="sm" onClick={onMakeDefault} aria-label={`${p.style_name} 대표로`}>
+            대표로
+          </Button>
+        )}
+        {onDelete && (
+          <Button variant="subtle" size="sm" onClick={onDelete} aria-label={`${p.style_name} 삭제`}>
+            삭제
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+// ── 기억 · 설정: 퍼스널 컬러, 기본 지역, 대화에서 기억한 제외 ──
+function PreferenceSection({ me, setMe, onChanged }: { me: User; setMe: (u: User) => void; onChanged: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [changingRegion, setChangingRegion] = useState(false);
 
@@ -247,106 +342,112 @@ function PreferenceCard({ me, setMe, onChanged }: { me: User; setMe: (u: User) =
     }
   };
 
+  const dt = "pt-2.5 text-sm text-muted";
   return (
-    <Card>
-      <CardTitle>기억 · 설정</CardTitle>
+    <section className="flex flex-col gap-3.5">
+      <SectionHead title="기억 · 설정" />
       {error && <Banner tone="danger">{error}</Banner>}
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted">대화에서 기억한 제외</span>
-        <div className="flex flex-wrap gap-1">
-          {me.persistent_exclusions.map((x) => (
-            <span key={x.id} className="inline-flex items-center gap-1 rounded-full border border-line-strong px-2.5 py-0.5 text-xs">
-              {x.target_label}
-              {x.scope?.length ? ` (${x.scope.join("·")})` : ""}
-              <button type="button" aria-label={`${x.target_label} 제외 해제`} className="text-muted hover:text-danger" onClick={() => removeExclusion(x.id)}>
-                ×
-              </button>
-            </span>
-          ))}
-          {!me.persistent_exclusions.length && <span className="text-xs text-muted">없어요. 대화에서 &ldquo;앞으로 ○○ 빼줘&rdquo;라고 하면 여기에 남아요.</span>}
-        </div>
-        <span className="text-xs text-muted">피하는 색·옷은 추구미에서 정해요.</span>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted">
-          퍼스널 컬러 <Badge tone="muted">선택</Badge>
-        </span>
-        <Select
-          ariaLabel="퍼스널 컬러"
-          value={me.personal_color ?? ""}
-          onChange={(v) => patch({ personal_color: v || null })}
-          options={PERSONAL_COLORS}
-          placeholder="모름 / 선택 안 함"
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="flex items-center justify-between text-xs text-muted">
-          기본 지역 (날씨)
-          <Button variant="subtle" className="!px-1.5 !py-0 text-xs" onClick={() => setChangingRegion((v) => !v)}>
-            {changingRegion ? "닫기" : "변경"}
-          </Button>
-        </span>
-        <span className="text-[13px]">{me.home_region ?? "설정 안 됨"}</span>
-        {changingRegion && (
-          <RegionPicker
-            onSelect={(r) => {
-              setChangingRegion(false);
-              void patch({ region_code: r.code });
-            }}
+      <dl className="grid grid-cols-[96px_minmax(0,1fr)] items-start gap-x-3 gap-y-4 border-t border-line pt-4 text-sm">
+        <dt className={dt}>퍼스널 컬러</dt>
+        <dd className="m-0">
+          <Select
+            ariaLabel="퍼스널 컬러"
+            value={me.personal_color ?? ""}
+            onChange={(v) => patch({ personal_color: v || null })}
+            options={PERSONAL_COLORS}
+            placeholder="모름 / 선택 안 함"
+            className="!w-auto min-w-[220px] max-w-full"
           />
-        )}
-      </div>
-    </Card>
+        </dd>
+
+        <dt className={dt}>기본 지역</dt>
+        <dd className="m-0 flex flex-col gap-2">
+          <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
+            <span className="font-medium">{me.home_region ?? <span className="text-muted">설정 안 됨</span>}</span>
+            <Button variant="ghost" size="sm" onClick={() => setChangingRegion((v) => !v)} aria-expanded={changingRegion}>
+              {changingRegion ? "닫기" : "변경"}
+            </Button>
+          </div>
+          {changingRegion && (
+            <RegionPicker
+              onSelect={(r) => {
+                setChangingRegion(false);
+                void patch({ region_code: r.code });
+              }}
+            />
+          )}
+        </dd>
+
+        <dt className={dt}>기억한 제외</dt>
+        <dd className="m-0 flex flex-col gap-2">
+          {me.persistent_exclusions.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {me.persistent_exclusions.map((x) => (
+                <li
+                  key={x.id}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[2px] border border-[#e0e0e0] bg-surface pr-1.5 pl-3.5 text-sm font-medium dark:border-line-strong"
+                >
+                  {x.target_label}
+                  {x.scope?.length ? <span className="text-xs text-muted">{x.scope.join("·")}</span> : null}
+                  <button
+                    type="button"
+                    aria-label={`${x.target_label} 제외 해제`}
+                    className="grid size-7 place-items-center text-base text-muted hover:text-danger"
+                    onClick={() => removeExclusion(x.id)}
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span className="pt-2.5 text-muted">없음</span>
+          )}
+          <span className="text-xs text-muted">대화에서 &ldquo;앞으로 ○○ 빼줘&rdquo;로 추가 · 피하는 색·옷은 추구미에서</span>
+        </dd>
+      </dl>
+    </section>
   );
 }
 
-// ── 신체 정보 카드 ──
-function BodyCard({ me, setMe }: { me: User; setMe: (u: User) => void }) {
+// ── 신체 정보 ──
+function BodySection({ me, setMe }: { me: User; setMe: (u: User) => void }) {
   const [editing, setEditing] = useState(false);
   const m = me.body_measurements ?? {};
   const v = (n: number | null | undefined, unit = "") => (n ? `${n}${unit}` : "—");
   const rows: [string, string][] = [
-    ["키", v(me.height_cm)],
+    ["키", v(me.height_cm, "cm")],
     ["평소 상의", me.usual_sizes?.top ?? "—"],
     ["하의 허리", v(me.usual_sizes?.bottom_waist, "인치")],
     ["어깨너비", v(m.shoulder)],
     ["가슴둘레", v(m.chest)],
     ["허리둘레", v(m.waist)],
     ["엉덩이둘레", v(m.hip)],
+    ["체형", me.body_traits.length ? me.body_traits.map((t) => label("trait", t)).join(" · ") : "—"],
   ];
   return (
-    <Card>
-      <CardTitle
+    <section className="flex flex-col gap-3.5">
+      <SectionHead
+        title="신체 정보"
         right={
-          <Button variant="subtle" className="!px-2 !py-0.5 text-xs" onClick={() => setEditing(true)}>
+          <button type="button" className={capBtn} onClick={() => setEditing(true)}>
             수정
-          </Button>
+          </button>
         }
-      >
-        신체 정보 <Badge tone="muted">선택</Badge>
-      </CardTitle>
-      <table className="w-full text-[12.5px]">
-        <tbody>
-          {rows.map(([k, val]) => (
-            <tr key={k} className="border-b border-line last:border-0">
-              <th scope="row" className="py-1.5 text-left font-normal text-muted">
-                {k}
-              </th>
-              <td className="py-1.5 text-right font-mono">{val}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="flex flex-wrap gap-1">
-        {me.body_traits.map((t) => (
-          <Chip key={t}>{label("trait", t)}</Chip>
+      />
+      <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-3 gap-y-2 border-t border-line pt-4 text-sm">
+        {rows.map(([k, val]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted">{k}</dt>
+            <dd className={cx("m-0 font-medium", val === "—" && "text-muted")}>{val}</dd>
+          </div>
         ))}
-      </div>
-      <p className="text-xs text-muted">언제든 수정할 수 있어요. 치수 숫자는 AI에 보내지 않아요.</p>
+      </dl>
+      <p className="text-xs text-muted">선택 입력 · 치수 숫자는 AI에 보내지 않음</p>
       <Modal open={editing} title="신체 정보" onClose={() => setEditing(false)} width={760}>
         {editing && <BodyEditBody me={me} setMe={setMe} onDone={() => setEditing(false)} />}
       </Modal>
-    </Card>
+    </section>
   );
 }
 
@@ -355,10 +456,10 @@ function BodyEditBody({ me, setMe, onDone }: { me: User; setMe: (u: User) => voi
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <BodyForm value={draft} onChange={setDraft} />
       {error && <Banner tone="danger">{error}</Banner>}
-      <div className="flex justify-between">
+      <div className="flex justify-between gap-2">
         <Button
           variant="subtle"
           onClick={() =>
@@ -389,84 +490,38 @@ function BodyEditBody({ me, setMe, onDone }: { me: User; setMe: (u: User) => voi
   );
 }
 
-// ── 저장한 코디 미리보기 ──
-function SavedPreview() {
-  const [outfits, setOutfits] = useState<OutfitCard[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback(async () => {
-    setError(null);
-    try {
-      setOutfits((await listOutfits({ favorite: true, limit: 5 })).outfits.slice(0, 5));
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, []);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load
-    void load();
-  }, [load]);
+// ── FITME가 배운 것 (학습 기록) ──
+const EVENT_LABEL: Record<LearningLog["events"][number]["type"], string> = {
+  exclusion: "제외 조건",
+  dislike: "비선호",
+  favorite: "♥ 저장",
+  style_added: "추구미",
+};
+
+function LearningSection({ log, error, onRetry }: { log: LearningLog | null; error: string | null; onRetry: () => void }) {
+  const meta = log ? [`학습 ${log.total}회`, log.last_updated && `마지막 ${shortDate(log.last_updated)}`].filter(Boolean).join(" · ") : null;
   return (
-    <Card>
-      <CardTitle
-        right={
-          <Link href="/saved" className="text-xs text-accent hover:underline">
-            전체 보기
-          </Link>
-        }
-      >
-        저장한 코디 {outfits && <span className="font-mono text-xs text-muted">{outfits.length}</span>}
-      </CardTitle>
+    <section className="flex flex-col gap-3.5">
+      <SectionHead title="FITME가 배운 것" right={meta && <span className="text-xs font-semibold text-muted">{meta}</span>} />
       {error ? (
-        <ErrorState message={error} onRetry={load} />
-      ) : !outfits ? (
+        <ErrorState message={error} onRetry={onRetry} />
+      ) : !log ? (
         <LoadingState />
-      ) : outfits.length === 0 ? (
-        <p className="text-[13px] text-muted">아직 저장한 코디가 없어요.</p>
+      ) : log.events.length === 0 ? (
+        <EmptyState title="학습 기록 없음" description="대화 속 제외 조건 · ♥ 저장한 코디" />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {outfits.map((o) => (
-            <li key={o.id} className="flex items-center gap-2">
-              <SavedMosaic items={o.items} />
-              <div className="min-w-0 text-[12.5px]">
-                <p className="truncate font-semibold">{o.title}</p>
-                <p className="truncate text-muted">{[o.occasion, shortDate(o.created_at)].filter(Boolean).join(" · ")}</p>
-              </div>
+        <ol className="flex flex-col border-t border-line">
+          {log.events.map((e, i) => (
+            <li key={i} className="grid grid-cols-[70px_minmax(0,1fr)] gap-3 border-b border-line py-3 text-sm">
+              <span className="text-[13px] text-muted tabular-nums">{shortDate(e.date)}</span>
+              <span>
+                {e.text}
+                <span className="ml-2 text-xs font-semibold whitespace-nowrap text-muted">{EVENT_LABEL[e.type]}</span>
+              </span>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
-      <p className="mt-auto text-xs text-muted">♥ 이력은 다음 추천의 개인 선호도 점수에 반영돼요.</p>
-    </Card>
-  );
-}
-
-
-/**
- * Up to 4 item photos in one square, laid out by how many there are, so a 3-item outfit
- * (no shoes) doesn't leave an empty quarter (feedback #19).
- */
-function SavedMosaic({ items }: { items: OutfitCard["items"] }) {
-  const shown = items.slice(0, 4);
-  const n = shown.length;
-  return (
-    <div
-      className={cx(
-        "grid size-24 shrink-0 gap-0.5",
-        n === 1 ? "grid-cols-1" : n === 2 ? "grid-cols-2" : "grid-cols-2 grid-rows-2",
-      )}
-    >
-      {shown.map((i, k) => (
-        <ItemThumb
-          key={i.id}
-          src={i.image_url}
-          alt={i.name}
-          subcategory={i.subcategory}
-          color={i.color}
-          rounded="rounded-[4px]"
-          fill
-          className={n === 3 && k === 0 ? "row-span-2" : undefined}
-        />
-      ))}
-    </div>
+    </section>
   );
 }
