@@ -338,14 +338,43 @@ export interface ChatMessage {
   } | null;
 }
 
+/** One chat in the history list (GET /chat/conversations). */
 export interface ChatSummary {
   id: string;
   title: string | null;
   updated_at: string;
+  pinned: boolean;
+  /** The situation the agent understood (소개팅, 출근…), when it has one. */
+  occasion: string | null;
+  /** Outfits in the latest result. */
+  outfit_count: number;
+  /** At least one outfit from this chat is saved (♥). */
+  has_saved: boolean;
+}
+
+export interface ChatList {
+  conversations: ChatSummary[];
+  /** Cursor for the next page; null at the end. */
+  next_before: string | null;
+  /** First page only: all chats / chats with a saved outfit. */
+  total?: number;
+  saved_total?: number;
+}
+
+export interface ChatListQuery {
+  q?: string;
+  before?: string;
+  limit?: number;
+  saved?: boolean;
+}
+
+export interface ChatPatch {
+  title?: string;
+  pinned?: boolean;
 }
 
 export interface ChatLatest {
-  conversation: { id: string; title: string | null; updated_at: string } | null;
+  conversation: ChatSummary | null;
   messages: ChatMessage[];
   current: OutfitsEvent | null;
 }

@@ -211,3 +211,27 @@ select.fm-select {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Always-visible thin scrollbar (chat messages, chat history): shows there is more above or below,
+   also where the OS hides scrollbars until you scroll. Styling ::-webkit-scrollbar turns off the
+   overlay scrollbar in Chrome and Safari; Firefox gets the standard properties. */
+.fm-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.fm-scroll::-webkit-scrollbar-track {
+  background: var(--fill);
+}
+.fm-scroll::-webkit-scrollbar-thumb {
+  background: #bdbdbd;
+  border: 2px solid var(--fill);
+  border-radius: 2px;
+}
+.fm-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9e9e9e;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .fm-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #bdbdbd var(--fill);
+  }
+}

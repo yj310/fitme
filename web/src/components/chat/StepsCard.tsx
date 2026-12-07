@@ -37,7 +37,10 @@ function CrossIcon() {
   );
 }
 
-/** Agent execution steps (spec F09), Studio White: a compact list on a hairline left rule, collapsible. */
+/**
+ * Agent execution steps (spec F09). Starts folded as one bordered line, "11단계 · 8.8초 ▸ 과정 보기";
+ * while the reply runs it shows the step in progress. Opens into the step list.
+ */
 export function StepsCard({
   steps,
   run,
@@ -47,28 +50,30 @@ export function StepsCard({
   run?: { steps: number; ms: number };
   running: boolean;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   if (!steps.length && !running) return null;
-  const header = run
-    ? `${run.steps}단계 · ${seconds(run.ms)}`
-    : running
-      ? `진행 중 · ${steps.length}단계`
-      : `${steps.length}단계`;
+  const live = running && !run;
+  const last = steps[steps.length - 1];
+  const header = run ? `${run.steps}단계 · ${seconds(run.ms)}` : live ? `진행 중 · ${steps.length}단계` : `${steps.length}단계`;
+  const failed = steps.some((s) => s.status === "failed");
   return (
-    <div className="flex flex-col gap-1.5 self-start border-l-2 border-line pl-3 text-[13px] text-muted">
+    <div className="flex max-w-full flex-col self-start rounded-[2px] border border-line text-[13px] text-muted">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 self-start text-left text-xs font-semibold text-muted hover:text-ink"
+        className="flex min-h-9 items-center gap-2 px-3 text-left whitespace-nowrap hover:text-ink"
       >
-        {running && !run && <Spinner size={12} />}
-        <span>{header}</span>
-        <span aria-hidden>{open ? "▴" : "▾"}</span>
-        <span className="sr-only">{open ? "접기" : "펼치기"}</span>
+        <span className={cx("grid size-[15px] shrink-0 place-items-center", failed ? "text-danger" : "text-ink")}>
+          {live ? <Spinner size={12} /> : failed ? <CrossIcon /> : <CheckIcon />}
+        </span>
+        <span className="font-semibold text-ink">{header}</span>
+        {live && last && <span>{TOOL_LABELS[last.tool] ?? last.tool}</span>}
+        <span aria-hidden>{open ? "▾" : "▸"}</span>
+        <span>{open ? "접기" : "과정 보기"}</span>
       </button>
       {open && steps.length > 0 && (
-        <ul className="flex flex-col gap-[5px]">
+        <ul className="flex flex-col gap-[5px] border-t border-line px-3 py-2.5">
           {steps.map((s, i) => {
             const name = TOOL_LABELS[s.tool] ?? s.tool;
             return (

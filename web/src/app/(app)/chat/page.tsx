@@ -2,14 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiErrorBanner } from "@/components/ApiErrorBanner";
+import { ChatHistoryPanel, chatTitle } from "@/components/chat/ChatHistoryPanel";
+import { ChatTitleBar } from "@/components/chat/ChatTitleBar";
+import { SendIcon, UpIcon } from "@/components/chat/icons";
 import { OutfitCompare } from "@/components/chat/OutfitCompare";
 import { StepsCard } from "@/components/chat/StepsCard";
+import { useChatHistory } from "@/components/chat/useChatHistory";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { Banner, Button, ButtonLink, Chip, ErrorState, LoadingState, PageHeader, inputCls } from "@/components/ui";
-import { ApiError, errorMessage, getChat, getChatLatest, listChats, streamChat } from "@/lib/api";
+import { Banner, Button, ButtonLink, Chip, ErrorState, LoadingState, Modal, inputCls } from "@/components/ui";
+import { ApiError, errorMessage, getChat, getChatLatest, streamChat } from "@/lib/api";
 import { cx } from "@/lib/format";
-import type {
-  ChatSummary, AskEvent, ChatEvent, ChatMessage, Notice, OutfitCard, OutfitsEvent, Step } from "@/lib/types";
+import type { AskEvent, ChatEvent, ChatMessage, ChatSummary, Notice, OutfitCard, OutfitsEvent, Step } from "@/lib/types";
 
 interface UiMessage {
   id: string;
@@ -43,38 +46,37 @@ function fromServer(m: ChatMessage): UiMessage {
   };
 }
 
-/** "오늘 14:05" / "어제 09:12" / "12/3 18:40": the time tells apart chats with the same title. */
-function shortWhen(iso: string): string {
-  const d = new Date(iso);
-  const now = new Date();
-  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const diff = Math.round((day(now) - day(d)) / 86400000);
-  const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  return `${diff === 0 ? "오늘" : diff === 1 ? "어제" : `${d.getMonth() + 1}/${d.getDate()}`} ${hm}`;
-}
-
 let localId = 0;
 const newId = () => `local-${++localId}`;
 
+/** How close to the bottom (px) still counts as "reading the latest": new text keeps it in view. */
+const STICK_PX = 120;
+
 export default function ChatPage() {
   const { me, refreshMe } = useAuth();
+  const history = useChatHistory();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversation, setConversation] = useState<ChatSummary | null>(null);
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [current, setCurrent] = useState<OutfitsEvent | null>(null);
   const [streaming, setStreaming] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [input, setInput] = useState("");
   const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef(true);
+  const refreshHistory = history.refresh;
 
   const load = useCallback(async (id?: string) => {
     setLoading(true);
     setLoadError(null);
     try {
       const r = id ? await getChat(id) : await getChatLatest();
+      stickRef.current = true;
       setConversationId(r.conversation?.id ?? null);
+      setConversation(r.conversation);
       setMessages(r.messages.map(fromServer));
       setCurrent(r.current);
     } catch (e) {
@@ -93,9 +95,36 @@ export default function ChatPage() {
     void load();
   }, [load]);
 
+  /* ───── message scroller: top fade, '↑ 이전 메시지', stay at the bottom while reading the latest ───── */
+  const [above, setAbove] = useState<{ scrolled: boolean; count: number }>({ scrolled: false, count: 0 });
+  const measureRaf = useRef(0);
+  const measure = useCallback(() => {
+    cancelAnimationFrame(measureRaf.current);
+    measureRaf.current = requestAnimationFrame(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const top = el.scrollTop;
+      stickRef.current = el.scrollHeight - top - el.clientHeight < STICK_PX;
+      let count = 0;
+      el.querySelectorAll<HTMLElement>("[data-msg]").forEach((m) => {
+        if (m.offsetTop + m.offsetHeight <= top + 8) count += 1;
+      });
+      const scrolled = top > 8;
+      setAbove((a) => (a.scrolled === scrolled && a.count === count ? a : { scrolled, count }));
+    });
+  }, []);
+  useEffect(() => () => cancelAnimationFrame(measureRaf.current), []);
+
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [messages]);
+    const el = scrollRef.current;
+    if (el && stickRef.current) el.scrollTop = el.scrollHeight;
+    measure();
+  }, [messages, current, loading, measure]);
+
+  const scrollUp = () => {
+    const el = scrollRef.current;
+    if (el) el.scrollBy({ top: -Math.round(el.clientHeight * 0.8), behavior: "smooth" });
+  };
 
   const patchAssistant = (id: string, fn: (m: UiMessage) => UiMessage) =>
     setMessages((list) => list.map((m) => (m.id === id ? fn(m) : m)));
@@ -118,6 +147,7 @@ export default function ChatPage() {
     const message = text.trim();
     if (!message || streaming) return;
     const assistantId = newId();
+    stickRef.current = true;
     setMessages((list) => [
       ...list,
       { id: newId(), role: "user", content: message, steps: [] },
@@ -127,11 +157,26 @@ export default function ChatPage() {
     setStreaming(true);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
+    const isNew = !conversationId;
 
     const onEvent = (e: ChatEvent) => {
       switch (e.event) {
         case "meta":
           setConversationId(e.data.conversation_id);
+          if (isNew) {
+            // The server names a new chat after the first message until the agent titles it.
+            const placeholder: ChatSummary = {
+              id: e.data.conversation_id,
+              title: message.slice(0, 30),
+              updated_at: new Date().toISOString(),
+              pinned: false,
+              occasion: null,
+              outfit_count: 0,
+              has_saved: false,
+            };
+            setConversation(placeholder);
+            history.addLocal(placeholder);
+          }
           break;
         case "step":
           patchAssistant(assistantId, (m) => {
@@ -179,6 +224,7 @@ export default function ChatPage() {
       patchAssistant(assistantId, (m) => ({ ...m, pending: false }));
       setStreaming(false);
       abortRef.current = null;
+      refreshHistory(); // new title, outfit count, order
       void refreshMe(); // "앞으로 기억" may have changed the profile
     }
   };
@@ -192,238 +238,230 @@ export default function ChatPage() {
   const newConversation = () => {
     abortRef.current?.abort();
     setConversationId(null);
+    setConversation(null);
     setMessages([]);
     setCurrent(null);
     setNotices([]);
+    setLoadError(null);
   };
 
-  // Past chats (feedback #15): '새 대화' used to make the old one look gone.
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [history, setHistory] = useState<ChatSummary[] | null>(null);
-  const [historyError, setHistoryError] = useState<string | null>(null);
-  const toggleHistory = async () => {
-    const next = !historyOpen;
-    setHistoryOpen(next);
-    if (!next) return;
-    setHistoryError(null);
-    try {
-      setHistory((await listChats()).conversations);
-    } catch (e) {
-      setHistoryError(errorMessage(e));
-    }
-  };
-  // Close the list on Escape or a click outside it.
-  const historyRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!historyOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (!historyRef.current?.contains(e.target as Node)) setHistoryOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setHistoryOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [historyOpen]);
   const openChat = (id: string) => {
-    setHistoryOpen(false);
-    if (id === conversationId) return;
+    if (id === conversationId || streaming) return;
     abortRef.current?.abort();
     setNotices([]);
     void load(id);
   };
 
-  const updateOutfit = (o: OutfitCard) => patchOutfit(o.id, (x) => ({ ...x, is_favorite: o.is_favorite }));
+  // The bar shows the list's copy when it has one (renamed, pinned, new title after a reply).
+  const active: ChatSummary | null = conversationId
+    ? (history.items.find((c) => c.id === conversationId) ?? (conversation?.id === conversationId ? conversation : null))
+    : null;
+
+  // Delete with a confirm step; deleting the open chat starts a new one.
+  const [deleteTarget, setDeleteTarget] = useState<ChatSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const askDelete = (c: ChatSummary) => {
+    setDeleteError(null);
+    setDeleteTarget(c);
+  };
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await history.remove(deleteTarget.id);
+      if (deleteTarget.id === conversationId) newConversation();
+      setDeleteTarget(null);
+    } catch (e) {
+      setDeleteError(errorMessage(e));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const updateOutfit = (o: OutfitCard) => {
+    patchOutfit(o.id, (x) => ({ ...x, is_favorite: o.is_favorite }));
+    refreshHistory(); // '저장 ♥' and the '저장 있음' count
+  };
 
   const lowCloset = (me?.closet_count ?? 0) < 3;
   // `current` is the freshest copy of the latest result (favourites included); show it where that result was made,
   // or after the conversation when no loaded message carries it.
   const resultFor = (r: OutfitsEvent) => (current && r.version === current.version ? current : r);
   const currentShown = Boolean(current && messages.some((m) => m.outfits && m.outfits.version === current.version));
-  const col = "mx-auto w-full max-w-[980px] px-10";
 
   return (
-    <div className="flex h-full min-h-[560px] flex-col">
-      <div className="mx-auto w-full max-w-[1360px] px-10 pt-8 pb-4">
-        <PageHeader
-          title="스타일리스트"
-          right={
-            <div ref={historyRef} className="relative flex items-center gap-2">
-              <Button
-                variant="subtle"
-                size="sm"
-                onClick={() => void toggleHistory()}
-                disabled={streaming}
-                aria-expanded={historyOpen}
-                aria-controls="chat-history"
-              >
-                이전 대화
-              </Button>
-              <Button variant="ghost" size="sm" onClick={newConversation} disabled={streaming} title="지금 대화는 '이전 대화'에 남아요">
-                새 대화
-              </Button>
-              {historyOpen && (
-                <div
-                  id="chat-history"
-                  role="dialog"
-                  aria-label="이전 대화"
-                  className="absolute top-full right-0 z-20 mt-2 flex max-h-[60vh] w-[320px] flex-col overflow-y-auto rounded-[2px] border border-line bg-surface py-1.5 shadow-[0_12px_32px_rgba(0,0,0,.08)]"
-                >
-                  <p className="px-4 pt-1.5 pb-2 text-xs font-semibold text-muted">이전 대화</p>
-                  {historyError ? (
-                    <p className="px-4 pb-3 text-[13px] text-danger">{historyError}</p>
-                  ) : !history ? (
-                    <p className="px-4 pb-3 text-[13px] text-muted">불러오는 중</p>
-                  ) : history.length === 0 ? (
-                    <p className="px-4 pb-3 text-[13px] text-muted">지난 대화 없음</p>
-                  ) : (
-                    <ul className="flex flex-col">
-                      {history.map((c) => {
-                        const on = c.id === conversationId;
-                        return (
-                          <li key={c.id} className="border-t border-line first:border-t-0">
-                            <button
-                              type="button"
-                              onClick={() => openChat(c.id)}
-                              aria-current={on || undefined}
-                              className={cx(
-                                "flex min-h-11 w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-fill",
-                                on && "bg-fill font-bold",
-                              )}
-                            >
-                              <span className="clamp-2 min-w-0">{c.title || "대화"}</span>
-                              <span className="shrink-0 text-xs font-medium text-muted">{shortWhen(c.updated_at)}</span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </div>
-          }
-        />
-      </div>
+    <div className="flex h-full min-h-[560px] overflow-hidden">
+      <ChatHistoryPanel
+        history={history}
+        activeId={conversationId}
+        busy={streaming}
+        onOpen={openChat}
+        onNew={newConversation}
+        onDeleteAsk={askDelete}
+        onRenamed={(c) => {
+          if (c.id === conversationId) setConversation(c);
+        }}
+      />
 
-      <div className="min-h-0 flex-1 overflow-y-auto" aria-live="polite">
-        <div className={cx(col, "flex min-h-full flex-col gap-4 py-4")}>
-          {notices.map((n, i) => (
-            <Banner key={i} tone="warn" onClose={() => setNotices((list) => list.filter((_, j) => j !== i))}>
-              {n.message}
-            </Banner>
-          ))}
-          {lowCloset && (
-            <Banner tone="accent">
-              옷 3벌 이상부터 코디가 정확해져요.{" "}
-              <ButtonLink href="/closet" variant="subtle" size="sm" className="!h-auto !px-1 !py-0 underline">
-                옷 등록
-              </ButtonLink>
-            </Banner>
-          )}
-          {loading ? (
-            <LoadingState />
-          ) : loadError ? (
-            <ErrorState message={loadError} onRetry={() => void load(conversationId ?? undefined)} />
-          ) : messages.length === 0 && !current ? (
-            <div className="m-auto flex max-w-[520px] flex-col items-center gap-3 py-10 text-center">
-              <h2 className="text-lg font-bold">코디 요청</h2>
-              <p className="text-sm text-muted">날짜 · 상황 · 원하는 느낌 → 날씨 확인 후 내 옷장에서 3개</p>
-              <div className="mt-2 flex flex-col items-center gap-2" role="group" aria-label="예시 요청">
-                {EXAMPLES.map((ex) => (
-                  <Chip key={ex} onClick={() => void send(ex)} disabled={streaming}>
-                    {ex}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-          ) : (
+      <section aria-label="대화" className="flex min-w-0 flex-1 flex-col">
+        <ChatTitleBar
+          chat={active}
+          onRename={async (title) => {
+            if (!active) return;
+            setConversation(await history.rename(active.id, title));
+          }}
+          onPin={async (pinned) => {
+            if (!active) return;
+            setConversation(await history.setPinned(active.id, pinned));
+          }}
+          onDeleteAsk={() => active && askDelete(active)}
+        />
+
+        <div className="relative min-h-0 flex-1">
+          {above.scrolled && (
             <>
-              {messages.map((m) =>
-                m.role === "user" ? (
-                  <p
-                    key={m.id}
-                    className="max-w-[78%] self-end rounded-[2px] bg-bubble px-4 py-3 leading-[1.55] whitespace-pre-wrap text-bubble-ink"
-                  >
-                    {m.content}
-                  </p>
-                ) : (
-                  <div key={m.id} className="flex flex-col gap-4">
-                    <StepsCard steps={m.steps} run={m.run} running={Boolean(m.pending)} />
-                    {m.content && (
-                      <p className="max-w-[78%] self-start rounded-[2px] bg-fill px-4 py-3 leading-[1.55] whitespace-pre-wrap">
-                        {m.content}
-                      </p>
-                    )}
-                    {m.error && <ApiErrorBanner code={m.error.code} message={m.error.message} />}
-                    {m.outfits && <OutfitCompare result={resultFor(m.outfits)} onChange={updateOutfit} />}
-                    {m.ask && (
-                      <div className="flex flex-col gap-2 self-start">
-                        {m.ask.question && m.ask.question !== m.content && <p className="text-[13px] text-muted">{m.ask.question}</p>}
-                        <div className="flex flex-wrap gap-2" role="group" aria-label="답변 선택">
-                          {m.ask.options.map((o) => (
-                            <Chip
-                              key={o.value}
-                              onClick={m.answered || streaming ? undefined : () => answerAsk(m.id, m.ask!, o)}
-                              className={cx(m.answered && "opacity-50")}
-                            >
-                              {o.label}
-                            </Chip>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ),
-              )}
-              {current && !currentShown && <OutfitCompare result={current} onChange={updateOutfit} />}
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-linear-to-b from-surface to-transparent" />
+              <button
+                type="button"
+                onClick={scrollUp}
+                className="absolute top-3 left-1/2 z-20 inline-flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-[2px] border border-line-strong bg-surface px-4 text-[13px] font-semibold whitespace-nowrap shadow-[0_4px_14px_rgba(0,0,0,.08)] hover:bg-fill"
+              >
+                <UpIcon size={16} />
+                이전 메시지{above.count > 0 && <span className="text-muted">{above.count}</span>}
+              </button>
             </>
           )}
-          <div ref={bottomRef} />
+          <div ref={scrollRef} onScroll={measure} className="fm-scroll absolute inset-0 overflow-y-auto" aria-live="polite">
+            <div className="mx-auto flex min-h-full w-full max-w-[900px] flex-col gap-4 px-8 pt-6 pb-5">
+              {notices.map((n, i) => (
+                <Banner key={i} tone="warn" onClose={() => setNotices((list) => list.filter((_, j) => j !== i))}>
+                  {n.message}
+                </Banner>
+              ))}
+              {lowCloset && (
+                <Banner tone="accent">
+                  옷 3벌 이상부터 코디가 정확해져요.{" "}
+                  <ButtonLink href="/closet" variant="subtle" size="sm" className="!h-auto !px-1 !py-0 underline">
+                    옷 등록
+                  </ButtonLink>
+                </Banner>
+              )}
+              {loading ? (
+                <LoadingState />
+              ) : loadError ? (
+                <ErrorState message={loadError} onRetry={() => void load(conversationId ?? undefined)} />
+              ) : messages.length === 0 && !current ? (
+                <div className="m-auto flex max-w-[520px] flex-col items-center gap-3 py-10 text-center">
+                  <h2 className="text-lg font-bold">코디 요청</h2>
+                  <p className="text-sm text-muted">날짜 · 상황 · 원하는 느낌 → 날씨 확인 후 내 옷장에서 3개</p>
+                  <div className="mt-2 flex flex-col items-center gap-2" role="group" aria-label="예시 요청">
+                    {EXAMPLES.map((ex) => (
+                      <Chip key={ex} onClick={() => void send(ex)} disabled={streaming}>
+                        {ex}
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {messages.map((m) =>
+                    m.role === "user" ? (
+                      <p
+                        key={m.id}
+                        data-msg
+                        className="max-w-[78%] self-end rounded-[2px] bg-bubble px-4 py-3 leading-[1.55] whitespace-pre-wrap text-bubble-ink"
+                      >
+                        {m.content}
+                      </p>
+                    ) : (
+                      <div key={m.id} data-msg className="flex flex-col gap-4">
+                        <StepsCard steps={m.steps} run={m.run} running={Boolean(m.pending)} />
+                        {m.content && (
+                          <p className="max-w-[78%] self-start rounded-[2px] bg-fill px-4 py-3 leading-[1.55] whitespace-pre-wrap">
+                            {m.content}
+                          </p>
+                        )}
+                        {m.error && <ApiErrorBanner code={m.error.code} message={m.error.message} />}
+                        {m.outfits && <OutfitCompare result={resultFor(m.outfits)} onChange={updateOutfit} />}
+                        {m.ask && (
+                          <div className="flex flex-col gap-2 self-start">
+                            {m.ask.question && m.ask.question !== m.content && <p className="text-[13px] text-muted">{m.ask.question}</p>}
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="답변 선택">
+                              {m.ask.options.map((o) => (
+                                <Chip
+                                  key={o.value}
+                                  onClick={m.answered || streaming ? undefined : () => answerAsk(m.id, m.ask!, o)}
+                                  className={cx(m.answered && "opacity-50")}
+                                >
+                                  {o.label}
+                                </Chip>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ),
+                  )}
+                  {current && !currentShown && <OutfitCompare result={current} onChange={updateOutfit} />}
+                </>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      <form
-        className={cx(col, "shrink-0")}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send(input);
-        }}
-      >
-        <div className="flex items-end gap-2 border-t border-line pt-4 pb-6">
-          <textarea
-            aria-label="메시지"
-            rows={1}
-            value={input}
-            placeholder={messages.length ? "예: 바지 빼고 다시 짜줘" : "예: 내일 출근룩 단정하게"}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                void send(input);
-              }
-            }}
-            className={cx(inputCls, "field-sizing-content max-h-32 flex-1 resize-none focus:border-ink")}
-          />
-          {/* 사진·링크 첨부 버튼은 P1에서 숨김 (spec 6.3 ②) */}
-          <Button type="submit" disabled={!input.trim() || streaming} loading={streaming}>
-            {!streaming && <SendIcon />}
-            보내기
-          </Button>
-        </div>
-      </form>
+        {/* Right padding keeps 보내기 clear of the floating 피드백 button (bottom-right, 28px in). */}
+        <form
+          className="shrink-0 border-t border-line py-4 pr-40 pl-8"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(input);
+          }}
+        >
+          <div className="mx-auto flex w-full max-w-[836px] items-end gap-2">
+            <textarea
+              aria-label="메시지"
+              rows={1}
+              value={input}
+              placeholder={messages.length ? "예: 바지 빼고 다시 짜줘" : "예: 내일 출근룩 단정하게"}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void send(input);
+                }
+              }}
+              className={cx(inputCls, "field-sizing-content max-h-32 flex-1 resize-none focus:border-ink")}
+            />
+            {/* 사진·링크 첨부 버튼은 P1에서 숨김 (spec 6.3 ②) */}
+            <Button type="submit" disabled={!input.trim() || streaming} loading={streaming}>
+              {!streaming && <SendIcon />}
+              보내기
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <Modal open={Boolean(deleteTarget)} title="대화 삭제" onClose={() => !deleting && setDeleteTarget(null)} width={420}>
+        {deleteTarget && (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <b className="text-[15px] leading-snug">{chatTitle(deleteTarget)}</b>
+              <span className="text-[13px] text-muted">메시지 삭제 · 저장한 코디는 그대로</span>
+            </div>
+            {deleteError && <p className="text-[13px] text-danger">{deleteError}</p>}
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+                취소
+              </Button>
+              <Button variant="danger" onClick={() => void confirmDelete()} loading={deleting}>
+                삭제
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
-  );
-}
-
-function SendIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
   );
 }
