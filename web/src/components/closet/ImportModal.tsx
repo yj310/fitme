@@ -26,7 +26,7 @@ export function ImportModal({
   onClose: () => void;
   onPicked: (file: File, prefill: ImportPrefill, photos: PickedPhotos) => void;
 }) {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initial?.url ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
   const [product, setProduct] = useState<ImportedProduct | null>(initial);
@@ -40,6 +40,7 @@ export function ImportModal({
   if (seen !== initial) {
     setSeen(initial);
     setProduct(initial);
+    if (initial) setUrl(initial.url);
     setPicked([]);
     setOptions({});
     setError(null);
@@ -136,156 +137,201 @@ export function ImportModal({
 
   const blocked = error && ["IMPORT_BLOCKED", "IMPORT_NOTHING"].includes(error.code) && !product;
 
+  // Before a product is read the modal holds only the address row; once it is, photos go left and
+  // the options panel right (Studio White 쇼핑몰 가져오기 · 시안 4 상세 패널형).
   return (
-    <Modal open={open} title="쇼핑몰 주소로 가져오기" onClose={onClose} width={640}>
-      <div className="flex flex-col gap-4">
-        {!product ? (
-          <form
-            noValidate
-            className="flex flex-col gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void read();
-            }}
-          >
-            <label htmlFor="import-url" className="text-[13px] font-medium text-muted">
-              상품 페이지 주소
-            </label>
-            <div className="flex gap-2">
-              <TextInput
-                id="import-url"
-                type="text"
-                inputMode="url"
-                autoComplete="off"
-                placeholder="https://www.29cm.co.kr/products/…"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                className="min-w-0 flex-1"
-              />
-              <Button type="submit" loading={loading} disabled={!url.trim()}>
-                불러오기
-              </Button>
+    <Modal open={open} title="쇼핑몰 주소로 가져오기" onClose={onClose} width={product ? 1040 : 640}>
+      <div className="flex flex-col gap-5">
+        <form
+          noValidate
+          className="flex flex-col gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void read();
+          }}
+        >
+          <label htmlFor="import-url" className="text-[13px] font-semibold text-muted">
+            상품 페이지 주소
+          </label>
+          <div className="flex gap-2">
+            <TextInput
+              id="import-url"
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              placeholder="https://www.29cm.co.kr/products/…"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              className="min-w-0 flex-1"
+            />
+            <Button type="submit" loading={loading} disabled={!url.trim()}>
+              불러오기
+            </Button>
+          </div>
+          {error && !product && (
+            <div className="mt-1.5">
+              <Banner tone={blocked ? "warn" : "danger"}>{error.message}</Banner>
             </div>
-            {error && <Banner tone={blocked ? "warn" : "danger"}>{error.message}</Banner>}
-          </form>
-        ) : (
-          <>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs text-muted">
-                  {product.brand ? `${product.brand} · ` : ""}
-                  {product.host}
-                </p>
-                <p className="font-semibold">{product.title || "상품"}</p>
-              </div>
-              <Button variant="subtle" className="shrink-0" onClick={reset}>
-                다른 주소
-              </Button>
-            </div>
+          )}
+        </form>
 
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-[13px] font-medium">산 옵션의 사진을 골라 주세요</legend>
-              <p className="-mt-1 text-xs text-muted">
-                여러 장 골라도 돼요(최대 {MAX_PICK}장). 색이 다른 사진은 &lsquo;다른 색&rsquo;으로 표시하면 핏 참고로만 써요.
-              </p>
-              <div className="grid grid-cols-4 gap-2">
-                {photos.map((p) => {
-                  const sel = picked.find((x) => x.url === p.url);
-                  const isMain = main?.url === p.url;
-                  return (
-                    <div key={p.url} className="flex flex-col gap-1">
-                      <button
-                        type="button"
-                        aria-pressed={!!sel}
-                        aria-label={p.label || "상품 사진"}
-                        onClick={() => toggle(p.url)}
-                        className={cx(
-                          "relative flex flex-col gap-1 rounded-[10px] border-2 p-1 text-left text-[11.5px]",
-                          sel ? "border-accent" : "border-transparent hover:border-line-strong",
-                        )}
-                      >
-                        <span className="block aspect-square overflow-hidden rounded-[8px] bg-tile">
-                          {/* Shop photos are shown straight from the shop, with no referrer. */}
+        {product ? (
+          <div className="grid items-start gap-7 md:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="flex min-w-0 flex-col gap-4">
+              <div className="flex items-center gap-3.5 border-b border-line pb-4">
+                <span className="h-20 w-16 shrink-0 overflow-hidden bg-tile">
+                  {photos[0] && (
+                    // Shop photos are shown straight from the shop, with no referrer.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photos[0].url} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-muted">
+                    {product.brand ? `${product.brand} · ` : ""}
+                    {product.host}
+                  </p>
+                  <p className="clamp-2 text-[17px] leading-snug font-bold">{product.title || "상품"}</p>
+                </div>
+                <Button variant="subtle" size="sm" onClick={reset}>
+                  다른 주소
+                </Button>
+              </div>
+
+              <section role="group" aria-labelledby="import-photos" className="@container flex min-w-0 flex-col gap-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h3 id="import-photos" className="text-[15px] font-bold">
+                    구매 옵션 사진 선택
+                  </h3>
+                  <span className="text-xs font-semibold text-muted tabular-nums">
+                    {picked.length} / {MAX_PICK}장
+                  </span>
+                </div>
+                <p className="-mt-1.5 text-xs text-muted">여러 장 선택 가능 · &lsquo;다른 색&rsquo; 사진은 핏 참고용</p>
+                <div className="grid grid-cols-3 gap-x-2.5 gap-y-4 @md:grid-cols-4">
+                  {photos.map((p) => {
+                    const sel = picked.find((x) => x.url === p.url);
+                    const isMain = main?.url === p.url;
+                    const full = !sel && picked.length >= MAX_PICK;
+                    return (
+                      <div key={p.url} className="flex min-w-0 flex-col gap-1.5">
+                        <button
+                          type="button"
+                          aria-pressed={!!sel}
+                          aria-label={p.label || "상품 사진"}
+                          aria-disabled={full || undefined}
+                          onClick={() => toggle(p.url)}
+                          className={cx("group relative block aspect-[3/4] overflow-hidden bg-tile", full && "cursor-not-allowed opacity-50")}
+                        >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={p.url} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-cover" />
-                        </span>
+                          <span
+                            aria-hidden
+                            className={cx(
+                              "pointer-events-none absolute inset-0",
+                              sel ? "shadow-[inset_0_0_0_2px_var(--ink)]" : "group-hover:shadow-[inset_0_0_0_1px_var(--ink)]",
+                            )}
+                          />
+                          {sel && (
+                            <span className="absolute top-0 left-0 flex h-[22px] items-center bg-accent px-2 text-[11px] font-bold text-accent-ink">
+                              {isMain ? "대표" : sel.other ? "다른 색" : "같은 색"}
+                            </span>
+                          )}
+                        </button>
+                        {p.label && <span className="clamp-2 text-xs leading-snug text-muted">{p.label}</span>}
                         {sel && (
-                          <span className="absolute left-2 top-2 rounded bg-accent px-1.5 py-px text-[10.5px] font-semibold text-accent-ink">
-                            {isMain ? "대표" : sel.other ? "다른 색" : "같은 색"}
-                          </span>
+                          <div className="flex flex-col gap-1">
+                            <div role="group" aria-label="사진 종류" className="flex gap-1">
+                              <Mini on={sel.role === "product"} onClick={() => change(p.url, { role: "product" })}>
+                                상품
+                              </Mini>
+                              <Mini on={sel.role === "model"} onClick={() => change(p.url, { role: "model" })}>
+                                모델
+                              </Mini>
+                            </div>
+                            {!isMain && (
+                              <div className="flex gap-1">
+                                <Mini on={sel.other} onClick={() => change(p.url, { other: !sel.other })}>
+                                  다른 색
+                                </Mini>
+                                {!sel.other && <Mini onClick={() => makeMain(p.url)}>대표로</Mini>}
+                              </div>
+                            )}
+                          </div>
                         )}
-                        {p.label && <span className="truncate px-0.5">{p.label}</span>}
-                      </button>
-                      {sel && (
-                        <div className="flex flex-wrap items-center gap-1 px-0.5">
-                          <Chip on={sel.role === "product"} onClick={() => change(p.url, { role: "product" })} className="!px-2 !py-0.5 !text-[11px]">
-                            상품
-                          </Chip>
-                          <Chip on={sel.role === "model"} onClick={() => change(p.url, { role: "model" })} className="!px-2 !py-0.5 !text-[11px]">
-                            모델
-                          </Chip>
-                          {!isMain && (
-                            <Chip on={sel.other} onClick={() => change(p.url, { other: !sel.other })} className="!px-2 !py-0.5 !text-[11px]">
-                              다른 색
-                            </Chip>
-                          )}
-                          {!isMain && !sel.other && (
-                            <button type="button" className="text-[11px] text-muted underline" onClick={() => makeMain(p.url)}>
-                              대표로
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            {product.option_groups.map((g) => (
-              <div key={g.name} className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium">
-                  {g.name} <span className="font-normal text-muted">(선택)</span>
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {(g.name === "사이즈" ? sortSizes(g.values) : g.values).map((v) => (
-                    <Chip
-                      key={v}
-                      on={options[g.name] === v}
-                      onClick={() =>
-                        setOptions((o) => {
-                          const next = { ...o };
-                          if (next[g.name] === v) delete next[g.name];
-                          else next[g.name] = v;
-                          return next;
-                        })
-                      }
-                    >
-                      {v}
-                    </Chip>
-                  ))}
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
-            ))}
-
-            {error && <Banner tone="danger">{error.message}</Banner>}
-            <div className="flex items-center justify-end gap-2">
-              <span className="mr-auto text-xs text-muted">
-                {picked.length && !main ? "색이 같은 사진을 한 장 이상 골라 주세요." : "다음 단계에서 AI가 종류·색을 채우고, 확인 후 저장해요."}
-              </span>
-              <Button variant="ghost" onClick={onClose}>
-                취소
-              </Button>
-              <Button onClick={() => void add()} loading={adding} disabled={!main}>
-                {picked.length > 1 ? `사진 ${picked.length}장으로 등록` : "이 옷 등록"}
-              </Button>
+              </section>
             </div>
-          </>
-        )}
 
-        {!product && <BookmarkletHelp highlight={!!blocked} />}
+            <aside
+              aria-label="옵션"
+              className="flex flex-col gap-5 border-t border-line pt-5 md:sticky md:top-0 md:border-t-0 md:border-l md:pt-0 md:pl-7"
+            >
+              {product.option_groups.map((g) => (
+                <div key={g.name} role="group" aria-label={g.name} className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-muted">
+                    {g.name} <span className="font-medium">· 선택</span>
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {(g.name === "사이즈" ? sortSizes(g.values) : g.values).map((v) => (
+                      <Chip
+                        key={v}
+                        on={options[g.name] === v}
+                        onClick={() =>
+                          setOptions((o) => {
+                            const next = { ...o };
+                            if (next[g.name] === v) delete next[g.name];
+                            else next[g.name] = v;
+                            return next;
+                          })
+                        }
+                      >
+                        {v}
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {error && <Banner tone="danger">{error.message}</Banner>}
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <span className={cx("mr-auto w-full text-[13px]", picked.length && !main ? "font-semibold text-warn" : "text-muted")}>
+                  {picked.length && !main ? "같은 색 사진 1장 이상 필요" : "다음 단계에서 AI가 종류·색을 채워요"}
+                </span>
+                <Button variant="subtle" onClick={onClose}>
+                  취소
+                </Button>
+                <Button onClick={() => void add()} loading={adding} disabled={!main}>
+                  {picked.length > 1 ? `사진 ${picked.length}장으로 등록` : "이 옷 등록"}
+                </Button>
+              </div>
+            </aside>
+          </div>
+        ) : (
+          <BookmarkletHelp highlight={!!blocked} />
+        )}
       </div>
     </Modal>
+  );
+}
+
+/** 28px role toggle under a picked shop photo (상품 / 모델, 다른 색, 대표로). */
+function Mini({ on, onClick, children }: { on?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on === undefined ? undefined : on}
+      onClick={onClick}
+      className={cx(
+        "flex h-7 min-w-0 flex-1 items-center justify-center rounded-[2px] border px-1 text-xs font-semibold whitespace-nowrap",
+        on ? "border-ink text-ink" : "border-[#e0e0e0] text-muted hover:border-ink hover:text-ink dark:border-line-strong",
+      )}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -330,12 +376,17 @@ function BookmarkletHelp({ highlight }: { highlight: boolean }) {
   }, []);
 
   return (
-    <section className={cx("flex flex-col gap-2 rounded-[12px] border p-3 text-[13px]", highlight ? "border-warn bg-warn-soft" : "border-line")}>
-      <p className="font-semibold">무신사·쿠팡처럼 주소로 안 열리는 쇼핑몰</p>
+    <section
+      className={cx(
+        "flex flex-col gap-2 border p-4 text-[13px]",
+        highlight ? "border-ink bg-fill" : "border-line",
+      )}
+    >
+      <p className="text-sm font-bold">무신사·쿠팡처럼 주소로 안 열리는 쇼핑몰</p>
       <p className="text-muted">
         아래 버튼을 브라우저 북마크바로 끌어다 놓으세요. 쇼핑몰 상품 페이지에서 그 북마크를 누르면, 보고 있는 페이지의 사진과 옵션을 FITME로 가져와요.
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
         <a
           ref={(el) => {
             if (el && href) el.setAttribute("href", href);
@@ -343,11 +394,11 @@ function BookmarkletHelp({ highlight }: { highlight: boolean }) {
           onClick={(e) => e.preventDefault()}
           draggable
           title="북마크바로 끌어다 놓으세요"
-          className="inline-flex cursor-grab items-center gap-1.5 rounded-[10px] border border-dashed border-accent bg-accent-soft px-3.5 py-2 text-[13px] font-semibold text-accent"
+          className="inline-flex h-9 cursor-grab items-center gap-1.5 rounded-[2px] border border-dashed border-ink bg-surface px-3.5 text-sm font-semibold text-ink"
         >
           ♥ FITME에 담기
         </a>
-        <span className="text-xs text-muted">북마크바가 안 보이면 ⌘/Ctrl + Shift + B · PC 브라우저에서 쓸 수 있어요</span>
+        <span className="text-xs text-muted">북마크바 열기 ⌘/Ctrl + Shift + B · PC 브라우저 전용</span>
       </div>
     </section>
   );

@@ -1,28 +1,57 @@
 "use client";
 
 import { useState } from "react";
+import { cx } from "@/lib/format";
 import { Banner, Button, Spinner } from "../ui";
-import { TagForm } from "./TagForm";
+import { LOW_CONFIDENCE, TagForm } from "./TagForm";
 import type { UploadQueue } from "./useUploadQueue";
 import { photoLabel } from "./photoLabel";
 
-/** Right-side "새 옷 태그 확인 n / N" panel (spec 6.3 ③). */
-export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose?: () => void }) {
+/**
+ * Right-side "새 옷 태그 확인 n / N" panel (spec 6.3 ③; Studio White 옷 등록 안 A).
+ * Borderless and padding-free by default: the closet's 400px review column draws the left hairline,
+ * white background and 24px padding. Pass `framed` where nothing frames it (e.g. onboarding).
+ */
+export function TagReviewPanel({
+  queue,
+  onClose,
+  framed = false,
+  className,
+}: {
+  queue: UploadQueue;
+  onClose?: () => void;
+  /** Draw its own hairline box and padding, for a parent that gives none. */
+  framed?: boolean;
+  className?: string;
+}) {
   const { current, position, total, notice } = queue;
   // '건너뛰기' read as "skip this step" but threw the photo away (feedback #18): removing now asks first.
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const readyCount = queue.pending.filter((e) => e.status === "ready").length;
+  const shell = cx(
+    "@container flex min-w-0 flex-col gap-3.5",
+    framed && "rounded-[2px] border border-line bg-surface p-5",
+    className,
+  );
+
+  const header = (n: number) => (
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="text-[15px] font-bold">새 옷 태그 확인</h2>
+      <span className="text-xs font-semibold text-muted tabular-nums">
+        {n} / {total}
+      </span>
+    </div>
+  );
+  // Two buttons side by side when there is room; stacked in a narrow column so labels never overflow.
+  const pair = "grid grid-cols-1 gap-2.5 @2xs:grid-cols-2";
 
   if (!current) {
     return (
-      <aside className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[13.5px] font-semibold">새 옷 태그 확인</h2>
-          <span className="font-mono text-xs text-muted">
-            {total} / {total}
-          </span>
-        </div>
-        <p className="text-[13px] text-good">✓ 올린 옷을 모두 확인했어요.</p>
+      <aside aria-label="새 옷 태그 확인" className={shell}>
+        {header(total)}
+        <p role="status" className="text-sm font-semibold">
+          ✓ 올린 옷 모두 확인 완료
+        </p>
         {onClose && (
           <Button
             variant="ghost"
@@ -39,64 +68,67 @@ export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose
   }
 
   const busy = current.status === "waiting" || current.status === "processing";
+  const lowCount = current.taggingError
+    ? 0
+    : Object.values(current.confidence).filter((v) => v < LOW_CONFIDENCE).length;
+
   return (
-    <aside aria-label="새 옷 태그 확인" className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[13.5px] font-semibold">새 옷 태그 확인</h2>
-        <span className="font-mono text-xs text-muted">
-          {position} / {total}
-        </span>
-      </div>
+    <aside aria-label="새 옷 태그 확인" className={shell}>
+      {header(position)}
       {notice && <Banner>{notice}</Banner>}
-      <div className="relative aspect-square overflow-hidden rounded-[12px] bg-tile">
+      <div className="relative aspect-square overflow-hidden bg-tile">
         {/* Local preview (object URL) of the photo being reviewed. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={current.previewUrl} alt="올린 옷 사진" className="h-full w-full object-cover" />
         {busy && (
-          <div className="absolute inset-0 grid place-items-center bg-surface/70 text-[13px] text-muted">
+          <div role="status" className="absolute inset-0 grid place-items-center bg-surface/75 text-sm font-semibold">
             <span className="flex items-center gap-2">
-              <Spinner /> {current.status === "waiting" ? "대기 중" : "AI가 태그를 보고 있어요"}
+              <Spinner /> {current.status === "waiting" ? "대기 중" : "AI 태그 확인 중"}
             </span>
           </div>
         )}
       </div>
 
       {current.extras.length > 0 && (
-        <ul className="grid grid-cols-4 gap-1.5" aria-label="함께 올린 사진">
-          {current.extras.map((x) => (
-            <li key={x.previewUrl} className="flex flex-col gap-0.5 text-[10.5px] text-muted">
-              <span className="block aspect-square overflow-hidden rounded-[8px] bg-tile">
+        // Small thumbnails carry no captions; the role rides on alt / title.
+        <ul className="flex flex-wrap gap-1.5" aria-label={`함께 올린 사진 ${current.extras.length}장`}>
+          {current.extras.map((x) => {
+            const label = photoLabel(x.role, x.other_color);
+            return (
+              <li key={x.previewUrl} title={label} className="size-14 overflow-hidden bg-tile">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={x.previewUrl} alt="" className="h-full w-full object-cover" />
-              </span>
-              <span className="truncate">{photoLabel(x.role, x.other_color)}</span>
-            </li>
-          ))}
+                <img src={x.previewUrl} alt={label} className="h-full w-full object-cover" />
+              </li>
+            );
+          })}
         </ul>
       )}
 
       {current.status === "upload_failed" ? (
         <>
           <Banner tone="danger">{current.error}</Banner>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="ghost" onClick={() => queue.skip(current.id)}>
+          <div className={pair}>
+            <Button variant="ghost" className="!px-3" onClick={() => queue.skip(current.id)}>
               이 사진 빼기
             </Button>
-            <Button onClick={() => queue.retryUpload(current.id)}>다시 올리기</Button>
+            <Button className="!px-3" onClick={() => queue.retryUpload(current.id)}>
+              다시 올리기
+            </Button>
           </div>
         </>
       ) : busy ? (
-        <div className="flex flex-col gap-2" aria-hidden>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton h-7" />
+        <div className="flex flex-col gap-3.5" aria-hidden>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex flex-col gap-1.5">
+              <div className="skeleton h-3.5 w-16" />
+              <div className="skeleton h-11" />
+            </div>
           ))}
         </div>
       ) : (
         <>
           {current.taggingError && <Banner>{current.taggingError}</Banner>}
-          {!current.taggingError && Object.values(current.confidence).some((v) => v < 0.6) && (
-            <p className="text-xs text-warn">주황 테두리(확인 필요) 항목을 먼저 확인해 주세요.</p>
-          )}
+          {lowCount > 0 && <p className="text-xs font-bold text-warn">확인 필요 {lowCount}개</p>}
           <TagForm
             compact
             value={current.draft}
@@ -105,14 +137,18 @@ export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose
           />
           {current.error && <Banner tone="danger">{current.error}</Banner>}
           {confirmRemove === current.id ? (
-            <div className="flex flex-col gap-2 rounded-[10px] bg-danger-soft p-3 text-[13px] text-danger">
-              <p>이 사진은 옷장에 넣지 않아요. 뺄까요?</p>
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="ghost" onClick={() => setConfirmRemove(null)}>
+            <div role="group" aria-label="사진 빼기 확인" className="flex flex-col gap-3 border border-line-strong p-4">
+              <div>
+                <p className="text-sm font-bold">이 사진 빼기</p>
+                <p className="text-[13px] text-muted">옷장에 저장하지 않아요.</p>
+              </div>
+              <div className={pair}>
+                <Button variant="ghost" className="!px-3" onClick={() => setConfirmRemove(null)}>
                   취소
                 </Button>
                 <Button
                   variant="danger"
+                  className="!px-3"
                   onClick={() => {
                     queue.skip(current.id);
                     setConfirmRemove(null);
@@ -123,17 +159,28 @@ export function TagReviewPanel({ queue, onClose }: { queue: UploadQueue; onClose
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="ghost" onClick={() => setConfirmRemove(current.id)} disabled={current.status === "saving"}>
+            <div className={pair}>
+              <Button
+                variant="ghost"
+                className="!px-3"
+                onClick={() => setConfirmRemove(current.id)}
+                disabled={current.status === "saving"}
+              >
                 이 사진 빼기
               </Button>
-              <Button onClick={() => void queue.save(current.id)} loading={current.status === "saving"}>
+              <Button className="!px-3" onClick={() => void queue.save(current.id)} loading={current.status === "saving"}>
                 이대로 저장
               </Button>
             </div>
           )}
           {readyCount > 1 && (
-            <Button variant="subtle" onClick={() => void queue.saveAll()} disabled={current.status === "saving"} className="text-xs">
+            <Button
+              variant="subtle"
+              size="sm"
+              onClick={() => void queue.saveAll()}
+              disabled={current.status === "saving"}
+              className="!h-auto min-h-9 py-1.5 !whitespace-normal"
+            >
               확인한 걸로 치고 남은 {readyCount}장 모두 저장
             </Button>
           )}
