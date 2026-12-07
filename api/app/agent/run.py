@@ -13,6 +13,10 @@ from app.config import Settings
 from app.domain import rules
 from app.domain import taxonomy as tx
 
+# Conversation state keys the user sets from the chat list (PATCH /chat/conversations/{cid}).
+# A run started before the change must not write them back, nor replace a title the user chose.
+USER_STATE_KEYS = ("pinned", "custom_title")
+
 TOD_LABEL = {"morning": "아침", "afternoon": "낮", "evening": "저녁", "all": ""}
 
 
@@ -500,7 +504,7 @@ class AgentRun:
             self.result["ask"] = ask
         self.state.update(request=self.request, constraints=self.constraints.to_state(), version=version,
                           current_outfit_ids=[o["id"] for o in saved], title=title)
-        await self.store.update_conversation(self.conversation["id"], {"state": self.state, "title": title})
+        await self.save_state(title=title)
 
     async def respond_ask(self) -> None:
         ask = self.ask or {"question": "조건을 다시 알려 주세요.", "options": []}
@@ -511,7 +515,18 @@ class AgentRun:
         self.result.update(message=ask["question"], ask=out)
         if self.request:
             self.state.update(request=self.request, constraints=self.constraints.to_state())
-            await self.store.update_conversation(self.conversation["id"], {"state": self.state})
+            await self.save_state()
+
+    async def save_state(self, title: str | None = None) -> None:
+        """Write the run's state, keeping what the user changed meanwhile (pin, own title)."""
+        fresh = await self.store.get_conversation(self.conversation["id"]) or {}
+        for k in USER_STATE_KEYS:
+            if k in (fresh.get("state") or {}):
+                self.state[k] = fresh["state"][k]
+        values: dict[str, Any] = {"state": self.state}
+        if title and not self.state.get("custom_title"):
+            values["title"] = title
+        await self.store.update_conversation(self.conversation["id"], values)
 
     async def respond_text(self, text: str) -> None:
         self.emit("message", {"delta": text})

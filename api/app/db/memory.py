@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import copy
+import re
 import uuid
 from datetime import UTC, datetime
+
+from app.db.postgrest import ilike_contains
 
 
 def _now() -> str:
@@ -13,6 +16,28 @@ def _now() -> str:
 
 def _id() -> str:
     return str(uuid.uuid4())
+
+
+def _ilike(value: str | None, flt: str) -> bool:
+    """Evaluate a PostgREST `ilike.<pattern>` filter like Postgres would (`*`→`%`, backslash escapes)."""
+    pattern = flt.removeprefix("ilike.").replace("*", "%")
+    rx, i = "", 0
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "\\" and i + 1 < len(pattern):
+            rx += re.escape(pattern[i + 1])
+            i += 2
+            continue
+        rx += ".*" if c == "%" else "." if c == "_" else re.escape(c)
+        i += 1
+    return re.fullmatch(rx, value or "", re.S | re.I) is not None
+
+
+def _list_row(r: dict) -> dict:
+    """Same shape as SupabaseStore's CHAT_LIST_SELECT."""
+    st = r.get("state") or {}
+    return {"id": r["id"], "title": r.get("title"), "updated_at": r["updated_at"], "pinned": st.get("pinned"),
+            "occasion": (st.get("request") or {}).get("occasion"), "outfit_ids": st.get("current_outfit_ids")}
 
 
 class MemoryDB:
@@ -137,10 +162,35 @@ class MemoryStore:
                       key=lambda r: r["updated_at"], reverse=True)
         return copy.deepcopy(rows[0]) if rows else None
 
-    async def list_conversations(self, kind="chat", limit=30):
-        rows = sorted((r for r in self._mine("conversations") if (r.get("state") or {}).get("kind") == kind),
-                      key=lambda r: r["updated_at"], reverse=True)[:limit]
-        return [{"id": r["id"], "title": r.get("title"), "updated_at": r["updated_at"]} for r in rows]
+    async def list_conversations(self, kind="chat", limit=30, *, q=None, before=None, pinned=None, ids=None):
+        rows = [r for r in self._mine("conversations") if (r.get("state") or {}).get("kind") == kind]
+        if q:
+            rows = [r for r in rows if _ilike(r.get("title"), ilike_contains(q))]
+        if before:
+            rows = [r for r in rows if datetime.fromisoformat(r["updated_at"]) < before]
+        if pinned is not None:
+            rows = [r for r in rows if ((r.get("state") or {}).get("pinned") is True) == pinned]
+        if ids is not None:
+            rows = [r for r in rows if r["id"] in ids]
+        rows = sorted(rows, key=lambda r: r["updated_at"], reverse=True)[:limit]
+        return [copy.deepcopy(_list_row(r)) for r in rows]
+
+    async def count_conversations(self, kind="chat"):
+        return sum(1 for r in self._mine("conversations") if (r.get("state") or {}).get("kind") == kind)
+
+    async def saved_conversation_ids(self):
+        return {r["conversation_id"] for r in self._mine("outfits")
+                if r.get("is_favorite") and r.get("source") == "chat" and r.get("conversation_id")}
+
+    async def delete_conversation(self, cid):
+        if not self._find("conversations", cid):
+            return
+        self.m.t["conversations"] = [r for r in self.m.t["conversations"] if r["id"] != cid]
+        self.m.t["chat_messages"] = [r for r in self.m.t["chat_messages"] if r["conversation_id"] != cid]
+        for table in ("outfits", "agent_runs"):  # on delete set null
+            for r in self.m.t[table]:
+                if r.get("conversation_id") == cid:
+                    r["conversation_id"] = None
 
     async def update_conversation(self, cid, values):
         r = self._find("conversations", cid)

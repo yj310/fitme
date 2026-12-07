@@ -85,3 +85,14 @@ def eq(v: Any) -> str:
 
 def in_(values: list[str]) -> str:
     return "in.(" + ",".join(f'"{v}"' for v in values) + ")"
+
+
+def ilike_contains(text: str) -> str:
+    """PostgREST `ilike` filter value matching `text` anywhere, with the text taken literally.
+
+    PostgREST turns `*` into `%` and has no escape for a literal `*`, so `*` becomes `_` (any one
+    character); callers that need an exact match re-check the rows. `\\`, `%` and `_` are escaped for
+    LIKE. A `,` or `()` only matters inside `or=(...)`/`in.(...)`, which this value is never put in.
+    """
+    s = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_").replace("*", "_")
+    return f"ilike.*{s}*"

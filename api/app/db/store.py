@@ -9,9 +9,13 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from app.db.postgrest import PostgREST, eq, in_
+from app.db.postgrest import PostgREST, eq, ilike_contains, in_
 
 OUTFIT_SELECT = "*,outfit_items(role,clothing_item_id,clothing_items(*))"
+# Chat list rows: only the state fields the list shows (not the whole agent state).
+CHAT_LIST_SELECT = ("id,title,updated_at,pinned:state->pinned,occasion:state->request->>occasion,"
+                    "outfit_ids:state->current_outfit_ids")
+PINNED = '{"pinned":true}'
 
 
 def _hex(b: bytes) -> str:
@@ -102,10 +106,35 @@ class SupabaseStore:
         return await self.db.select_one("conversations", {"user_id": eq(self.user_id), "state->>kind": eq(kind),
                                                           "order": "updated_at.desc"})
 
-    async def list_conversations(self, kind: str = "chat", limit: int = 30) -> list[dict]:
-        return await self.db.select("conversations", {"user_id": eq(self.user_id), "state->>kind": eq(kind),
-                                                      "select": "id,title,updated_at", "order": "updated_at.desc",
-                                                      "limit": str(limit)})
+    async def list_conversations(self, kind: str = "chat", limit: int = 30, *, q: str | None = None,
+                                 before: datetime | None = None, pinned: bool | None = None,
+                                 ids: list[str] | None = None) -> list[dict]:
+        """Newest first. Rows: id, title, updated_at, pinned, occasion, outfit_ids (see CHAT_LIST_SELECT)."""
+        p = {"user_id": eq(self.user_id), "state->>kind": eq(kind), "select": CHAT_LIST_SELECT,
+             "order": "updated_at.desc", "limit": str(limit)}
+        if q:
+            p["title"] = ilike_contains(q)
+        if before:
+            p["updated_at"] = f"lt.{before.isoformat()}"
+        if pinned is not None:  # state is NOT NULL, so `not.cs` also keeps rows without the key
+            p["state"] = f"cs.{PINNED}" if pinned else f"not.cs.{PINNED}"
+        if ids is not None:
+            p["id"] = in_(ids)
+        return await self.db.select("conversations", p)
+
+    async def count_conversations(self, kind: str = "chat") -> int:
+        return await self.db.count("conversations", {"user_id": eq(self.user_id), "state->>kind": eq(kind)})
+
+    async def saved_conversation_ids(self) -> set[str]:
+        """Chats with at least one favourited outfit (one small query over the favourites)."""
+        rows = await self.db.select("outfits", {"user_id": eq(self.user_id), "is_favorite": "eq.true",
+                                                "source": "eq.chat", "conversation_id": "not.is.null",
+                                                "select": "conversation_id", "limit": "2000"})
+        return {r["conversation_id"] for r in rows if r.get("conversation_id")}
+
+    async def delete_conversation(self, cid: str) -> None:
+        # chat_messages cascade; outfits and agent_runs keep their rows (conversation_id set null).
+        await self.db.delete("conversations", {"user_id": eq(self.user_id), "id": eq(cid)})
 
     async def update_conversation(self, cid: str, values: dict) -> None:
         await self.db.update("conversations", {"user_id": eq(self.user_id), "id": eq(cid)}, values)

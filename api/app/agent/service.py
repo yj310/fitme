@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
+from datetime import datetime
 
 from app.agent import core
 from app.agent.graph import GRAPH
@@ -164,16 +165,83 @@ async def latest_chat(ctx: Ctx) -> dict:
     return await _chat_view(ctx, await ctx.store.latest_conversation("chat"))
 
 
-async def list_chats(ctx: Ctx) -> dict:
-    """Past chats, newest first (feedback #15: '새 대화' made the old one look gone)."""
-    return {"conversations": await ctx.store.list_conversations("chat", limit=30)}
+def _chat_summary(row: dict, saved_ids: set[str]) -> dict:
+    """One row of the chat list. `row` is a list row (store CHAT_LIST_SELECT shape)."""
+    ids = row.get("outfit_ids")
+    return {"id": row["id"], "title": row.get("title"), "updated_at": row.get("updated_at"),
+            "pinned": row.get("pinned") is True, "occasion": row.get("occasion") or None,
+            "outfit_count": len(ids) if isinstance(ids, list) else 0, "has_saved": row["id"] in saved_ids}
 
 
-async def open_chat(ctx: Ctx, cid: str) -> dict:
+def _list_row(conv: dict) -> dict:
+    st = conv.get("state") or {}
+    return {"id": conv["id"], "title": conv.get("title"), "updated_at": conv.get("updated_at"),
+            "pinned": st.get("pinned"), "occasion": (st.get("request") or {}).get("occasion"),
+            "outfit_ids": st.get("current_outfit_ids")}
+
+
+async def list_chats(ctx: Ctx, q: str | None = None, before: datetime | None = None, limit: int = 30,
+                     saved: bool = False) -> dict:
+    """Past chats, newest first, `limit` per page (feedback #15; 대화 기록 왼쪽 패널).
+
+    The first page (no `before`) starts with every pinned chat and carries the counts for the
+    '전체' / '저장 있음' chips. `next_before` is the cursor for the next page, None at the end.
+    """
+    q = (q or "").strip() or None
+    saved_ids = await ctx.store.saved_conversation_ids()
+    ids = sorted(saved_ids) if saved else None
+    first = before is None
+    pinned, rows = [], []
+    if ids != []:
+        if first:
+            pinned = await ctx.store.list_conversations("chat", 50, q=q, pinned=True, ids=ids)
+        rows = await ctx.store.list_conversations("chat", limit + 1, q=q, before=before, pinned=False, ids=ids)
+    next_before = rows[limit - 1]["updated_at"] if len(rows) > limit else None
+    rows = rows[:limit]
+    if q:  # the DB pattern turns '*' into a one-character wildcard: keep only literal matches
+        needle = q.casefold()
+        pinned = [r for r in pinned if needle in (r.get("title") or "").casefold()]
+        rows = [r for r in rows if needle in (r.get("title") or "").casefold()]
+    out: dict = {"conversations": [_chat_summary(r, saved_ids) for r in [*pinned, *rows]],
+                 "next_before": next_before}
+    if first:
+        out["total"] = await ctx.store.count_conversations("chat")
+        out["saved_total"] = len(saved_ids)
+    return out
+
+
+async def _own_chat(ctx: Ctx, cid: str) -> dict:
+    """The caller's chat conversation, or 404 (someone else's, a today run, or gone)."""
     conv = await ctx.store.get_conversation(cid)
     if not conv or (conv.get("state") or {}).get("kind", "chat") != "chat":
         raise not_found("대화")
-    return await _chat_view(ctx, conv)
+    return conv
+
+
+async def open_chat(ctx: Ctx, cid: str) -> dict:
+    return await _chat_view(ctx, await _own_chat(ctx, cid))
+
+
+async def update_chat(ctx: Ctx, cid: str, title: str | None, pinned: bool | None) -> dict:
+    """Rename and/or pin. Other state keys stay as they are."""
+    conv = await _own_chat(ctx, cid)
+    state = dict(conv.get("state") or {})
+    values: dict = {}
+    if title is not None:
+        values["title"] = title
+        state["custom_title"] = True  # the agent keeps its hands off this title from now on
+    if pinned is not None:
+        state["pinned"] = pinned
+    values["state"] = state
+    await ctx.store.update_conversation(cid, values)
+    fresh = await ctx.store.get_conversation(cid) or {**conv, **values}
+    return _chat_summary(_list_row(fresh), await ctx.store.saved_conversation_ids())
+
+
+async def delete_chat(ctx: Ctx, cid: str) -> None:
+    """Messages go with it; outfits (saved ones included) stay, unlinked from the chat."""
+    await _own_chat(ctx, cid)
+    await ctx.store.delete_conversation(cid)
 
 
 async def _chat_view(ctx: Ctx, conv: dict | None) -> dict:
@@ -189,7 +257,8 @@ async def _chat_view(ctx: Ctx, conv: dict | None) -> dict:
         last = next((m["payload"]["outfits"] for m in reversed(msgs)
                      if (m.get("payload") or {}).get("outfits")), None) or {}
         current = {**last, "outfits": cards}
-    return {"conversation": {"id": conv["id"], "title": conv.get("title"), "updated_at": conv.get("updated_at")},
+    summary = _chat_summary(_list_row(conv), await ctx.store.saved_conversation_ids())
+    return {"conversation": summary,
             "messages": [{"id": m["id"], "role": m["role"], "content": m["content"], "created_at": m["created_at"],
                           "payload": _strip_urls(m.get("payload"))} for m in msgs],
             "current": current}
