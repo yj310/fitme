@@ -5,7 +5,39 @@ import { cx, seconds } from "@/lib/format";
 import type { Step } from "@/lib/types";
 import { Spinner } from "../ui";
 
-/** Agent execution steps (spec F09): dashed card, 2-column list, collapsible. */
+/** Short noun labels for the agent's tools; unknown tools fall back to their name. */
+const TOOL_LABELS: Record<string, string> = {
+  parse_request: "요청 이해",
+  get_user_profile: "내 정보",
+  get_style_profile: "추구미",
+  save_feedback: "피드백 반영",
+  get_weather: "날씨",
+  search_wardrobe: "옷장 검색",
+  swap_item: "옷 바꾸기",
+  generate_outfits: "코디 짜기",
+  validate_outfit: "코디 확인",
+  score_outfits: "점수 매기기",
+  answer_question: "답변",
+  save_favorite: "코디 저장",
+};
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function CrossIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+/** Agent execution steps (spec F09), Studio White: a compact list on a hairline left rule, collapsible. */
 export function StepsCard({
   steps,
   run,
@@ -18,45 +50,48 @@ export function StepsCard({
   const [open, setOpen] = useState(true);
   if (!steps.length && !running) return null;
   const header = run
-    ? `${run.steps}단계 실행 · ${seconds(run.ms)}`
+    ? `${run.steps}단계 · ${seconds(run.ms)}`
     : running
-      ? `실행 중 · ${steps.length}단계`
-      : `${steps.length}단계 실행`;
+      ? `진행 중 · ${steps.length}단계`
+      : `${steps.length}단계`;
   return (
-    <div className="w-[85%] self-start rounded-[12px] border border-dashed border-line-strong bg-surface px-3.5 py-2.5 text-xs">
+    <div className="flex flex-col gap-1.5 self-start border-l-2 border-line pl-3 text-[13px] text-muted">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 text-left font-semibold text-muted"
+        className="flex items-center gap-1.5 self-start text-left text-xs font-semibold text-muted hover:text-ink"
       >
-        <span className="flex items-center gap-1.5">
-          {running && !run && <Spinner size={12} />}
-          {header}
-        </span>
-        <span aria-hidden>{open ? "접기 ▴" : "펼치기 ▾"}</span>
+        {running && !run && <Spinner size={12} />}
+        <span>{header}</span>
+        <span aria-hidden>{open ? "▴" : "▾"}</span>
+        <span className="sr-only">{open ? "접기" : "펼치기"}</span>
       </button>
       {open && steps.length > 0 && (
-        <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
-          {steps.map((s, i) => (
-            <li key={`${s.tool}-${i}`} className="grid grid-cols-[14px_auto_minmax(0,1fr)] items-baseline gap-1.5">
-              <span
-                className={cx(
-                  "font-bold",
-                  s.status === "done" && "text-good",
-                  s.status === "failed" && "text-danger",
-                  s.status === "running" && "text-muted",
-                )}
-                aria-label={s.status === "done" ? "완료" : s.status === "failed" ? "실패" : "실행 중"}
-              >
-                {s.status === "done" ? "✓" : s.status === "failed" ? "✕" : "…"}
-              </span>
-              <span className="font-mono text-[10.5px] text-accent">{s.tool}</span>
-              <span className="truncate text-ink" title={s.summary}>
-                {s.summary}
-              </span>
-            </li>
-          ))}
+        <ul className="flex flex-col gap-[5px]">
+          {steps.map((s, i) => {
+            const name = TOOL_LABELS[s.tool] ?? s.tool;
+            return (
+              <li key={`${s.tool}-${i}`} className="flex items-start gap-2" title={s.tool}>
+                <span
+                  className={cx(
+                    "mt-[3px] grid size-[15px] shrink-0 place-items-center",
+                    s.status === "done" && "text-ink",
+                    s.status === "failed" && "text-danger",
+                    s.status === "running" && "text-muted",
+                  )}
+                  role="img"
+                  aria-label={s.status === "done" ? "완료" : s.status === "failed" ? "실패" : "진행 중"}
+                >
+                  {s.status === "done" ? <CheckIcon /> : s.status === "failed" ? <CrossIcon /> : <Spinner size={12} />}
+                </span>
+                <span className={cx("min-w-0", s.status === "failed" && "text-danger")}>
+                  {name}
+                  {s.summary && ` · ${s.summary}`}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
