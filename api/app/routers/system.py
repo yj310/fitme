@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from app.deps import services
 from app.errors import ApiError
+from app.services import crypto
 
 router = APIRouter(tags=["system"])
 dev_router = APIRouter(tags=["dev"])
@@ -22,7 +23,9 @@ async def health(request: Request):
     models = None
     if app.settings.is_dev:
         models = {t: "/".join(app.cfg.default_for(t)) for t in ("chat", "tagging", "style")}
-    return {"status": "ok", "app_env": app.settings.app_env, "models": models}
+    # Whether user AI keys can be saved (the server's encryption key is set and readable). No value is shown.
+    ai_keys = crypto.key_status(app.settings.ai_key_encryption_key)
+    return {"status": "ok", "app_env": app.settings.app_env, "models": models, "ai_keys": ai_keys}
 
 
 class DevSessionReq(BaseModel):

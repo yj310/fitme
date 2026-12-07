@@ -13,16 +13,34 @@ from app.errors import ApiError
 _AAD = b"fitme.ai_connections.v1"
 
 
-def _key(raw: str) -> bytes:
-    raw = (raw or "").strip()
-    for decode in (base64.b64decode, bytes.fromhex):
+def _decode(raw: str) -> bytes | None:
+    """32 key bytes from base64 (standard or URL-safe) or hex. Dashboards often keep the quotes or
+    spaces pasted from a .env line, so those are dropped first."""
+    raw = (raw or "").strip().strip("\"'").strip()
+    if not raw:
+        return None
+    for decode in (lambda s: base64.b64decode(s, validate=True), base64.urlsafe_b64decode, bytes.fromhex):
         try:
             k = decode(raw)
-            if len(k) == 32:
-                return k
         except (binascii.Error, ValueError):
             continue
-    raise ApiError("SERVER_MISCONFIGURED", "AI 키 저장 기능이 아직 설정되지 않았어요.", 503)
+        if len(k) == 32:
+            return k
+    return None
+
+
+def key_status(raw: str) -> str:
+    """'ok' / 'missing' / 'invalid' for /health. Never includes the value."""
+    if not (raw or "").strip():
+        return "missing"
+    return "ok" if _decode(raw) else "invalid"
+
+
+def _key(raw: str) -> bytes:
+    k = _decode(raw)
+    if k is None:
+        raise ApiError("SERVER_MISCONFIGURED", "AI 키 저장 기능이 아직 설정되지 않았어요.", 503)
+    return k
 
 
 def encrypt(plaintext: str, key_material: str) -> bytes:
