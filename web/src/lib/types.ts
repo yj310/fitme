@@ -411,6 +411,8 @@ export interface AiConnection {
   status: "active" | "invalid";
   monthly_limit_usd: number | null;
   verified_at: string | null;
+  /** Tasks the API moved onto this key because they were still on the free model (connect only). */
+  switched_tasks?: string[];
 }
 
 export interface AiConnections {

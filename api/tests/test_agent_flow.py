@@ -173,6 +173,18 @@ def test_byok_failure_falls_back_with_notice(h):
     assert h.client.get("/api/v1/ai/task-settings").json()["tasks"][0]["source"] == "free"
 
 
+def test_connecting_a_key_switches_free_tasks_to_it(h):
+    run(h.seed())
+    r = h.client.post("/api/v1/ai/connections/anthropic", json={"api_key": "sk-ant-test-dummy-1234567890"})
+    assert r.status_code == 200 and sorted(r.json()["switched_tasks"]) == ["chat", "style", "tagging"]
+    tasks = {t["task"]: t for t in h.client.get("/api/v1/ai/task-settings").json()["tasks"]}
+    assert all(t["source"] == "byok" and t["provider"] == "anthropic" for t in tasks.values())
+    # a second key leaves tasks that already use a working key alone
+    r = h.client.post("/api/v1/ai/connections/openai", json={"api_key": "sk-test-dummy-0987654321"})
+    assert r.json()["switched_tasks"] == []
+    assert h.client.get("/api/v1/ai/task-settings").json()["tasks"][0]["provider"] == "anthropic"
+
+
 def test_byok_key_never_returned(h):
     run(h.seed())
     key = "sk-test-dummyKEYVALUE123456"

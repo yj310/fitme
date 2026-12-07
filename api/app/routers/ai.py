@@ -70,7 +70,20 @@ async def connect(provider: Provider, body: ConnectReq, ctx: Ctx = Depends(get_c
     row = await ctx.store.upsert_connection(provider, blob, key[-4:], body.monthly_limit_usd,
                                             datetime.now(UTC).isoformat())
     del key
-    return _conn_view(row)
+    # Connecting a key means "use it": tasks still on the free model switch to this provider's default.
+    # Tasks already on another working key are left alone.
+    active = {c["provider"] for c in await ctx.store.list_connections() if c["status"] == "active"}
+    current = {r["task"]: r for r in await ctx.store.get_task_settings()}
+    switched = []
+    for task in ("chat", "tagging", "style"):
+        r = current.get(task)
+        if r and r["provider"] in active and r["provider"] != provider:
+            continue
+        models = (ctx.app.cfg.byok_choices.get(provider) or {}).get(task) or []
+        if models and not (r and r["provider"] == provider):
+            await ctx.store.put_task_setting(task, provider, models[0])
+            switched.append(task)
+    return {**_conn_view(row), "switched_tasks": switched}
 
 
 @router.patch("/ai/connections/{provider}")
