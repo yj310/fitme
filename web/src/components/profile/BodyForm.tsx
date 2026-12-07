@@ -76,20 +76,20 @@ function NumField({
   max: number;
 }) {
   return (
-    <label className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-2 text-[13px]">
-      <span className="text-muted">{label}</span>
-      <span className="flex items-center gap-1.5">
+    <label className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 text-[13px]">
+      <span className="font-semibold text-muted">{label}</span>
+      <span className="flex items-center gap-2">
         <input
           type="number"
           inputMode="numeric"
           min={min}
           max={max}
-          className={cx(inputCls, "w-24")}
+          className={cx(inputCls, "w-28")}
           value={value}
           placeholder="모름"
           onChange={(e) => onChange(e.target.value)}
         />
-        <span className="text-xs text-muted">{unit}</span>
+        <span className="text-[13px] text-muted">{unit}</span>
       </span>
     </label>
   );
@@ -112,16 +112,16 @@ export function BodyForm({
 }) {
   const set = (patch: Partial<BodyDraft>) => onChange({ ...value, ...patch });
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <div className="flex flex-col gap-2.5 rounded-[12px] border border-line bg-surface p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-[13.5px] font-semibold">기본</h3>
-          <span className="text-xs text-muted">30초</span>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-3 rounded-[2px] border border-line bg-surface p-5">
+        <div className="flex items-center justify-between pb-1">
+          <h3 className="text-[15px] font-bold">기본</h3>
+          <span className="text-xs font-semibold text-muted">30초</span>
         </div>
         {gender && (
-          <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-2 text-[13px]">
-            <span className="text-muted">성별</span>
-            <div className="flex gap-1" role="group" aria-label="성별">
+          <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 text-[13px]">
+            <span className="font-semibold text-muted">성별</span>
+            <div className="flex gap-1.5" role="group" aria-label="성별">
               {GENDERS.map((g) => (
                 <Chip key={g.code} on={value.gender === g.code} onClick={() => set({ gender: g.code })}>
                   {g.label}
@@ -131,9 +131,9 @@ export function BodyForm({
           </div>
         )}
         <NumField label="키" value={value.height_cm} onChange={(v) => set({ height_cm: v })} min={100} max={230} />
-        <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-2 text-[13px]">
-          <span className="text-muted">평소 상의</span>
-          <div className="flex gap-1" role="group" aria-label="평소 상의 사이즈">
+        <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 text-[13px]">
+          <span className="font-semibold text-muted">평소 상의</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="평소 상의 사이즈">
             {TOP_SIZES.map((s) => (
               <Chip key={s} on={value.top === s} onClick={() => set({ top: value.top === s ? "" : s })}>
                 {s}
@@ -142,9 +142,9 @@ export function BodyForm({
           </div>
         </div>
         <NumField label="평소 하의 허리" value={value.bottom_waist} onChange={(v) => set({ bottom_waist: v })} unit="인치" min={20} max={50} />
-        <div className="flex flex-col gap-1.5 text-[13px]">
-          <span className="text-muted">체형 특징 (여러 개 선택)</span>
-          <div className="flex flex-wrap gap-1">
+        <div className="flex flex-col gap-2 pt-1 text-[13px]">
+          <span className="font-semibold text-muted">체형 특징 · 여러 개</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="체형 특징">
             {BODY_TRAITS.map((t) => (
               <Chip key={t.code} on={value.body_traits.includes(t.code)} onClick={() => set({ body_traits: toggleIn(value.body_traits, t.code) })}>
                 {t.label}
@@ -153,18 +153,18 @@ export function BodyForm({
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-2.5 rounded-[12px] border border-line bg-surface p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-[13.5px] font-semibold">
+      <div className="flex flex-col gap-3 rounded-[2px] border border-line bg-surface p-5">
+        <div className="flex items-center justify-between pb-1">
+          <h3 className="flex items-center gap-2 text-[15px] font-bold">
             상세 치수 <Badge tone="muted">선택</Badge>
           </h3>
-          <span className="text-xs text-muted">2분</span>
+          <span className="text-xs font-semibold text-muted">2분</span>
         </div>
         <NumField label="어깨너비" value={value.shoulder} onChange={(v) => set({ shoulder: v })} min={25} max={70} />
         <NumField label="가슴둘레" value={value.chest} onChange={(v) => set({ chest: v })} min={50} max={160} />
         <NumField label="허리둘레" value={value.waist} onChange={(v) => set({ waist: v })} min={40} max={160} />
         <NumField label="엉덩이둘레" value={value.hip} onChange={(v) => set({ hip: v })} min={50} max={170} />
-        <p className="rounded-[8px] bg-tile px-2.5 py-1.5 text-xs text-muted">
+        <p className="mt-1 rounded-[2px] bg-fill px-3 py-2 text-xs text-muted">
           줄자가 없다면: 잘 맞는 옷 하나를 바닥에 펴고 재면 더 정확해요
         </p>
       </div>

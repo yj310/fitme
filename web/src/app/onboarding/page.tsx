@@ -178,39 +178,50 @@ function Wizard({ me }: { me: User }) {
   };
 
   const optionalEmpty = step === S.style && pageIsEmpty(STYLE_PAGES[page], style);
-  const counter = (n: number) => `${page + 1} / ${n}`;
+  const counter = (n: number) => `${STEPS[step].label} · ${page + 1} / ${n}`;
+  // Progress over every page of every step, for the bar under the header.
+  const totalPages = STEPS.reduce((n, _, i) => n + pagesOf(i), 0);
+  const pageNo = STEPS.slice(0, step).reduce((n, _, i) => n + pagesOf(i), 0) + page + 1;
+  const footNote = step === S.style && STYLE_PAGES[page] === "style" ? `${style.style_tags.length} / 3 선택` : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <DevBand />
-      <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 sm:px-8">
+      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-5 sm:px-10">
         <Logo />
-        <ol className="flex items-center gap-1.5 whitespace-nowrap text-[13px] sm:gap-2" aria-label="온보딩 단계">
+        <ol className="flex items-center gap-4 whitespace-nowrap text-[13px] sm:gap-5" aria-label="온보딩 단계">
           {STEPS.map((s, i) => (
-            <li key={s.key} className="flex items-center gap-2">
-              <span
-                aria-current={i === step ? "step" : undefined}
-                className={cx(
-                  "flex items-center gap-1.5 rounded-full px-2.5 py-1",
-                  i === step ? "bg-accent text-accent-ink" : i < step ? "bg-accent-soft text-accent" : "text-muted",
-                )}
-              >
-                <span className="font-mono text-xs">{i < step ? "✓" : i + 1}</span>
-                {/* phones: only the current step keeps its name */}
-                <span className={cx(i !== step && "hidden sm:inline")}>{s.label}</span>
-              </span>
-              {i < STEPS.length - 1 && <span aria-hidden className="h-px w-2 bg-line-strong sm:w-4" />}
+            <li
+              key={s.key}
+              aria-current={i === step ? "step" : undefined}
+              // phones: only the current step keeps its name
+              className={cx(
+                "items-center gap-1.5",
+                i === step ? "flex font-bold text-ink" : cx("hidden sm:flex", i < step ? "font-medium text-ink" : "font-medium text-muted"),
+              )}
+            >
+              <span className="tabular-nums">{i < step ? "✓" : i + 1}</span>
+              {s.label}
             </li>
           ))}
         </ol>
-        <span className="hidden w-16 sm:block" />
       </header>
+      <div
+        role="progressbar"
+        aria-label="온보딩 진행"
+        aria-valuemin={1}
+        aria-valuemax={totalPages}
+        aria-valuenow={pageNo}
+        className="h-[3px] shrink-0 bg-line"
+      >
+        <div className="h-full bg-ink transition-[width] duration-300" style={{ width: `${(pageNo / totalPages) * 100}%` }} />
+      </div>
 
-      <main className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-5 px-4 py-6 sm:px-8 sm:py-8">
+      <main className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-6 px-5 py-8 sm:px-10 sm:py-11">
         {step === S.body && BODY_PAGES[page] === "gender" && (
           <section className="flex flex-col gap-6">
-            <Heading step={counter(BODY_PAGES.length)} title="성별을 알려 주세요" sub="핏과 스타일 사진을 내 성별에 맞춰 보여 드려요. AI에는 보내지 않아요." />
-            <div className="mx-auto grid w-full max-w-[560px] grid-cols-2 gap-4">
+            <Heading step={counter(BODY_PAGES.length)} title="성별" sub="핏·스타일 사진을 성별에 맞춰 보여 드려요. AI에는 보내지 않아요." />
+            <div className="grid w-full max-w-[560px] grid-cols-2 gap-x-3.5 gap-y-6">
               {GENDERS.map((g) => (
                 <Tile
                   key={g.code}
@@ -225,14 +236,14 @@ function Wizard({ me }: { me: User }) {
         )}
 
         {step === S.body && BODY_PAGES[page] === "size" && (
-          <section className="flex flex-col gap-5">
+          <section className="flex flex-col gap-6">
             <Heading
               step={counter(BODY_PAGES.length)}
-              title="키와 치수를 알려 주세요"
-              sub="키만 꼭 적어 주세요. 키에 맞는 사진과 핏 추천에 써요. 나머지는 모르면 비워도 되고, 치수는 AI에 보내지 않아요. 몸무게는 받지 않아요."
+              title="키와 치수"
+              sub="키만 필수예요. 키에 맞는 사진과 핏 추천에 써요. 나머지는 비워도 되고, 치수는 AI에 보내지 않아요. 몸무게는 받지 않아요."
             />
-            <div className="grid gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
-              <div className="hidden flex-col items-center gap-2 rounded-[14px] border border-line bg-surface p-4 md:flex">
+            <div className="grid gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
+              <div className="hidden flex-col items-center gap-3 rounded-[2px] border border-line bg-surface p-5 md:flex">
                 <span className="text-[13px] font-semibold">줄자 재는 위치</span>
                 <BodyFigure />
               </div>
@@ -245,7 +256,7 @@ function Wizard({ me }: { me: User }) {
           (styleLoaded ? (
             <>
               {page === 0 && (
-                <p className="rounded-[12px] bg-accent-soft px-4 py-3 text-[13.5px] text-accent">
+                <p className="border-l-2 border-ink bg-fill px-4 py-3 text-[14px] text-tx-2">
                   추구미는 &lsquo;이렇게 입고 싶다&rsquo;는 내 기준이에요. 여기서 고른 핏·스타일·색이 대표 추구미가 되고, 코디를 고를 때 이 기준을 따라요. 내 프로필에서 다른 추구미를 더 만들고 바꿀 수 있어요.
                 </p>
               )}
@@ -256,25 +267,18 @@ function Wizard({ me }: { me: User }) {
           ))}
 
         {step === S.closet && (
-          <section className="flex flex-col gap-5">
+          <section className="flex flex-col gap-6">
             <Heading
-              title="옷 사진을 3장 이상 올려 주세요"
-              sub={`한 번에 ${MAX_FILES}장까지 올릴 수 있어요. AI가 태그를 붙이면 확인하고 저장해 주세요.`}
+              step={STEPS[step].label}
+              title="옷 사진 3장 이상"
+              sub={`한 번에 ${MAX_FILES}장까지 올릴 수 있어요. AI가 붙인 태그를 확인하고 저장해요.`}
             />
-            <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_300px]">
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                  <Button onClick={() => fileRef.current?.click()}>
-                    옷 사진 올리기
-                  </Button>
-                  <span
-                    className={cx(
-                      "text-[13px]",
-                      closetCount >= 3 ? "text-good" : "text-muted",
-                    )}
-                  >
-                    {closetCount >= 3 ? "✓ " : ""}등록한 옷 {closetCount}벌 /
-                    3벌
+            <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button onClick={() => fileRef.current?.click()}>옷 사진 올리기</Button>
+                  <span className={cx("text-[14px] font-semibold", closetCount >= 3 ? "text-good" : "text-muted")}>
+                    {closetCount >= 3 ? "✓ " : ""}등록한 옷 {closetCount} / 3벌
                   </span>
                   <input
                     ref={fileRef}
@@ -283,36 +287,27 @@ function Wizard({ me }: { me: User }) {
                     multiple
                     hidden
                     onChange={(e) => {
-                      if (e.target.files?.length)
-                        queue.addFiles(e.target.files);
+                      if (e.target.files?.length) queue.addFiles(e.target.files);
                       e.target.value = "";
                     }}
                   />
                 </div>
                 {saved.length > 0 ? (
-                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                  <ul className="grid grid-cols-3 gap-x-2.5 gap-y-4 sm:grid-cols-5">
                     {saved.map((i) => (
-                      <li
-                        key={i.id}
-                        className="flex flex-col gap-1 text-[11.5px]"
-                      >
-                        <ItemThumb
-                          src={i.image_url}
-                          alt={i.name}
-                          subcategory={i.subcategory}
-                          color={i.color}
-                        />
-                        <span className="truncate">{i.name}</span>
+                      <li key={i.id} className="flex min-w-0 flex-col gap-2">
+                        <ItemThumb src={i.image_url} alt={i.name} subcategory={i.subcategory} color={i.color} />
+                        <span className="clamp-2 text-[13px] font-medium leading-snug">{i.name}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <div className="grid h-48 place-items-center rounded-[14px] border border-dashed border-line-strong px-4 text-center text-[13px] text-muted">
+                  <div className="grid h-48 place-items-center rounded-[2px] border border-dashed border-line-strong px-4 text-center text-[14px] text-muted">
                     상의·하의·신발을 골고루 올리면 코디가 더 잘 나와요.
                   </div>
                 )}
               </div>
-              {queue.total > 0 && <TagReviewPanel queue={queue} />}
+              {queue.total > 0 && <TagReviewPanel queue={queue} framed />}
             </div>
           </section>
         )}
@@ -320,35 +315,20 @@ function Wizard({ me }: { me: User }) {
         {error && <Banner tone="danger">{error}</Banner>}
       </main>
 
-      <footer className="sticky bottom-0 border-t border-line bg-surface px-4 py-3 sm:px-8">
-        <div className="mx-auto flex max-w-[1040px] items-center justify-between">
-          <Button
-            variant="ghost"
-            onClick={back}
-            disabled={(step === 0 && page === 0) || busy}
-          >
+      <footer className="sticky bottom-0 border-t border-line bg-surface py-4 pr-36 pl-5 sm:pr-40 sm:pl-10">
+        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-3">
+          <Button variant="ghost" onClick={back} disabled={(step === 0 && page === 0) || busy}>
             이전
           </Button>
+          {footNote && <span className="hidden text-xs font-semibold text-muted tabular-nums sm:inline">{footNote}</span>}
           <div className="flex items-center gap-2">
             {step === S.closet && closetCount < 3 && (
-              <Button
-                variant="subtle"
-                onClick={() => void finish("skipped")}
-                disabled={busy}
-              >
+              <Button variant="subtle" onClick={() => void finish("skipped")} disabled={busy}>
                 나중에 하기
               </Button>
             )}
-            <Button
-              onClick={next}
-              loading={busy}
-              disabled={step === S.closet && closetCount < 3}
-            >
-              {step === S.closet
-                ? "완료하고 첫 코디 받기"
-                : optionalEmpty
-                  ? "없어요, 다음"
-                  : "다음"}
+            <Button onClick={next} loading={busy} disabled={step === S.closet && closetCount < 3}>
+              {step === S.closet ? "완료하고 첫 코디 받기" : optionalEmpty ? "건너뛰기" : "다음"}
             </Button>
           </div>
         </div>

@@ -1,13 +1,31 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/AppShell";
 import { onboardingDone, useAuth } from "@/components/providers/AuthProvider";
-import { Banner, Button } from "@/components/ui";
+import { Banner, Button, Spinner } from "@/components/ui";
 import { devSession, errorMessage } from "@/lib/api";
 import { isDev } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase";
+
+// The project's own sample photos (docs/design/screens/img), copied to public/welcome/.
+const MOSAIC = ["beige-trench-coat", "navy-knit", "light-wide-denim", "white-sneakers", "ivory-knit", "black-loafers"];
+
+const FEATURES = [
+  "내 옷 사진을 올리면 AI가 태그를 정리해요",
+  "상황·날씨·추구미에 맞춰 코디 3개를 골라요",
+  "“슬랙스 빼줘” 한마디로 다시 짜요",
+];
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
 
 function KakaoSymbol() {
   return (
@@ -64,49 +82,58 @@ export default function WelcomePage() {
   };
 
   return (
-    <div className="grid min-h-screen bg-bg md:grid-cols-[1.1fr_1fr]">
-      <section className="flex flex-col justify-center gap-5 px-6 py-12 md:px-16">
-        <Logo className="text-lg" />
-        <h1 className="text-[28px] font-bold leading-snug md:text-[36px]">
-          내 옷장으로 오늘 입을 옷을
-          <br />
-          같이 골라드려요
-        </h1>
-        <p className="text-[15px] text-muted">보유한 옷만으로 코디하고, 대화로 고쳐요.</p>
-        <ul className="flex flex-col gap-1.5 text-[13.5px] text-muted">
-          <li>✓ 내 옷 사진을 올리면 AI가 태그를 정리해요</li>
-          <li>✓ 상황·날씨·추구미에 맞춰 코디 3개를 골라요</li>
-          <li>✓ “슬랙스 빼줘” 한마디로 다시 짜요</li>
-        </ul>
-      </section>
-      <section className="flex items-center justify-center px-6 pb-12 md:py-12">
-        <div className="flex w-full max-w-[380px] flex-col gap-4 rounded-[16px] border border-line bg-surface p-6">
-          <h2 className="text-base font-semibold">시작하기</h2>
+    <div className="grid min-h-screen bg-bg md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      {/* Studio White 시작 A: photo mosaic left, sign-in right. Decorative, so the photos have no alt. */}
+      <div aria-hidden className="grid h-[38vh] grid-cols-3 grid-rows-2 gap-[2px] md:sticky md:top-0 md:h-screen">
+        {MOSAIC.map((f) => (
+          <div key={f} className="relative overflow-hidden bg-tile">
+            <Image src={`/welcome/${f}.webp`} alt="" fill sizes="(min-width: 768px) 18vw, 33vw" className="object-cover" />
+          </div>
+        ))}
+      </div>
+
+      <section className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-[72px] lg:py-16">
+        <div className="flex w-full max-w-[440px] flex-col gap-[22px]">
+          <Logo />
+          <h1 className="text-[28px] font-bold leading-[1.25] lg:text-[34px]">
+            내 옷장으로 오늘 입을 옷을
+            <br />
+            같이 골라드려요
+          </h1>
+          <ul className="flex flex-col gap-3 text-[15px]">
+            {FEATURES.map((f) => (
+              <li key={f} className="flex items-start gap-2.5">
+                <CheckIcon />
+                {f}
+              </li>
+            ))}
+          </ul>
           {configError && <Banner tone="danger">{configError}</Banner>}
           {error && <Banner tone="danger">{error}</Banner>}
           <button
             type="button"
             onClick={kakao}
             disabled={busy !== null || Boolean(configError)}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#FEE500] text-[15px] font-semibold text-black/85 disabled:opacity-60"
+            aria-busy={busy === "kakao" || undefined}
+            className="inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-[6px] bg-[#FEE500] text-[16px] font-bold text-black/85 disabled:opacity-60"
           >
-            <KakaoSymbol />
+            {busy === "kakao" ? <Spinner size={18} /> : <KakaoSymbol />}
             카카오로 계속하기
           </button>
           <p className="text-xs leading-relaxed text-muted">
-            옷 사진과 선택 입력한 신체 정보를 코디 추천에만 사용해요. 설정에서 언제든 전부 삭제할 수 있어요.
+            옷 사진과 선택 입력한 신체 정보는 코디 추천에만 사용해요. 설정에서 언제든 전부 삭제할 수 있어요.
             <br />
             기본 무료 AI는 사용량 제한이 있고, 입력 내용이 AI 제공사의 제품 개선에 쓰일 수 있어요.
           </p>
           {isDev && (
-            <div className="flex flex-col gap-2 border-t border-dashed border-line-strong pt-4">
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
               <span className="text-xs font-semibold text-warn">개발 모드 전용</span>
               <div className="grid grid-cols-2 gap-2">
-                <Button variant="ghost" loading={busy === "a"} disabled={busy !== null} onClick={() => devLogin("a")}>
-                  테스트 계정 A로 로그인
+                <Button variant="ghost" size="sm" loading={busy === "a"} disabled={busy !== null} onClick={() => devLogin("a")}>
+                  테스트 계정 A
                 </Button>
-                <Button variant="ghost" loading={busy === "b"} disabled={busy !== null} onClick={() => devLogin("b")}>
-                  테스트 계정 B로 로그인
+                <Button variant="ghost" size="sm" loading={busy === "b"} disabled={busy !== null} onClick={() => devLogin("b")}>
+                  테스트 계정 B
                 </Button>
               </div>
             </div>

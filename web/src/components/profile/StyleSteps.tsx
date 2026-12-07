@@ -167,10 +167,10 @@ export function StylePage({
       <section className="flex flex-col gap-6">
         <Heading
           step={step}
-          title="어떤 핏을 가장 좋아하세요?"
-          sub={`같은 옷을 핏만 다르게 입은 모습이에요 (${person.gender === "female" ? "여성" : "남성"} · 키 ${person.tall ? "큰" : "작은"} 편 기준).`}
+          title="좋아하는 핏"
+          sub={`같은 옷, 다른 핏 · ${person.gender === "female" ? "여성" : "남성"} · 키 ${person.tall ? "큰" : "작은"} 편 기준`}
         />
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 md:grid-cols-4">
           {TOP_FITS.map((f) => (
             <Tile
               key={f.code}
@@ -191,10 +191,10 @@ export function StylePage({
       <section className="flex flex-col gap-6">
         <Heading
           step={step}
-          title="어떤 스타일이 되고 싶나요?"
-          sub={`최대 3개까지 골라 주세요. ${draft.style_tags.length ? `${draft.style_tags.length}개 골랐어요.` : ""}`}
+          title="추구미 스타일"
+          sub={`최대 3개${draft.style_tags.length ? ` · ${draft.style_tags.length}개 선택` : ""}`}
         />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           {STYLE_TAGS.map((t) => (
             <Tile
               key={t.code}
@@ -220,9 +220,9 @@ export function StylePage({
       set({ avoid_colors: toggleIn(draft.avoid_colors, code), preferred_colors: draft.preferred_colors.filter((c) => c !== code) });
     return (
       <section className="flex flex-col gap-6">
-        <Heading step={step} title="좋아하는 색, 피하는 색이 있나요?" sub="좋아하는 색은 코디에 더 자주 넣고, 피하는 색은 빼요. 없으면 그냥 넘어가도 돼요." />
+        <Heading step={step} title="좋아하는 색 · 피하는 색" sub="좋아하는 색은 코디에 더 자주 넣고, 피하는 색은 빼요. 선택 사항이에요." />
         <ColorGrid
-          title={`좋아하는 색 (최대 ${MAX_LIKED_COLORS}개)`}
+          title={`좋아하는 색 · 최대 ${MAX_LIKED_COLORS}개`}
           picked={draft.preferred_colors}
           full={draft.preferred_colors.length >= MAX_LIKED_COLORS}
           onPick={like}
@@ -234,12 +234,12 @@ export function StylePage({
 
   return (
     <section className="flex flex-col gap-6">
-      <Heading step={step} title="입지 않는 옷이 있나요?" sub="고른 옷은 추천에서 빼요. 없으면 그냥 넘어가도 돼요." />
+      <Heading step={step} title="입지 않는 옷" sub="고른 옷은 추천에서 빼요. 선택 사항이에요." />
       {/* clothes only: bags and accessories are optional extras, not something to rule out here */}
       {CATEGORIES.filter((cat) => cat.code !== "bag" && cat.code !== "accessory").map((cat) => (
         <div key={cat.code} className="flex flex-col gap-2">
-          <h2 className="text-[14px] font-semibold text-muted">{cat.label}</h2>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">
+          <h2 className="text-[13px] font-semibold text-muted">{cat.label}</h2>
+          <div className="grid grid-cols-3 gap-x-2.5 gap-y-4 sm:grid-cols-5 lg:grid-cols-8">
             {SUBCATEGORIES[cat.code].map((sub) => (
               <Tile
                 key={sub.code}
@@ -248,7 +248,7 @@ export function StylePage({
                 onClick={() => set({ avoid_subcategories: toggleIn(draft.avoid_subcategories, sub.code) })}
                 label={sub.label}
               >
-                <ClothingIcon subcategory={sub.code} color={TYPICAL_COLOR[sub.code] ?? "white"} size={cat.code === "shoes" ? 84 : 64} />
+                <ClothingIcon subcategory={sub.code} color={TYPICAL_COLOR[sub.code] ?? "white"} size={cat.code === "shoes" ? 76 : 60} />
               </Tile>
             ))}
           </div>
@@ -285,13 +285,17 @@ function ColorGrid({
               disabled={!on && full}
               onClick={() => onPick(c.code)}
               className={cx(
-                "relative flex flex-col items-center gap-1.5 rounded-[14px] border-2 bg-surface px-1 py-2.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-45",
-                on ? (avoid ? "border-danger bg-danger-soft font-semibold text-danger" : "border-accent bg-accent-soft font-semibold") : "border-line hover:border-line-strong",
+                "relative flex flex-col items-center gap-2 rounded-[2px] border bg-surface px-1 pt-3 pb-2.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                on
+                  ? avoid
+                    ? "border-danger font-semibold text-danger shadow-[inset_0_0_0_1px_var(--danger)]"
+                    : "border-ink font-semibold shadow-[inset_0_0_0_1px_var(--ink)]"
+                  : "border-line hover:border-line-strong",
               )}
             >
-              <span aria-hidden className="relative grid h-10 w-10 place-items-center rounded-full border border-line-strong shadow-inner" style={{ background: c.hex }}>
+              <span aria-hidden className="relative grid size-9 place-items-center rounded-full border border-line-strong" style={{ background: c.hex }}>
                 {on && (
-                  <span className={cx("grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold text-white shadow", avoid ? "bg-danger" : "bg-accent")}>
+                  <span className={cx("grid size-5 place-items-center rounded-full text-[11px] font-bold", avoid ? "bg-danger text-white" : "bg-accent text-accent-ink")}>
                     {avoid ? "✕" : "✓"}
                   </span>
                 )}
@@ -340,9 +344,11 @@ function DescribeBox({ draft, onChange }: { draft: StyleDraft; onChange: (d: Sty
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface p-4">
-      <span className="text-[14px] font-semibold">말로 설명해도 돼요 (선택)</span>
-      <span className="text-[13px] text-muted">적으면 AI가 핏·스타일·색을 채워 줘요. 다음 페이지에서 확인하고 고칠 수 있어요.</span>
+    <div className="flex flex-col gap-2 rounded-[2px] border border-line bg-surface p-5">
+      <span className="text-[15px] font-semibold">
+        말로 설명하기 <span className="text-[13px] font-medium text-muted">선택</span>
+      </span>
+      <span className="text-[13px] text-muted">적으면 AI가 핏·스타일·색을 채워요. 다음 페이지에서 확인하고 고칠 수 있어요.</span>
       <div className="flex gap-2">
         <input
           aria-label="추구미 설명"
@@ -355,7 +361,7 @@ function DescribeBox({ draft, onChange }: { draft: StyleDraft; onChange: (d: Sty
           }}
           placeholder="예: 힘 뺀 듯 단정하고, 톤 다운된 색을 좋아해요"
         />
-        <Button variant="subtle" onClick={run} disabled={!text.trim()} loading={busy}>
+        <Button variant="ghost" onClick={run} disabled={!text.trim()} loading={busy}>
           채우기
         </Button>
       </div>
@@ -414,7 +420,7 @@ export function StyleStepper({
       </Field>
       <StylePage page={key} draft={draft} onChange={setDraft} person={person} step={`${page + 1} / ${STYLE_PAGES.length}`} />
       {error && <Banner tone="danger">{error}</Banner>}
-      <div className="sticky bottom-0 -mx-5 -mb-4 flex justify-between border-t border-line bg-surface px-5 py-3">
+      <div className="sticky bottom-0 -mx-6 -mb-5 flex justify-between border-t border-line bg-surface px-6 py-3">
         <Button
           variant="ghost"
           disabled={page === 0 || busy}
@@ -438,9 +444,9 @@ export function StyleStepper({
 export function StyleAttributeChips({ a }: { a: StyleAttributes }) {
   const row = (name: string, values: string[], tone?: "avoid") =>
     values.length > 0 && (
-      <div className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2 text-xs">
-        <span className="pt-0.5 text-muted">{name}</span>
-        <div className="flex flex-wrap gap-1">
+      <div className="grid grid-cols-[48px_minmax(0,1fr)] items-start gap-2 text-[13px]">
+        <span className="pt-2 font-semibold text-muted">{name}</span>
+        <div className="flex flex-wrap gap-1.5">
           {values.map((v) => (
             <Chip key={v}>{tone === "avoid" ? `✕ ${v}` : v}</Chip>
           ))}
@@ -448,7 +454,7 @@ export function StyleAttributeChips({ a }: { a: StyleAttributes }) {
       </div>
     );
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       {row("핏", labels("fit", a.silhouette.top))}
       {row("스타일", labels("style", a.style_tags))}
       {row("색", labels("color", a.preferred_colors))}
@@ -462,15 +468,18 @@ export function StyleAttributeChips({ a }: { a: StyleAttributes }) {
 
 export function Heading({ title, sub, step }: { title: string; sub?: string; step?: string }) {
   return (
-    <div className="flex flex-col gap-1">
-      {step && <span className="font-mono text-[13px] font-semibold text-accent">{step}</span>}
-      <h1 className="text-[24px] font-bold">{title}</h1>
-      {sub && <p className="text-[14px] text-muted">{sub}</p>}
+    <div className="flex flex-col gap-1.5">
+      {step && <span className="text-xs font-semibold text-muted">{step}</span>}
+      <h1 className="text-[24px] font-bold sm:text-[28px]">{title}</h1>
+      {sub && <p className="text-[15px] text-muted">{sub}</p>}
     </div>
   );
 }
 
-/** A big picture card. `avoid` cards mark what the user does NOT want (red ✕ instead of ✓). */
+/**
+ * A picture card (Studio White tile): the picture, then the label with a square check box.
+ * `avoid` cards mark what the user does NOT want (red ✕ instead of ✓).
+ */
 export function Tile({
   on,
   onClick,
@@ -487,7 +496,7 @@ export function Tile({
   desc?: string;
   avoid?: boolean;
   disabled?: boolean;
-  /** Full-bleed picture at the top of the card (photos); `children` is a centered icon instead. */
+  /** Full-bleed picture (photos); `children` is a centered icon on a square grey tile instead. */
   media?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -497,29 +506,30 @@ export function Tile({
       aria-pressed={on}
       disabled={disabled}
       onClick={onClick}
-      className={cx(
-        "relative flex flex-col items-center gap-1.5 overflow-hidden rounded-[16px] border-2 bg-surface text-center transition-colors",
-        // Icon tiles keep their sides narrow so two-word labels ("반팔 티셔츠") stay on one line.
-        media ? "pb-4" : "px-1.5 pb-4 pt-3",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45",
-        on ? (avoid ? "border-danger bg-danger-soft" : "border-accent bg-accent-soft") : "border-line hover:border-line-strong",
-      )}
+      className="group flex min-w-0 flex-col gap-2 text-left focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-40"
     >
-      {on && (
+      <span
+        className={cx(
+          "relative block w-full overflow-hidden bg-tile transition-[filter]",
+          !media && "grid aspect-square place-items-center",
+          on ? cx("outline-2 -outline-offset-2", avoid ? "outline-danger" : "outline-ink") : "group-hover:brightness-95",
+        )}
+      >
+        {media ?? children}
+      </span>
+      <span className="flex items-start justify-between gap-2">
+        <span className={cx("font-semibold leading-snug", media ? "text-[15px]" : "text-[14px]", on && avoid && "text-danger")}>{label}</span>
         <span
           aria-hidden
           className={cx(
-            "absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full text-[13px] font-bold shadow",
-            avoid ? "bg-danger text-white" : "bg-accent text-accent-ink",
+            "mt-px grid size-5 shrink-0 place-items-center border text-[12px] leading-none font-bold",
+            on ? (avoid ? "border-danger bg-danger text-white" : "border-accent bg-accent text-accent-ink") : "border-[#bdbdbd] dark:border-line-strong",
           )}
         >
-          {avoid ? "✕" : "✓"}
+          {on ? (avoid ? "✕" : "✓") : null}
         </span>
-      )}
-      {media && <div className="mb-1.5 w-full">{media}</div>}
-      {children}
-      <span className={cx("text-[15px] font-semibold", media ? "px-2" : "px-0.5", on && avoid && "text-danger")}>{label}</span>
-      {desc && <span className="px-2 text-[12.5px] leading-snug text-muted">{desc}</span>}
+      </span>
+      {desc && <span className="-mt-1 text-[13px] leading-snug text-muted">{desc}</span>}
     </button>
   );
 }
@@ -533,7 +543,7 @@ export function Look({ src, crop }: { src: string; crop?: boolean }) {
       width={600}
       height={800}
       sizes="(min-width: 1024px) 240px, 45vw"
-      className={cx("w-full bg-tile object-cover", crop ? "aspect-square object-[50%_6%]" : "aspect-[3/4]")}
+      className={cx("block w-full bg-tile object-cover", crop ? "aspect-square object-[50%_6%]" : "aspect-[4/5] object-[50%_20%]")}
     />
   );
 }
