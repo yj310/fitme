@@ -247,6 +247,11 @@ export function Modal({
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
+    // A page kept alive in the background (cacheComponents keeps the previous route hidden) must
+    // not leave its modal in the top layer: an open modal dialog makes the new page unclickable.
+    return () => {
+      if (d.open) d.close();
+    };
   }, [open]);
   return (
     <dialog
