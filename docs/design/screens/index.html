@@ -382,6 +382,53 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .stt2.ing{background:#E8EEF9;color:#2B5DB8}.stt2.ok{background:#E4F4EA;color:#1E7A46}
 .ans{background:var(--fill);padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:3px}
 .newd{width:6px;height:6px;border-radius:50%;background:#E5484D;display:inline-block;margin-left:6px;vertical-align:middle}
+
+/* ───── chat history options ───── */
+.hx{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:760px;margin:-32px -40px -48px}
+.hl{border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:20px 16px;background:#fff}
+.hl .top{display:flex;gap:8px}.hl .top .btn{flex:1}
+.srch{position:relative}.srch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}.srch .inp{padding-left:40px}
+.srch kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:600 11px/1 inherit;color:var(--muted);border:1px solid var(--line);padding:4px 6px}
+.hg{font-size:12px;font-weight:700;color:var(--muted);padding:10px 8px 4px}
+.hr2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 8px;font-size:14px;position:relative}
+.hr2 b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.hr2 small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.hr2.on{background:var(--fill)}.hr2.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--ink)}
+.hr2 .ib{width:28px;height:28px;color:var(--muted)}
+.hmenu{position:absolute;right:6px;top:40px;z-index:3;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;min-width:150px}
+.hmenu a{height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px}.hmenu a.del{color:#C62828}.hmenu a+a{border-top:1px solid var(--line)}
+.more{height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.cm{display:flex;flex-direction:column;min-width:0}
+.cbar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;border-bottom:1px solid var(--line)}
+.cbar h1{font-size:18px;display:flex;align-items:center;gap:8px}.cbar h1 svg{width:16px;height:16px;color:var(--muted)}
+.cbar .meta{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px;white-space:nowrap}
+.hsw{position:relative;flex:1;overflow:hidden;height:560px}
+.hsw .in{padding:0 32px 20px;max-width:900px;margin:0 auto}
+.hsw::before{content:"";position:absolute;left:0;right:0;top:0;height:56px;background:linear-gradient(#fff,rgba(255,255,255,0));z-index:2}
+.uppill{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;height:36px;padding:0 16px;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #D6D6D6;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.08);white-space:nowrap}
+.uppill svg{width:16px;height:16px}
+.sbar{position:absolute;right:6px;top:8px;bottom:8px;width:4px;background:var(--fill);z-index:2}.sbar i{position:absolute;left:0;right:0;bottom:0;height:38%;background:#BDBDBD;display:block}
+.stepsc{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);align-self:flex-start;white-space:nowrap}
+.stepsc svg{width:15px;height:15px;color:var(--ink)}
+.cmpw{border-top:1px solid var(--line);padding:16px 32px}.cmpw .cmp{max-width:836px;margin:0 auto}
+.dw{position:absolute;right:0;top:64px;bottom:0;width:440px;background:#fff;border-left:1px solid var(--ink);box-shadow:-24px 0 60px rgba(0,0,0,.14);display:flex;flex-direction:column;z-index:5}
+.dw .h{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line)}
+.dw .b{padding:16px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;flex:1}
+.hc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hc .p2{width:64px;gap:2px}.hc b{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.hc small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.hc.on{background:var(--fill);margin:0 -8px;padding:10px 8px}
+.tabs2{display:flex;gap:24px;border-bottom:1px solid var(--line)}.tabs2 a{height:44px;display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:500}.tabs2 a.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.htbl td .p2{width:56px;gap:2px}.htbl td .p2 .pic{width:auto;height:auto;aspect-ratio:1/1}
+.cbx{display:inline-block;width:18px;height:18px;border:1px solid #BDBDBD;vertical-align:middle}
+.pager{display:flex;gap:4px;justify-content:center}.pager a{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);font-size:14px}.pager a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pal{position:absolute;left:50%;top:110px;transform:translateX(-50%);width:640px;background:#fff;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.25);z-index:6}
+.pal .srch .inp{height:56px;border:0;border-bottom:1px solid var(--line);font-size:17px;padding-left:48px}.pal .srch svg{left:18px;width:20px;height:20px}
+.pal .r{padding:8px}.pal .hr2{padding:10px 12px}
+.pal mark{background:none;color:inherit;box-shadow:inset 0 -2px 0 var(--ink)}
+.pal .foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.hsw .cards3 .btn{width:100%;padding:0 8px}
+.dimbg{position:absolute;inset:64px 0 0 0;background:rgba(0,0,0,.28);z-index:4}
 </style>
 </head>
 <body>
@@ -396,6 +443,13 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 <script>
 {
 const P = {
+  clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4',
+  panel: 'M4 4h16v16H4zM9 4v16',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  pin: 'M12 17v5M8 3h8l-1 6 3 4H6l3-4z',
+  x: 'M6 6l12 12M18 6L6 18',
   chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
   closet: 'M12 7a2 2 0 1 1 2-2M12 7v2l8.5 5.2A1.5 1.5 0 0 1 19.7 17H4.3a1.5 1.5 0 0 1-.8-2.8L12 9',
   sun: 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
@@ -749,8 +803,59 @@ const FB2 = [
     f: () => fbBase(`<div class="fbx">${fbHead('내가 보낸 피드백', 1).replace('<div class="dots" style="margin-top:6px"><i class="on"></i><i class=""></i></div>', '<small>3개 · 새 답변 1</small>')}<div class="b" style="padding-top:4px"><div class="myfb"><div><div class="r1"><b style="font-size:14px">옷 등록 저장 버튼 무반응<span class="newd"></span></b><span class="stt2 ok">반영됨</span></div><span class="cap">오류 신고 · 12월 6일</span><div class="ans"><b>FITME</b><span>고쳐서 오늘 반영했어요. 다시 한번 해 보시고 알려 주세요!</span></div></div><div><div class="r1"><b style="font-size:14px">코디 공유</b><span class="stt2 ing">검토 중</span></div><span class="cap">기능 제안 · 12월 3일</span></div><div><div class="r1"><b style="font-size:14px">추천 정확도 만족</b><span class="stt2">받음</span></div><span class="cap">기타 의견 · 11월 28일</span></div></div></div><div class="f"><button class="btn pri">새 피드백</button></div></div>`) },
 ];
 
+
+/* ───── 대화 기록: 결정 필요 ───── */
+const CH = [
+  ['오늘', '내일 소개팅, 꾸민 티 안 나게', '오후 3:12', '소개팅', 3, 1, 1],
+  ['오늘', '금요일 출근룩 단정하게', '오전 9:40', '출근', 3, 0, 0],
+  ['어제', '주말 등산 갈 때', '오후 8:05', '야외', 2, 1, 2],
+  ['어제', '비 오는 날 출근', '오전 8:12', '출근', 3, 0, 4],
+  ['지난 7일', '친구 결혼식 하객룩', '12월 3일', '모임', 3, 1, 5],
+  ['지난 7일', '면접 코디, 너무 딱딱하지 않게', '12월 2일', '면접', 3, 0, 0],
+  ['지난 7일', '학교 갈 때 편하게', '12월 1일', '학교', 2, 0, 2],
+  ['11월', '연말 모임 따뜻하게', '11월 28일', '모임', 3, 1, 3],
+  ['11월', '첫 데이트 캐주얼', '11월 25일', '데이트', 3, 0, 1],
+  ['11월', '출장 3일 짐 싸기', '11월 21일', '출장', 3, 0, 4],
+];
+const chThumb = (i) => `<div class="p2">${SAVED[i].p.map(([f]) => pic(f)).join('')}</div>`;
+const histList = (opt = {}) => {
+  let g = '';
+  return CH.map(([grp, t, when, occ, n, saved], k) => {
+    const gh = grp !== g ? `<div class="hg">${grp}</div>` : '';
+    g = grp;
+    const right = k === 0 && opt.menu
+      ? `<span class="ib" aria-label="더 보기">${ic('dots')}</span><div class="hmenu"><a>${ic('edit')}이름 바꾸기</a><a>${ic('pin')}고정</a><a class="del">${ic('x')}삭제</a></div>`
+      : `<span class="cap">${when.replace(/^(오전|오후) /, '')}</span>`;
+    return gh + `<div class="hr2 ${k === 0 ? 'on' : ''}"><span><b>${t}</b><small>${occ} · 코디 ${n}${saved ? ' · 저장 ♥' : ''}</small></span>${right}</div>`;
+  }).join('');
+};
+const looks3 = `<div class="cards3">${LOOKS.map((l, i) => `<div class="oc"><div style="display:flex;justify-content:space-between"><span class="rank">${i + 1}</span><b>${l.score}</b></div><div class="p2">${l.p.map(([f]) => pic(f)).join('')}</div><b style="font-size:14px;line-height:1.35">${l.title}</b><button class="btn sec sm">♡ 저장</button></div>`).join('')}</div>`;
+const chatBody = `<div class="msgs" style="padding-top:64px"><div class="bub me">내일 소개팅인데 너무 꾸민 티 안 나게 골라줘</div>
+  <span class="stepsc">${ic('check')}11단계 · 8.8초 <span class="mut">▸ 과정 보기</span></span>
+  <div class="bub ai">자연스럽게 단정한 느낌으로 3개 골랐어요. 1번은 니트로 부드럽게, 2번은 셔츠로 깔끔하게, 3번은 겹쳐 입어 따뜻하게 맞췄어요.</div>
+  ${looks3}<div class="chips"><span class="chip">1번 좋아요</span><span class="chip">좀 더 따뜻하게</span><span class="chip">신발만 바꿔줘</span></div></div>`;
+const scrollWin = `<div class="hsw"><span class="uppill">${ic('up')}이전 메시지 6개</span><span class="sbar"><i></i></span><div class="in">${chatBody}</div></div>`;
+const cmpw = `<div class="cmpw"><div class="cmp"><input class="inp" placeholder="예: 바지 빼고 다시 짜줘"><button class="btn pri">${ic('send')}보내기</button></div></div>`;
+const cbar = (right) => `<div class="cbar"><div style="display:flex;align-items:center;gap:12px;min-width:0"><h1>내일 소개팅, 꾸민 티 안 나게 ${ic('edit')}</h1><span class="meta">12월 7일 · 코디 3</span></div><div class="acts">${right}</div></div>`;
+const chatFrame = (inner) => frame('대화', `<div class="hx" style="grid-template-columns:minmax(0,1fr);position:relative">${inner}</div>`);
+const HIST = [
+  { n: '안 1 · 왼쪽 기록 패널',
+    d: '대화 왼쪽에 기록이 늘 보여요. 맨 위 새 대화 + 검색, 날짜별 묶음(오늘·어제·지난 7일·월별). 항목의 ⋯에서 이름 바꾸기·고정·삭제. 아래로 내리면 이전 기록을 이어서 불러와요. 패널은 접을 수 있어요.',
+    f: () => frame('대화', `<div class="hx"><aside class="hl"><div class="top"><button class="btn pri">${ic('plus')}새 대화</button><button class="btn sec" style="flex:0 0 44px;padding:0" aria-label="패널 접기" title="패널 접기">${ic('panel')}</button></div><div class="srch">${ic('search')}<input class="inp" placeholder="대화 검색"></div><div class="chips"><span class="chip on">전체 <small>48</small></span><span class="chip">저장 있음 <small>12</small></span></div><div style="overflow:hidden;flex:1;margin:0 -8px;max-height:560px">${histList({ menu: true })}</div><div class="more">이전 기록 더 보기</div></aside><div class="cm">${cbar(`<button class="btn sec sm" aria-label="더 보기">${ic('dots')}</button>`)}${scrollWin}${cmpw}</div></div>`) },
+  { n: '안 2 · 오른쪽 기록 서랍',
+    d: '대화는 넓게 쓰고, 위쪽 \'대화 기록\' 버튼을 누르면 오른쪽에서 서랍이 열려요. 대화마다 대표 코디 사진이 있어 찾기 쉬워요. 검색 + 기간·상황 필터, 더 보기로 이어서 불러오기.',
+    f: () => chatFrame(`<div class="cm">${cbar(`<button class="btn sec sm">${ic('clock')}대화 기록 <small class="mut">48</small></button><button class="btn pri sm">${ic('plus')}새 대화</button>`)}${scrollWin}${cmpw}</div><div class="dimbg"></div><div class="dw"><div class="h"><b style="font-size:17px">대화 기록 <span class="mut" style="font-weight:500;font-size:14px">48</span></b><span class="ib" aria-label="닫기">${ic('x')}</span></div><div class="b"><div class="srch">${ic('search')}<input class="inp" placeholder="제목·상황 검색"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select class="sel sm"><option>전체 기간</option></select><select class="sel sm"><option>모든 상황</option></select></div><div style="display:flex;flex-direction:column">${CH.slice(0, 6).map(([, t, when, occ, n, saved, li], k) => `<div class="hc ${k === 0 ? 'on' : ''}">${chThumb(li)}<span><b>${t}</b><small>${when} · ${occ} · 코디 ${n}${saved ? ' · 저장 ♥' : ''}</small></span><span class="ib" aria-label="더 보기">${ic('dots')}</span></div>`).join('')}</div><div class="more">더 보기 · 42개 남음</div></div></div>`) },
+  { n: '안 3 · 기록 목록 화면',
+    d: '대화 탭 아래 \'대화 / 기록\' 탭. 기록은 표로 한눈에: 검색, 기간·상황 필터, 페이지 번호. 여러 개 골라 한 번에 삭제. 줄을 누르면 그 대화로 이동.',
+    f: () => frame('대화', `<div class="tabs2"><a>대화</a><a class="on">기록 <small>48</small></a></div><div class="tool"><div class="l"><div class="srch" style="width:300px">${ic('search')}<input class="inp" placeholder="제목·상황 검색"></div><select class="sel" style="width:150px"><option>최근 30일</option></select><select class="sel" style="width:150px"><option>모든 상황</option></select></div><div class="l"><button class="btn sec sm">선택 삭제</button><button class="btn pri sm">${ic('plus')}새 대화</button></div></div><table class="tbl htbl"><thead><tr><th style="width:40px"><i class="cbx"></i></th><th style="width:80px">코디</th><th>제목</th><th>상황</th><th>코디</th><th>저장</th><th>마지막 대화</th><th></th></tr></thead><tbody>${CH.slice(0, 8).map(([, t, when, occ, n, saved, li]) => `<tr><td><i class="cbx"></i></td><td>${chThumb(li)}</td><td class="n">${t}</td><td>${occ}</td><td>${n}</td><td>${saved ? '♥' : '—'}</td><td class="mut">${when}</td><td><span class="ib" aria-label="더 보기">${ic('dots')}</span></td></tr>`).join('')}</tbody></table><div class="pager"><a class="on">1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>›</a></div>`) },
+  { n: '안 4 · 검색 창 (⌘K)',
+    d: '위쪽에 \'대화 검색\' 칸이 늘 있고, 누르거나 ⌘K를 누르면 가운데에 검색 창이 떠요. 입력하는 대로 제목·내용·상황에서 찾아 바로 열기. ↑↓·Enter로 이동. 고정한 대화는 맨 위.',
+    f: () => chatFrame(`<div class="cm">${cbar(`<div class="srch" style="width:260px">${ic('search')}<input class="inp" style="height:36px;min-height:0" placeholder="대화 검색"><kbd>⌘K</kbd></div><button class="btn pri sm">${ic('plus')}새 대화</button>`)}${scrollWin}${cmpw}</div><div class="dimbg"></div><div class="pal"><div class="srch">${ic('search')}<input class="inp" value="출근"></div><div class="r"><div class="hg">고정</div><div class="hr2 on"><span><b>금요일 <mark>출근</mark>룩 단정하게</b><small>오늘 · 코디 3</small></span><span class="cap">↵ 열기</span></div><div class="hg">결과 2</div><div class="hr2"><span><b>비 오는 날 <mark>출근</mark></b><small>어제 · 코디 3</small></span><span class="cap">12월 6일</span></div><div class="hr2"><span><b>면접 코디, 너무 딱딱하지 않게</b><small>내용: …<mark>출근</mark>할 때도 입을 수 있게…</small></span><span class="cap">12월 2일</span></div></div><div class="foot"><span>↑↓ 이동</span><span>↵ 열기</span><span>esc 닫기</span><span style="margin-left:auto">전체 기록 48</span></div></div>`) },
+];
+
 const PAGES = [
-  { id: 'feedback', name: '피드백 창 2 · 다음 화면', opts: FB2, intro: '창 2 흐름. 위 버튼으로 단계 이동.' },
+  { id: 'history', name: '대화 기록 · 결정 필요', opts: HIST, intro: '대화가 많아져도 찾을 수 있게 4가지로 그렸어요. 공통: 왼쪽 위 제목은 지금 대화 이름(연필로 바꾸기), 위로 더 있으면 흐림 + ‘↑ 이전 메시지’ 버튼, 과정은 접어 두기, 버튼은 테두리로.' },
+  { id: 'feedback', name: '피드백 창 2', done: true, opts: FB2, intro: '확정.' },
   { id: 'saved', name: '저장한 코디', done: true, opts: [SAVEDP[6]], intro: '안 G · 한 줄 스트립으로 확정.' },
   { id: 'feedback-all', name: '피드백 창 1~4 (지난 안)', opts: FEEDBACK, intro: '비교용으로 남겨 둔 지난 시안이에요.' },
   { id: 'chosen', name: '확정안', done: true, opts: CHOSEN, intro: '고른 4개 화면을 모아 봤어요. 메뉴는 위쪽.' },
