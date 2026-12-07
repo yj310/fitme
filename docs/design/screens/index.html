@@ -318,7 +318,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 /* ───────── feedback ───────── */
 .fbfab{position:absolute;right:28px;bottom:28px;height:48px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .pop{position:absolute;right:28px;bottom:92px;width:380px;background:#fff;border:1px solid var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.18);padding:20px;display:flex;flex-direction:column;gap:12px}
-.ta{min-height:96px;width:100%;border:1px solid #DADADA;padding:12px 14px;font-size:15px;resize:none;border-radius:2px}
+.ta{font:inherit;font-size:15px;min-height:96px;width:100%;border:1px solid #DADADA;padding:12px 14px;font-size:15px;resize:none;border-radius:2px}
 .edge{position:absolute;right:0;top:300px;writing-mode:vertical-rl;background:var(--ink);color:#fff;padding:14px 10px;font-weight:700;font-size:14px;letter-spacing:.1em}
 .fbmodal{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:760px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.25);border:1px solid var(--line)}
 .fbgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
@@ -360,6 +360,28 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .shot{aspect-ratio:16/9;background:var(--fill);border:1px solid var(--line);position:relative;overflow:hidden}
 .shotin{position:absolute;inset:0;background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.shotin b{font-size:9px;letter-spacing:.12em}.shotin i{height:1px;background:var(--line)}.shotin>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.shotin .pic{aspect-ratio:3/4}
 .shot .mark{position:absolute;left:38%;top:30%;width:34%;height:34%;border:2px solid #E5484D}
+
+.fbh2{display:flex;align-items:center;gap:10px}.fbh2 .bk{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-left:-8px}
+.fbh2 small{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-weight:600}
+.dots{display:flex;gap:4px}.dots i{width:16px;height:3px;background:var(--line);display:block}.dots i.on{background:var(--ink)}
+.fl{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}.fl span{font-weight:500;color:var(--muted)}
+.fq{display:flex;flex-direction:column;gap:8px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.tog i{width:40px;height:24px;border-radius:12px;background:var(--ink);position:relative;display:block;flex-shrink:0}.tog i::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.tog i.off{background:#D6D6D6}.tog i.off::after{right:auto;left:3px}
+.capt{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.capt .shot{aspect-ratio:4/3}.capt .shotin>div{grid-template-columns:repeat(4,minmax(0,1fr))}.capt .mark{left:30%;top:42%;width:42%;height:40%}
+.donebox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:12px 0 4px}
+.donebox .ok{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
+.donebox .ok svg{stroke:#fff}
+.sumc{background:var(--fill);padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px;text-align:left;width:100%}
+.myfb{display:flex;flex-direction:column}
+.myfb>div{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.myfb .r1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stt2{font-size:11px;font-weight:700;padding:3px 7px;background:var(--fill);color:var(--muted);white-space:nowrap}
+.stt2.ing{background:#E8EEF9;color:#2B5DB8}.stt2.ok{background:#E4F4EA;color:#1E7A46}
+.ans{background:var(--fill);padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.newd{width:6px;height:6px;border-radius:50%;background:#E5484D;display:inline-block;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -708,9 +730,29 @@ FEEDBACK.push(
     f: () => fbBase(`<div class="fbx" style="width:460px"><div class="h"><b>피드백 보내기</b><span class="ib" aria-label="닫기">✕</span></div><div class="b"><div class="shot"><div class="shotin"><b>FITME</b><i></i><div>${SAVED[0].p.concat(SAVED[1].p).slice(0,8).map(([f]) => pic(f)).join('')}</div></div><span class="mark"></span></div><span class="cap">화면을 캡처했어요 · 문제 부분을 끌어서 표시하세요</span><div class="chips"><span class="chip on">오류</span><span class="chip">개선 제안</span><span class="chip">기타</span></div><textarea class="ta" placeholder="무엇이 불편했나요?"></textarea></div><div class="f"><button class="btn gh">캡처 빼기</button><button class="btn pri">보내기</button></div></div>`) },
 );
 
+
+/* ───── 피드백 창 2 흐름 ───── */
+const fbHead = (t, n) => `<div class="h"><div class="fbh2"><span class="bk" aria-label="뒤로">‹</span><div><b>${t}</b><div class="dots" style="margin-top:6px"><i class="on"></i><i class="${n > 1 ? 'on' : ''}"></i></div></div></div><span class="ib" aria-label="닫기">✕</span></div>`;
+const ctx = `<div class="ctxl">${ic('closet')}옷장 화면 · Mac · Chrome 정보가 함께 보내져요</div>`;
+const miniShot = `<div class="shot"><div class="shotin"><b>FITME</b><i></i><div>${SAVED[0].p.concat(SAVED[1].p).slice(0, 8).map(([f]) => pic(f)).join('')}</div></div><span class="mark"></span></div>`;
+const FB2 = [
+  { n: '① 종류 고르기', d: '버튼을 누르면 먼저 무엇을 보낼지 골라요. 한 번 누르면 바로 다음 화면으로 넘어가요.', f: FEEDBACK[1].f },
+  { n: '② 오류가 있어요', d: '어느 화면에서 무엇을 하다가 생겼는지 써요. 화면은 지금 보던 곳으로 미리 골라져 있고, 캡처는 켜고 끌 수 있어요.',
+    f: () => fbBase(`<div class="fbx">${fbHead('오류 알려 주기', 2)}<div class="b"><div class="fq"><span class="fl">어느 화면이었나요?</span><select class="sel"><option>옷장</option></select></div><div class="fq"><span class="fl">무엇을 하다가 그랬나요?</span><textarea class="ta" style="min-height:110px" placeholder="예: 옷 등록에서 저장을 눌렀는데 아무 반응이 없어요"></textarea></div><div class="capt">${miniShot}<div class="tog"><span>지금 화면 캡처 붙이기</span><i></i></div></div>${ctx}</div><div class="f"><button class="btn gh">뒤로</button><button class="btn pri">보내기</button></div></div>`) },
+  { n: '② 이런 기능이 있으면', d: '원하는 기능을 한 줄로, 왜 필요한지는 자유롭게. 얼마나 필요한지 골라 주면 우선순위를 정할 때 써요.',
+    f: () => fbBase(`<div class="fbx">${fbHead('기능 제안하기', 2)}<div class="b"><div class="fq"><span class="fl">어떤 기능이면 좋겠어요?</span><input class="inp" placeholder="예: 코디를 친구에게 보내기"></div><div class="fq"><span class="fl">어떨 때 필요한가요? <span>선택</span></span><textarea class="ta" style="min-height:96px" placeholder="쓰는 상황을 알려 주면 더 잘 만들 수 있어요"></textarea></div><div class="fq"><span class="fl">얼마나 필요해요?</span><div class="chips"><span class="chip">있으면 좋아요</span><span class="chip on">자주 쓸 것 같아요</span><span class="chip">꼭 필요해요</span></div></div></div><div class="f"><button class="btn gh">뒤로</button><button class="btn pri">보내기</button></div></div>`) },
+  { n: '② 그 밖의 이야기', d: '칭찬, 질문, 무엇이든. 입력 칸 하나와 답변을 받을지 고르는 스위치만 있어요.',
+    f: () => fbBase(`<div class="fbx">${fbHead('자유롭게 남기기', 2)}<div class="b"><div class="fq"><span class="fl">하고 싶은 이야기</span><textarea class="ta" style="min-height:150px" placeholder="칭찬도, 질문도 좋아요"></textarea></div><div class="tog"><span>답변 받기 <span class="mut" style="font-size:13px">· 알림으로 알려 드려요</span></span><i></i></div></div><div class="f"><button class="btn gh">뒤로</button><button class="btn pri">보내기</button></div></div>`) },
+  { n: '③ 보낸 뒤', d: '잘 받았다는 확인과 보낸 내용 요약. 답변이 오면 알림으로 알려 주고, 여기서 내가 보낸 피드백으로 갈 수 있어요.',
+    f: () => fbBase(`<div class="fbx"><div class="h"><b>피드백</b><span class="ib" aria-label="닫기">✕</span></div><div class="b"><div class="donebox"><span class="ok">${ic('check')}</span><h3 style="font-size:18px">잘 받았어요, 고마워요</h3><span class="mut" style="font-size:14px">확인하고 답변이 생기면 알려 드릴게요.</span><div class="sumc"><span class="cap">오류 · 옷장 화면 · 캡처 1장</span><span>옷 등록에서 저장을 눌렀는데 아무 반응이 없어요</span></div></div></div><div class="f"><button class="btn sec">내가 보낸 피드백</button><button class="btn pri">닫기</button></div></div>`) },
+  { n: '④ 내가 보낸 피드백', d: '①의 아래쪽 \'내가 보낸 피드백\'이나 알림을 누르면 열려요. 진행 상태와 답변을 한곳에서 봐요.',
+    f: () => fbBase(`<div class="fbx">${fbHead('내가 보낸 피드백', 1).replace('<div class="dots" style="margin-top:6px"><i class="on"></i><i class=""></i></div>', '<small>3개 · 새 답변 1</small>')}<div class="b" style="padding-top:4px"><div class="myfb"><div><div class="r1"><b style="font-size:14px">옷 등록 저장이 안 돼요<span class="newd"></span></b><span class="stt2 ok">반영됨</span></div><span class="cap">오류 · 12월 6일</span><div class="ans"><b>FITME</b><span>고쳐서 오늘 반영했어요. 다시 한번 해 보시고 알려 주세요!</span></div></div><div><div class="r1"><b style="font-size:14px">코디를 친구에게 보내기</b><span class="stt2 ing">검토 중</span></div><span class="cap">기능 제안 · 12월 3일</span></div><div><div class="r1"><b style="font-size:14px">추천이 정말 잘 맞아요</b><span class="stt2">받음</span></div><span class="cap">그 밖의 이야기 · 11월 28일</span></div></div></div><div class="f"><button class="btn pri">새 피드백 쓰기</button></div></div>`) },
+];
+
 const PAGES = [
-  { id: 'saved', name: '저장한 코디 · 결정 필요', opts: SAVEDP, intro: '안 D~G를 새로 그렸어요(A~C도 그대로 있어요).' },
-  { id: 'feedback', name: '피드백 작성 창 · 결정 필요', opts: FEEDBACK, intro: '오른쪽 아래 둥근 버튼(A)은 확정. 눌렀을 때 뜨는 작성 창을 4가지로 그렸어요.' },
+  { id: 'feedback', name: '피드백 창 2 · 다음 화면', opts: FB2, intro: '창 2를 고른 다음 어떻게 이어지는지 순서대로 그렸어요. 위 버튼으로 단계를 넘겨 보세요.' },
+  { id: 'saved', name: '저장한 코디', done: true, opts: [SAVEDP[6]], intro: '안 G · 한 줄 스트립으로 확정.' },
+  { id: 'feedback-all', name: '피드백 창 1~4 (지난 안)', opts: FEEDBACK, intro: '비교용으로 남겨 둔 지난 시안이에요.' },
   { id: 'chosen', name: '확정안', done: true, opts: CHOSEN, intro: '고른 4개 화면을 모아 봤어요. 메뉴는 위쪽.' },
   { id: 'welcome', done: true, name: '시작·로그인', opts: WELCOME, intro: '로그인하지 않은 사람이 처음 보는 화면이에요.' },
   { id: 'onboarding', done: true, name: '온보딩', opts: ONBOARD, intro: '가입 직후 성별·핏·추구미·색·신체 정보를 묻는 5단계예요. 3단계 화면으로 그렸어요.' },
