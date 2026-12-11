@@ -185,6 +185,27 @@ def test_connecting_a_key_switches_free_tasks_to_it(h):
     assert h.client.get("/api/v1/ai/task-settings").json()["tasks"][0]["provider"] == "anthropic"
 
 
+def test_task_model_test_call(h):
+    run(h.seed())
+    h.client.post("/api/v1/ai/connections/anthropic", json={"api_key": "sk-ant-test-dummy-1234567890"})
+    r = h.client.post("/api/v1/ai/task-settings/test",
+                      json={"task": "chat", "provider": "anthropic", "model": "claude-sonnet-5-5"})
+    assert r.status_code == 200 and r.json()["ok"] is True and r.json()["ms"] >= 0
+    # a failing model reports the reason instead of raising
+    from app.llm.base import LLMError
+
+    class Broken(FakeAdapter):
+        async def generate_json(self, **kw):
+            raise LLMError("unavailable", "404", "model: claude-sonnet-5-5")
+    h.adapters["anthropic"] = Broken("anthropic")
+    r = h.client.post("/api/v1/ai/task-settings/test",
+                      json={"task": "chat", "provider": "anthropic", "model": "claude-sonnet-5-5"})
+    assert r.json()["ok"] is False and "model: claude-sonnet-5-5" in r.json()["message"]
+    # a model the key can't use is refused
+    r = h.client.post("/api/v1/ai/task-settings/test", json={"task": "chat", "provider": "openai", "model": "x"})
+    assert r.status_code == 400
+
+
 def test_byok_key_never_returned(h):
     run(h.seed())
     key = "sk-test-dummyKEYVALUE123456"

@@ -288,6 +288,10 @@ export const patchAiConnection = (provider: Provider, monthly_limit_usd: number 
   request<AiConnection>("PATCH", `/ai/connections/${provider}`, { body: { monthly_limit_usd } });
 export const disconnectAi = (provider: Provider) => request<void>("DELETE", `/ai/connections/${provider}`);
 export const getTaskSettings = () => request<{ tasks: TaskSetting[] }>("GET", "/ai/task-settings");
+export const testTaskSetting = (task: string, provider: string, model: string) =>
+  request<{ ok: boolean; label: string; ms?: number; message?: string }>("POST", "/ai/task-settings/test", {
+    body: { task, provider, model },
+  });
 export const putTaskSettings = (tasks: { task: string; provider: string; model: string }[]) =>
   request<{ tasks: TaskSetting[] }>("PUT", "/ai/task-settings", { body: { tasks } });
 export const getAiUsage = (month?: string) => request<AiUsage>("GET", "/ai/usage", { query: { month } });

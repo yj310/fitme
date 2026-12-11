@@ -6,6 +6,7 @@ Responses only ever contain the last 4 characters. The key is never logged.
 
 from __future__ import annotations
 
+import time
 from datetime import UTC, datetime
 from typing import Literal
 
@@ -14,7 +15,8 @@ from pydantic import BaseModel, Field, SecretStr
 
 from app.deps import Ctx, get_ctx, kst_day_start
 from app.errors import ApiError
-from app.llm.router import BYOK_PROVIDERS, PROVIDER_LABEL, TASK_LABEL, month_start
+from app.llm.base import LLMError
+from app.llm.router import BYOK_PROVIDERS, PROVIDER_LABEL, TASK_LABEL, Route, month_start
 from app.services import crypto
 
 router = APIRouter(tags=["ai"])
@@ -138,6 +140,46 @@ async def put_task_settings(body: TaskSettingsReq, ctx: Ctx = Depends(get_ctx)):
             raise ApiError("INVALID_MODEL", "연결된 키로 쓸 수 있는 모델만 고를 수 있어요.", 400)
         await ctx.store.put_task_setting(t.task, t.provider, t.model)
     return await get_task_settings(ctx)
+
+
+# A short real call per task, with the same JSON shape the task uses, so a model or schema problem
+# shows up here rather than in the middle of a chat. Uses the user's key (a few tokens).
+_TEST_PROMPTS = {
+    "chat": "사용자 요청을 JSON으로 정리하세요.\n요청: 내일 출근룩 단정하게",
+    "tagging": "사진 없이 형식 확인용입니다. 흰색 면 셔츠 한 벌의 태그를 JSON으로 알려주세요.",
+    "style": "형식 확인용입니다. '깔끔한 미니멀' 추구미를 JSON으로 정리하세요.",
+}
+
+
+def _task_schema(task: str) -> dict:
+    from app.agent import llm_tasks
+    from app.domain import taxonomy as tx
+    return {"chat": llm_tasks.PARSE_SCHEMA, "tagging": tx.tagging_json_schema(),
+            "style": llm_tasks.STYLE_SCHEMA}[task]
+
+
+@router.post("/ai/task-settings/test")
+async def test_task_setting(body: TaskSetting, ctx: Ctx = Depends(get_ctx)):
+    cfg = ctx.app.cfg
+    if body.provider == "free":
+        route = ctx.llm.free_route(body.task)
+    else:
+        allowed = (cfg.byok_choices.get(body.provider) or {}).get(body.task, [])
+        got = await ctx.store.get_connection_secret(body.provider) if body.model in allowed else None
+        if not got or got[0]["status"] != "active":
+            raise ApiError("INVALID_MODEL", "연결된 키로 쓸 수 있는 모델만 테스트할 수 있어요.", 400)
+        route = Route(body.provider, body.model, crypto.decrypt(got[1], ctx.settings.ai_key_encryption_key), "byok")
+    label = f"{PROVIDER_LABEL.get(route.provider, route.provider)} · {route.model}"
+    started = time.monotonic()
+    try:
+        res = await ctx.llm.factory(route).generate_json(
+            model=route.model, system="Reply with JSON only.", user=_TEST_PROMPTS[body.task],
+            schema=_task_schema(body.task), max_tokens=2000)
+    except LLMError as e:
+        err = ctx.llm._api_error(e, Route(route.provider, route.model, "", "byok"))
+        return {"ok": False, "label": label, "message": err.message}
+    await ctx.llm._record(body.task, route, res)
+    return {"ok": True, "label": label, "ms": int((time.monotonic() - started) * 1000)}
 
 
 @router.get("/ai/usage")

@@ -14,6 +14,7 @@ import {
   getTaskSettings,
   patchAiConnection,
   putTaskSettings,
+  testTaskSetting,
 } from "@/lib/api";
 import { compactNumber, cx, shortDate, usd } from "@/lib/format";
 import type { AiConnection, AiConnections, AiUsage, Provider, TaskSetting } from "@/lib/types";
@@ -333,6 +334,23 @@ function TaskSection({ tasks, onSaved }: { tasks: TaskSetting[]; onSaved: (t: Ta
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
+  // Per-task check: one short real call with the model picked in the row (saved or not).
+  const [tests, setTests] = useState<Record<string, { busy?: boolean; ok?: boolean; text?: string }>>({});
+
+  const runTest = async (task: string) => {
+    const v = sel[task] ?? "free";
+    const [provider, model] = v === "free" ? ["free", ""] : v.split("|");
+    setTests((s) => ({ ...s, [task]: { busy: true } }));
+    try {
+      const r = await testTaskSetting(task, provider, model);
+      setTests((s) => ({
+        ...s,
+        [task]: r.ok ? { ok: true, text: `정상 · ${((r.ms ?? 0) / 1000).toFixed(1)}초` } : { ok: false, text: r.message },
+      }));
+    } catch (e) {
+      setTests((s) => ({ ...s, [task]: { ok: false, text: errorMessage(e) } }));
+    }
+  };
 
   const save = async () => {
     setBusy(true);
@@ -365,29 +383,50 @@ function TaskSection({ tasks, onSaved }: { tasks: TaskSetting[]; onSaved: (t: Ta
             <th className={th}>작업</th>
             <th className={th}>사용 모델</th>
             <th className={th}>키</th>
+            <th className={th}>연결 테스트</th>
           </tr>
         </thead>
         <tbody>
           {tasks.map((t) => (
             <tr key={t.task}>
-              <td className={cx(td, "font-semibold")}>{t.label}</td>
+              <td className={cx(td, "font-semibold whitespace-nowrap")}>{t.label}</td>
               <td className={td}>
                 <Select
                   ariaLabel={`${t.label} 모델`}
                   value={sel[t.task] ?? "free"}
                   onChange={(v) => {
                     setSel((s) => ({ ...s, [t.task]: v }));
+                    setTests((s) => ({ ...s, [t.task]: {} }));
                     setOk(false);
                   }}
                   options={[
                     { code: "free", label: "기본 무료 AI" },
                     ...t.choices.map((c) => ({ code: `${c.provider}|${c.model}`, label: c.label })),
                   ]}
-                  className="!h-9 !w-auto min-w-[220px] max-w-full !pl-3 !text-sm"
+                  className="!h-9 !w-auto min-w-[200px] max-w-full !pl-3 !text-sm"
                 />
               </td>
               <td className={cx(td, "whitespace-nowrap", sel[t.task] === "free" ? "text-muted" : "font-semibold")}>
                 {sel[t.task] === "free" ? "기본 무료" : "내 키"}
+              </td>
+              <td className={td}>
+                <div className="flex flex-col items-start gap-1">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    loading={tests[t.task]?.busy}
+                    onClick={() => void runTest(t.task)}
+                    aria-label={`${t.label} 연결 테스트`}
+                  >
+                    테스트
+                  </Button>
+                  {tests[t.task]?.text && (
+                    <span role="status" className={cx("max-w-[260px] text-[13px] font-semibold", tests[t.task]?.ok ? "text-good" : "text-danger")}>
+                      {tests[t.task]?.ok ? "✓ " : "✕ "}
+                      {tests[t.task]?.text}
+                    </span>
+                  )}
+                </div>
               </td>
             </tr>
           ))}
