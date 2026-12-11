@@ -62,14 +62,21 @@ class OpenAICompatAdapter:
                          usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
 
     async def ping(self, model: str) -> None:
+        if self.provider == "openai":
+            # Key check only: listing models needs no model ID, so a renamed or retired model can't fail it.
+            await self._send("GET", "/models", None)
+            return
         body = {"model": model, "messages": [{"role": "user", "content": "ping"}]}
         body["max_completion_tokens" if self.provider == "openai" else "max_tokens"] = 8
         await self._post(body)
 
     async def _post(self, body: dict) -> dict:
+        return await self._send("POST", "/chat/completions", body)
+
+    async def _send(self, method: str, path: str, body: dict | None) -> dict:
         try:
-            r = await self.http.post(f"{self.base}/chat/completions", json=body,
-                                     headers={"Authorization": f"Bearer {self.key}"}, timeout=self.timeout)
+            r = await self.http.request(method, f"{self.base}{path}", json=body,
+                                        headers={"Authorization": f"Bearer {self.key}"}, timeout=self.timeout)
         except httpx.TimeoutException as e:
             raise LLMError("unavailable", "timeout") from e
         except httpx.HTTPError as e:

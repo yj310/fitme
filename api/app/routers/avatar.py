@@ -23,7 +23,7 @@ from app.services import crypto, imagegen
 router = APIRouter(tags=["avatar"])
 
 # Image models per provider (checked against the Gemini model list on 2026-12-11).
-IMAGE_MODELS = {"gemini": "gemini-3-pro-image", "openai": "gpt-image-1.5"}
+IMAGE_MODELS = {"gemini": "gemini-3-pro-image", "openai": "gpt-image-2.6-sunburst"}
 IMAGE_PROVIDERS = ("gemini", "openai")
 
 SETTING = ("Photorealistic full-body fashion photo in 3:4 portrait. One person standing facing the camera, "
