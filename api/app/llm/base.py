@@ -89,7 +89,8 @@ def strict_schema(schema: dict) -> dict:
     def walk(node: Any) -> Any:
         if isinstance(node, dict):
             out = {k: walk(v) for k, v in node.items() if k not in drop}
-            if out.get("type") == "object":
+            t = out.get("type")
+            if t == "object" or (isinstance(t, list) and "object" in t):  # nullable objects too
                 out["additionalProperties"] = False
                 props = out.get("properties", {})
                 out["required"] = list(props)  # strict modes need every property listed
@@ -104,7 +105,27 @@ def strict_schema(schema: dict) -> dict:
             return [walk(v) for v in node]
         return node
 
-    return walk(schema)
+    def nullable_enums(node: Any) -> Any:
+        # Claude's structured outputs reject an enum under a type list ("Enum value 'morning' does not
+        # match declared type ['string', 'null']"): spell it as "one of these, or null".
+        if isinstance(node, list):
+            return [nullable_enums(v) for v in node]
+        if not isinstance(node, dict):
+            return node
+        node = {k: nullable_enums(v) for k, v in node.items()}
+        t = node.get("type")
+        if "enum" in node and isinstance(t, list) and "null" in t:
+            rest = {k: v for k, v in node.items() if k not in ("type", "enum", "description")}
+            kinds = [x for x in t if x != "null"]
+            values = [v for v in node["enum"] if v is not None]
+            out = {"anyOf": [{"type": kinds[0] if len(kinds) == 1 else kinds, "enum": values}, {"type": "null"}],
+                   **rest}
+            if "description" in node:
+                out["description"] = node["description"]
+            return out
+        return node
+
+    return nullable_enums(walk(schema))
 
 
 def schema_hint(schema: dict) -> str:
