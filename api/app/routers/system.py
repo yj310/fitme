@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Literal
 
 from fastapi import APIRouter, Request
@@ -25,7 +26,10 @@ async def health(request: Request):
         models = {t: "/".join(app.cfg.default_for(t)) for t in ("chat", "tagging", "style")}
     # Whether user AI keys can be saved (the server's encryption key is set and readable). No value is shown.
     ai_keys = crypto.key_status(app.settings.ai_key_encryption_key)
-    return {"status": "ok", "app_env": app.settings.app_env, "models": models, "ai_keys": ai_keys}
+    # Which commit is running (Render sets RENDER_GIT_COMMIT): shows whether a deploy went out.
+    version = os.environ.get("RENDER_GIT_COMMIT", "")[:7] or None
+    return {"status": "ok", "app_env": app.settings.app_env, "models": models, "ai_keys": ai_keys,
+            "version": version}
 
 
 class DevSessionReq(BaseModel):

@@ -12,6 +12,17 @@ from app.llm.base import LLMError, LLMResult, parse_json_text, strict_schema
 log = logging.getLogger("fitme.llm")
 
 
+def _reason(e: Exception) -> str:
+    """'model: claude-x not found' out of the SDK's error body, short and single-line."""
+    body = getattr(e, "body", None)
+    msg = ""
+    if isinstance(body, dict):
+        err = body.get("error")
+        msg = err.get("message", "") if isinstance(err, dict) else ""
+    msg = msg or str(getattr(e, "message", ""))
+    return " ".join(msg.split())[:160]
+
+
 class AnthropicAdapter:
     provider = "anthropic"
 
@@ -45,16 +56,17 @@ class AnthropicAdapter:
             msg = str(getattr(e, "message", "")).lower()
             # The API's own reason (schema, parameter, model) — never the prompt or the key.
             log.warning("anthropic 400 on %s: %s", model, msg[:300])
-            raise LLMError("quota" if "credit" in msg or "billing" in msg else "bad_request", "400") from e
+            raise LLMError("quota" if "credit" in msg or "billing" in msg else "bad_request", "400",
+                           _reason(e)) from e
         except anthropic.APIStatusError as e:
             log.warning("anthropic %s on %s: %s", e.status_code, model, str(getattr(e, "message", ""))[:200])
-            raise LLMError("unavailable", str(e.status_code)) from e
+            raise LLMError("unavailable", str(e.status_code), _reason(e)) from e
         except anthropic.APITimeoutError as e:
             log.warning("anthropic timeout on %s", model)
-            raise LLMError("unavailable", "timeout") from e
+            raise LLMError("unavailable", "timeout", "응답 시간 초과") from e
         except anthropic.APIConnectionError as e:
             log.warning("anthropic connection error on %s: %s", model, type(e.__cause__).__name__)
-            raise LLMError("unavailable", "connection") from e
+            raise LLMError("unavailable", "connection", "연결 실패") from e
 
         if resp.stop_reason == "refusal":
             raise LLMError("bad_output", "refusal")

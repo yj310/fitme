@@ -176,15 +176,18 @@ class LLMService:
                     route = Route(fb[0], fb[1], self.s.gemini_api_key, "free")
                     parse_retried = False
                     continue
-                raise self._api_error(e) from e
+                raise self._api_error(e, route) from e
 
     @staticmethod
-    def _api_error(e: LLMError) -> ApiError:
+    def _api_error(e: LLMError, route: Route | None = None) -> ApiError:
+        # With the user's own key, say what the provider said: it is about their key or account.
+        why = f" ({PROVIDER_LABEL.get(route.provider, route.provider)}: {e.reason})" \
+            if route is not None and route.source == "byok" and e.reason else ""
         if e.kind in ("rate_limit", "quota"):
             return ApiError("AI_RATE_LIMITED", "AI 요청이 몰려 있어요. 잠시 후 다시 시도해 주세요.", 429)
         if e.kind == "bad_output":
             return ApiError("AI_BAD_OUTPUT", "AI 응답을 이해하지 못했어요. 다시 시도해 주세요.", 502)
-        return ApiError("AI_UNAVAILABLE", "AI에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.", 503)
+        return ApiError("AI_UNAVAILABLE", f"AI에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.{why}", 503)
 
     async def _record(self, task: str, route: Route, res: LLMResult) -> None:
         cost = 0.0 if route.is_free else self.pricing.cost(route.provider, route.model, res.input_tokens,

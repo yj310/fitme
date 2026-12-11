@@ -15,10 +15,13 @@ from typing import Any, Protocol
 class LLMError(Exception):
     """kind: auth | rate_limit | quota | bad_output | unavailable | bad_request"""
 
-    def __init__(self, kind: str, detail: str = ""):
+    def __init__(self, kind: str, detail: str = "", reason: str = ""):
         super().__init__(f"{kind}: {detail}")
         self.kind = kind
         self.detail = detail
+        # The provider's own short explanation (e.g. "model not found"). Shown only to the owner of
+        # a connected key; never contains the key or the prompt.
+        self.reason = reason
 
 
 @dataclass
