@@ -69,6 +69,19 @@ class Storage:
             raise ApiError("IMAGE_NOT_FOUND", "사진을 찾을 수 없어요. 다시 올려 주세요.", 404)
         return r.content, r.headers.get("content-type", "image/webp")
 
+    async def upload(self, data: bytes, content_type: str = "image/webp") -> str:
+        """Server-side upload into the user's own folder (generated images). Returns the path."""
+        path = self.new_path(content_type)
+        try:
+            r = await self.http.post(f"{self.base}/object/{self.bucket}/{path}", content=data, timeout=30.0,
+                                     headers={**self.headers, "Content-Type": content_type, "x-upsert": "false"})
+        except httpx.HTTPError as e:
+            raise ApiError("STORAGE_UNAVAILABLE", "사진 저장소에 연결하지 못했어요.", 503) from e
+        if r.status_code >= 400:
+            log.warning("storage upload error %s", r.status_code)
+            raise ApiError("STORAGE_ERROR", "사진 저장소 요청이 실패했어요.", 502)
+        return path
+
     async def remove(self, paths: list[str]) -> None:
         paths = [p for p in paths if p]
         if not paths:

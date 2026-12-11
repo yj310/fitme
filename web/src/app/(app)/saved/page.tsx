@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AccessoryLine, FavoriteButton, OutfitPieces } from "@/components/OutfitCards";
+import { TryOnButton } from "@/components/TryOn";
 import { ButtonLink, Chip, EmptyState, ErrorState, PageHeader, Select, pageCls } from "@/components/ui";
 import { errorMessage, listOutfits } from "@/lib/api";
 import { shortDate } from "@/lib/format";
@@ -131,7 +132,10 @@ export default function SavedPage() {
                   {o.reasons[0] && <p className="text-sm text-muted">{o.reasons[0]}</p>}
                   <AccessoryLine outfit={o} />
                 </div>
-                <FavoriteButton outfit={o} onChange={onChange} kind="icon" />
+                <div className="flex items-center gap-2">
+                  <TryOnButton outfit={o} />
+                  <FavoriteButton outfit={o} onChange={onChange} kind="icon" />
+                </div>
               </li>
             );
           })}

@@ -47,7 +47,7 @@ class MemoryDB:
         self.t: dict[str, list[dict]] = {k: [] for k in (
             "users", "clothing_items", "style_profiles", "conversations", "chat_messages", "agent_runs",
             "outfits", "outfit_items", "feedback", "ai_connections", "ai_task_settings", "ai_usage",
-            "board_posts", "board_comments")}
+            "board_posts", "board_comments", "avatars")}
         self.seq = 0  # bigint ids (board)
         self.secrets: dict[tuple[str, str], bytes] = {}
 
@@ -339,6 +339,27 @@ class MemoryStore:
     async def delete_task_setting(self, task):
         self.m.t["ai_task_settings"] = [r for r in self.m.t["ai_task_settings"]
                                         if not (r["user_id"] == self.user_id and r["task"] == task)]
+
+    async def list_avatars(self, kind, outfit_id=None, limit=30):
+        rows = [r for r in self._mine("avatars") if r["kind"] == kind and (not outfit_id or r.get("outfit_id") == outfit_id)]
+        return copy.deepcopy(sorted(rows, key=lambda r: r["created_at"], reverse=True)[:limit])
+
+    async def get_avatar(self, aid):
+        return copy.deepcopy(self._find("avatars", aid))
+
+    async def current_avatar(self):
+        return copy.deepcopy(next((r for r in self._mine("avatars") if r["kind"] == "avatar" and r.get("is_current")),
+                                  None))
+
+    async def insert_avatar(self, row):
+        return self._ins("avatars", {"is_current": False, "parent_id": None, "outfit_id": None, "prompt": None, **row})
+
+    async def set_current_avatar(self, aid):
+        for r in self._mine("avatars"):
+            r["is_current"] = r["id"] == aid
+
+    async def delete_avatar(self, aid):
+        self.m.t["avatars"] = [r for r in self.m.t["avatars"] if not (r["id"] == aid and r["user_id"] == self.user_id)]
 
     async def insert_usage(self, row):
         self._ins("ai_usage", row)

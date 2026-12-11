@@ -6,6 +6,8 @@ import type {
   AiConnection,
   AiConnections,
   AiUsage,
+  AvatarImage,
+  AvatarState,
   BoardKind,
   BoardPost,
   BoardStatus,
@@ -295,3 +297,15 @@ export const testTaskSetting = (task: string, provider: string, model: string) =
 export const putTaskSettings = (tasks: { task: string; provider: string; model: string }[]) =>
   request<{ tasks: TaskSetting[] }>("PUT", "/ai/task-settings", { body: { tasks } });
 export const getAiUsage = (month?: string) => request<AiUsage>("GET", "/ai/usage", { query: { month } });
+
+// ── 내 아바타 · 입어 보기 (made with the user's own Gemini/OpenAI key) ──
+export const getAvatar = () => request<AvatarState>("GET", "/avatar");
+export const createAvatar = (body: { mode: "photo" | "body"; photo_path?: string; note?: string }) =>
+  request<AvatarImage>("POST", "/avatar", { body });
+export const editAvatar = (from_id: string, message: string) =>
+  request<AvatarImage>("POST", "/avatar/edit", { body: { from_id, message } });
+export const setCurrentAvatar = (id: string) => request<void>("POST", `/avatar/${id}/current`);
+export const deleteAvatarImage = (id: string) => request<void>("DELETE", `/avatar/${id}`);
+export const getTryons = (outfitId: string) =>
+  request<{ tryons: AvatarImage[] }>("GET", `/outfits/${outfitId}/tryon`);
+export const makeTryon = (outfitId: string) => request<AvatarImage>("POST", `/outfits/${outfitId}/tryon`);

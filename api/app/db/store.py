@@ -274,6 +274,30 @@ class SupabaseStore:
     async def delete_task_setting(self, task: str) -> None:
         await self.db.delete("ai_task_settings", {"user_id": eq(self.user_id), "task": eq(task)})
 
+    # ── avatars (내 아바타, 입어 보기) ──
+    async def list_avatars(self, kind: str, outfit_id: str | None = None, limit: int = 30) -> list[dict]:
+        p = {"user_id": eq(self.user_id), "kind": eq(kind), "order": "created_at.desc", "limit": str(limit)}
+        if outfit_id:
+            p["outfit_id"] = eq(outfit_id)
+        return await self.db.select("avatars", p)
+
+    async def get_avatar(self, aid: str) -> dict | None:
+        return await self.db.select_one("avatars", {"user_id": eq(self.user_id), "id": eq(aid)})
+
+    async def current_avatar(self) -> dict | None:
+        return await self.db.select_one("avatars", {"user_id": eq(self.user_id), "kind": eq("avatar"),
+                                                    "is_current": "eq.true"})
+
+    async def insert_avatar(self, row: dict) -> dict:
+        return (await self.db.insert("avatars", {**row, "user_id": self.user_id}))[0]
+
+    async def set_current_avatar(self, aid: str) -> None:
+        await self.db.update("avatars", {"user_id": eq(self.user_id), "is_current": "eq.true"}, {"is_current": False})
+        await self.db.update("avatars", {"user_id": eq(self.user_id), "id": eq(aid)}, {"is_current": True})
+
+    async def delete_avatar(self, aid: str) -> None:
+        await self.db.delete("avatars", {"user_id": eq(self.user_id), "id": eq(aid)})
+
     async def insert_usage(self, row: dict) -> None:
         await self.db.insert("ai_usage", {**row, "user_id": self.user_id})
 

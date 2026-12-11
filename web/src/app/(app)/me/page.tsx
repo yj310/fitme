@@ -16,7 +16,7 @@ import {
   type StyleDraft,
 } from "@/components/profile/StyleSteps";
 import { RegionPicker } from "@/components/RegionPicker";
-import { Banner, Button, EmptyState, ErrorState, LoadingState, Modal, Select, pageCls } from "@/components/ui";
+import { Banner, Button, ButtonLink, EmptyState, ErrorState, LoadingState, Modal, Select, pageCls } from "@/components/ui";
 import {
   createStyleProfile,
   deleteExclusion,
@@ -128,6 +128,9 @@ function ProfileHero({ me }: { me: User }) {
         <Stat label="옷" value={String(me.closet_count)} href="/closet" />
         <Stat label="만든 코디" value={n(counts?.made)} />
         <Stat label="저장" value={n(counts?.saved)} href="/saved" />
+        <ButtonLink href="/me/avatar" variant="ghost" size="sm" className="self-center">
+          내 아바타
+        </ButtonLink>
       </div>
     </header>
   );

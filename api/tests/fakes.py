@@ -180,6 +180,10 @@ class FakeStorage:
     async def remove(self, paths):
         self.removed += paths
 
+    async def upload(self, data, content_type="image/webp"):
+        self.uploaded = getattr(self, "uploaded", 0) + 1
+        return f"{self.user_id}/gen{self.uploaded}.webp"
+
 
 class FakeWeather:
     def __init__(self, temp=14, available=True):

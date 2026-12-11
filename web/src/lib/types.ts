@@ -509,3 +509,22 @@ export interface BoardPost {
   /** admin view: author's nickname */
   author?: string;
 }
+
+/** A version of 내 아바타, or a try-on image of a saved outfit (kind "tryon"). */
+export interface AvatarImage {
+  id: string;
+  kind: "avatar" | "tryon";
+  source: "photo" | "body" | "edit" | "tryon";
+  prompt: string | null;
+  parent_id: string | null;
+  outfit_id: string | null;
+  is_current: boolean;
+  created_at: string;
+  image_url: string | null;
+}
+
+export interface AvatarState {
+  versions: AvatarImage[];
+  /** The connected key that draws (Gemini first, then OpenAI); null when neither is connected. */
+  engine: { provider: string; label: string } | null;
+}
