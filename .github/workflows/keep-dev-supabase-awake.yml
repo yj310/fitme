@@ -34,6 +34,11 @@ jobs:
             exit 1
           fi
           base="${URL%/}"
+          host="${base#*://}"
+          # GitHub hides the whole secret, not parts of it. A paused project makes
+          # curl print "Could not resolve host: <host>", so hide the host too.
+          echo "::add-mask::$base"
+          echo "::add-mask::$host"
 
           auth=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $KEY" "$base/auth/v1/health")
           echo "auth health: $auth"

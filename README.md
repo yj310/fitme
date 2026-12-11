@@ -128,6 +128,7 @@ cd api && uv run python eval/run.py --llm live --parse
   curl https://<api-domain>/api/v1/health
   ```
 - Supabase 무료 프로젝트는 1주일 미사용 시 일시정지된다. 대시보드에서 프로젝트를 열고 **Restore project**를 누른 뒤 1–2분 기다린다. 발표 전날 접속해 확인한다.
+  - 개발 프로젝트는 GitHub Actions `keep dev supabase awake`가 사흘마다 깨운다 (저장소 Secrets `DEV_SUPABASE_URL`, `DEV_SUPABASE_ANON_KEY`, 결정 16). 실행이 빨간색이면 프로젝트가 이미 멈춘 것이니 위처럼 Restore 한다. Actions 탭 → 이 작업 → **Run workflow**로 직접 실행할 수도 있다.
 
 ## 6. 개발 / 운영 모드
 | | 개발 | 운영 |
