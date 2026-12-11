@@ -24,6 +24,12 @@ class LLMError(Exception):
         self.reason = reason
 
 
+def no_credit(text: str) -> bool:
+    """A 429 that means the account is out of credits or billing, not a short burst of requests."""
+    t = (text or "").lower()
+    return any(m in t for m in ("insufficient_quota", "credit", "billing"))
+
+
 @dataclass
 class Image:
     data: bytes

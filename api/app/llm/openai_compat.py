@@ -6,7 +6,7 @@ import base64
 
 import httpx
 
-from app.llm.base import Image, LLMError, LLMResult, error_detail, parse_json_text, schema_hint
+from app.llm.base import Image, LLMError, LLMResult, error_detail, no_credit, parse_json_text, schema_hint
 
 OPENAI_BASE = "https://api.openai.com/v1"
 NVIDIA_BASE = "https://integrate.api.nvidia.com/v1"
@@ -65,6 +65,14 @@ class OpenAICompatAdapter:
         if self.provider == "openai":
             # Key check only: listing models needs no model ID, so a renamed or retired model can't fail it.
             await self._send("GET", "/models", None)
+            # Listing models works without credits; a tiny call shows an empty account now, not at
+            # the first recommendation. A model-name problem here isn't about the key, so it passes.
+            try:
+                await self._post({"model": model, "messages": [{"role": "user", "content": "ping"}],
+                                  "max_completion_tokens": 16})
+            except LLMError as e:
+                if e.kind in ("quota", "auth"):
+                    raise
             return
         body = {"model": model, "messages": [{"role": "user", "content": "ping"}]}
         body["max_completion_tokens" if self.provider == "openai" else "max_tokens"] = 8
@@ -82,8 +90,7 @@ class OpenAICompatAdapter:
         except httpx.HTTPError as e:
             raise LLMError("unavailable", type(e).__name__) from e
         if r.status_code == 429:
-            kind = "quota" if "insufficient_quota" in r.text else "rate_limit"
-            raise LLMError(kind, "429")
+            raise LLMError("quota" if no_credit(r.text) else "rate_limit", "429", error_detail(r)[4:])
         if r.status_code in (401, 403):
             raise LLMError("auth", str(r.status_code))
         if r.status_code >= 500:

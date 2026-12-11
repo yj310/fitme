@@ -95,6 +95,9 @@ async def _make(ctx: Ctx, prompt: str, images: list[tuple[bytes, str]]) -> str:
             # Free-tier Gemini keys have no image quota at all (checked 2026-12-11).
             raise ApiError("KEY_NO_IMAGE_QUOTA", "연결한 키에 이미지 생성 한도가 없어요. 결제가 켜진 키가 필요해요." + why,
                            400) from e
+        if e.kind == "quota":
+            raise ApiError("KEY_NO_CREDIT", "연결한 키에 남은 크레딧이 없어요. 제공사 결제 페이지에서 충전한 뒤 다시 시도해 주세요."
+                           + why, 400) from e
         code, msg = {"auth": ("INVALID_KEY", "연결한 키로 이미지를 만들 수 없어요. 키를 확인해 주세요."),
                      "rate_limit": ("AI_RATE_LIMITED", "요청이 몰려 있어요. 잠시 후 다시 시도해 주세요."),
                      "bad_output": ("AI_BAD_OUTPUT", "이미지가 만들어지지 않았어요. 요청을 바꿔 다시 시도해 주세요.")

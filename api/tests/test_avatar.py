@@ -82,3 +82,17 @@ def test_tryon_without_item_photos_is_refused(h, fake_images):
     outfit = h.client.post("/api/v1/outfits/generate", json={}).json()["outfits"][0]
     r = h.client.post(f"/api/v1/outfits/{outfit['id']}/tryon")
     assert r.status_code == 400 and r.json()["error"]["code"] == "NO_ITEM_PHOTOS"
+
+
+def test_empty_account_says_no_credits(h, monkeypatch):
+    from app.llm.base import LLMError
+
+    async def generate(http, provider, model, key, prompt, images):
+        raise LLMError("quota", "429", "You have no credits remaining.")
+
+    monkeypatch.setattr(imagegen, "generate", generate)
+    run(h.seed())
+    h.client.post("/api/v1/ai/connections/openai", json={"api_key": FAKE_KEY})
+    r = h.client.post("/api/v1/avatar", json={"mode": "body"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "KEY_NO_CREDIT"
+    assert "크레딧" in r.json()["error"]["message"]

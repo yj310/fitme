@@ -14,7 +14,7 @@ import logging
 import httpx
 from PIL import Image as PILImage
 
-from app.llm.base import LLMError
+from app.llm.base import LLMError, no_credit
 
 log = logging.getLogger("fitme.imagegen")
 
@@ -66,7 +66,7 @@ def _raise_for(r: httpx.Response, provider: str) -> None:
     why = _reason(r)
     log.warning("%s image %s: %s", provider, r.status_code, why)
     if r.status_code == 429:
-        raise LLMError("rate_limit", "429", why)
+        raise LLMError("quota" if no_credit(r.text) else "rate_limit", "429", why)
     if r.status_code in (401, 403):
         raise LLMError("auth", str(r.status_code), why)
     if r.status_code == 400 and "API_KEY" in r.text:

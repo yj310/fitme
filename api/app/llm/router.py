@@ -210,5 +210,5 @@ class LLMService:
             if e.kind == "auth":
                 raise ApiError("INVALID_KEY", "키를 확인하지 못했어요. 키가 맞는지 다시 확인해 주세요.", 400) from e
             if e.kind in ("quota", "rate_limit"):
-                raise ApiError("KEY_QUOTA", "이 키는 지금 사용 한도에 걸려 있어요.", 400) from e
+                raise ApiError("KEY_QUOTA", "이 키에 남은 크레딧이나 사용 한도가 없어요. 제공사에서 결제·충전 후 연결해 주세요.", 400) from e
             raise ApiError("KEY_CHECK_FAILED", "제공사에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.", 503) from e
