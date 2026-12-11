@@ -232,10 +232,10 @@ function Editor({
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-        <div className="aspect-[3/4] w-full overflow-hidden bg-tile">
+        <div className="aspect-[2/3] max-h-[72vh] w-full overflow-hidden bg-tile">
           {shown.image_url && (
             // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
-            <img src={shown.image_url} alt="내 아바타" className="h-full w-full object-cover" />
+            <img src={shown.image_url} alt="내 아바타" className="h-full w-full object-contain" />
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">

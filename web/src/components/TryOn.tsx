@@ -57,7 +57,7 @@ function TryOnModal({ outfit, onClose }: { outfit: OutfitCard; onClose: () => vo
   return (
     <Modal open title={`입어 보기 · ${outfit.title}`} onClose={onClose} width={760}>
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
-        <div className="grid aspect-[3/4] place-items-center overflow-hidden bg-tile">
+        <div className="grid aspect-[2/3] max-h-[72vh] w-full place-items-center overflow-hidden bg-tile">
           {busy ? (
             <span className="flex flex-col items-center gap-3 text-sm text-muted">
               <Spinner />
@@ -65,7 +65,7 @@ function TryOnModal({ outfit, onClose }: { outfit: OutfitCard; onClose: () => vo
             </span>
           ) : shown?.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
-            <img src={shown.image_url} alt={`${outfit.title} 입은 모습`} className="h-full w-full object-cover" />
+            <img src={shown.image_url} alt={`${outfit.title} 입은 모습`} className="h-full w-full object-contain" />
           ) : (
             <span className="px-6 text-center text-sm text-muted">{list === null ? "불러오는 중" : "아직 입혀 본 이미지 없음"}</span>
           )}
@@ -95,7 +95,7 @@ function TryOnModal({ outfit, onClose }: { outfit: OutfitCard; onClose: () => vo
                   type="button"
                   onClick={() => setShown(t)}
                   aria-label="이전 결과 보기"
-                  className={`aspect-[3/4] overflow-hidden bg-tile ${shown?.id === t.id ? "outline-2 outline-ink" : ""}`}
+                  className={`aspect-[2/3] overflow-hidden bg-tile ${shown?.id === t.id ? "outline-2 outline-ink" : ""}`}
                 >
                   {t.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
