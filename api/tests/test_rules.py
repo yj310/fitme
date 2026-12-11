@@ -191,3 +191,24 @@ def test_pick_top3_prefers_variety_on_close_scores():
     same = [(81, [blazer, t, slacks], n) for n, t in enumerate((t1, t2, t3))]
     picked = rules.pick_top3(same + [(78, [dress], "dress")])
     assert "dress" in [p[2] for p in picked]
+
+
+def test_shoes_not_required_when_none_can_be_offered():
+    # 2026-12-11: five pairs owned but every one ruled out → every outfit failed for "no shoes".
+    assert rules.validate_outfit(["o1", "t1", "b2"], ctx(shoes_available=False)) == []
+    assert "MISSING_SHOES" in rules.validate_outfit(["o1", "t1", "b2"], ctx(shoes_available=True))
+
+
+def test_winter_search_keeps_shoes_with_narrow_season_tags():
+    from app.agent import core
+    closet = [it("d1", "dress", "midi_dress", "brown", fit="none", seasons=["fall", "winter"]),
+              it("o1", "outer", "padding", "black", warmth=3, seasons=["winter"]),
+              it("s1", "shoes", "loafers", "black", seasons=["spring", "fall"]),
+              it("s2", "shoes", "sneakers", "black", seasons=["spring", "summer", "fall"]),
+              it("s3", "shoes", "sandals", "black", seasons=["summer"])]
+    s = core.search_wardrobe(closet, core.Constraints(), (set(), set(), set()), "winter", 2.0, set(), set())
+    shoes = {i["id"] for i in s.candidates if i["category"] == "shoes"}
+    assert shoes == {"s1", "s2"}  # season tags ignored for shoes, but no sandals at 2°
+    # shoes ruled out by the user's avoided colour stay out
+    s = core.search_wardrobe(closet, core.Constraints(), (set(), set(), {"black"}), "winter", 2.0, set(), set())
+    assert not any(i["category"] == "shoes" for i in s.candidates)

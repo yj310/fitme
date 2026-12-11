@@ -149,6 +149,13 @@ def search_wardrobe(items: list[dict], c: Constraints, excl: tuple[set, set, set
     if temp is not None:
         band = rules.temp_band(temp)
         pool = [i for i in pool if not _way_off(i, band, temp)]
+    # Shoes are worn across seasons and the AI's season tags for them are often narrow ("봄·가을" loafers):
+    # when the season leaves no pair, offer them anyway, except sandals and slippers on a cold day.
+    if not any(i["category"] == "shoes" for i in pool):
+        cold = temp is not None and temp < 17
+        pool += [i for i in owned.values()
+                 if i["category"] == "shoes" and i["id"] not in ids and i["subcategory"] not in subs
+                 and i["color"] not in colors and not (cold and i["subcategory"] in ("sandals", "slippers"))]
 
     def rank(i):
         s = len(set(i.get("style_tags") or []) & style_tags) * 2 + (1 if i["color"] in pref_colors else 0)

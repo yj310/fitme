@@ -113,6 +113,8 @@ class FakeAdapter:
             out["feedback"] = {"type": "include_item", "target": None, "outfit": None}
         if has_current and msg.startswith("왜"):
             out["intent"] = "question"
+        if msg.startswith("뭐가"):
+            out["intent"] = "question"
         if any(w in msg for w in ("안녕", "고마워")):
             out["intent"] = "other"
         return out

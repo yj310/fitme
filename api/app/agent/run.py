@@ -122,6 +122,17 @@ class AgentRun:
     def step_fail(self, t0: float, tool: str, summary: str) -> None:
         self._finish(t0, tool, summary, "failed")
 
+    def retry_last_request(self) -> bool:
+        """After a turn that ended on a question and showed no outfits, a question or complaint
+        ("뭐가 부족한데? 신발 있잖아") retries that request instead of a generic help line."""
+        prev = self.state.get("request") or {}
+        if not (self.state.get("last_ask") and prev.get("date")) or self.current_outfits:
+            return False
+        self.request = dict(prev)
+        self.request["date"] = max(self.request["date"], self.today.isoformat())
+        self.season = rules.season_for(date.fromisoformat(self.request["date"]))
+        return True
+
     # ── request ──
     def apply_parsed(self, p: dict) -> None:
         prev = self.state.get("request") or {}
@@ -334,7 +345,8 @@ class AgentRun:
         s = self.search
         return rules.ValidationContext(owned=s.owned, season=self.season, temp=self.temp, wind=self.wind,
                                        exclude_item_ids=ids, exclude_subcategories=subs, exclude_colors=colors,
-                                       alias=lambda real: s.alias.get(real, "x"), any_season=self.any_season)
+                                       alias=lambda real: s.alias.get(real, "x"), any_season=self.any_season,
+                                       shoes_available=any(i["category"] == "shoes" for i in s.candidates))
 
     def sctx(self) -> rules.ScoreContext:
         a = self.uc.attrs
@@ -503,7 +515,7 @@ class AgentRun:
             self.emit("ask", ask)
             self.result["ask"] = ask
         self.state.update(request=self.request, constraints=self.constraints.to_state(), version=version,
-                          current_outfit_ids=[o["id"] for o in saved], title=title)
+                          current_outfit_ids=[o["id"] for o in saved], title=title, last_ask=False)
         await self.save_state(title=title)
 
     async def respond_ask(self) -> None:
@@ -514,7 +526,8 @@ class AgentRun:
         self.emit("ask", out)
         self.result.update(message=ask["question"], ask=out)
         if self.request:
-            self.state.update(request=self.request, constraints=self.constraints.to_state())
+            # last_ask: the turn ended on a question, so "뭐가 부족한데?" next means "try that request again".
+            self.state.update(request=self.request, constraints=self.constraints.to_state(), last_ask=True)
             await self.save_state()
 
     async def save_state(self, title: str | None = None) -> None:

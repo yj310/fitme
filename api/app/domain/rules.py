@@ -115,9 +115,14 @@ class ValidationContext:
     exclude_colors: set[str] = field(default_factory=set)
     alias: Callable[[str], str] = lambda x: x  # real id → short id for messages
     any_season: bool = False  # the season tags were relaxed: no top/bottom fit them (warmth still checked)
+    # Shoes the search could actually offer. Owning shoes that the exclusions or the weather all rule out
+    # must not make every outfit fail for "no shoes" (2026-12-11: 5 pairs owned, none offered, no outfit).
+    shoes_available: bool | None = None
 
     @property
     def owns_shoes(self) -> bool:
+        if self.shoes_available is not None:
+            return self.shoes_available
         return any(i["category"] == "shoes" for i in self.owned.values())
 
     def owns_outer_in(self, lo: int, hi: int) -> bool:

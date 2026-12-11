@@ -273,6 +273,20 @@ def test_ask_when_included_item_missing(h):
     assert not events_of(evs, "outfits")
 
 
+def test_question_after_ask_retries_the_request(h):
+    # 2026-12-11: after "신발이 없어서…어떻게 할까요?", "뭐가 부족한데?" got a generic help line.
+    run(h.seed(wardrobe=[w for w in __import__("tests.fakes", fromlist=["WARDROBE"]).WARDROBE
+                         if w["subcategory"] != "denim"]))
+    evs = h.chat("내일 소개팅인데 청바지로 해줘")
+    assert events_of(evs, "ask") and not events_of(evs, "outfits")
+    cid = events_of(evs, "meta")[0]["conversation_id"]
+    evs = h.chat("뭐가 부족한데? 옷 많잖아", conversation_id=cid)
+    outs = events_of(evs, "outfits")
+    assert outs and outs[0]["outfits"]
+    # the retried request kept the first message's occasion
+    assert "소개팅" in str(outs[0])
+
+
 def test_latest_chat(h):
     run(h.seed())
     h.chat("내일 소개팅 코디")

@@ -293,7 +293,7 @@ def after_parse(state: GraphState, config) -> str:
     if intent == "question" and r.current_outfits:
         return "explain"
     if intent in ("question", "other"):
-        return "answer_only"
+        return "load_context" if r.retry_last_request() else "answer_only"
     if intent == "feedback" and (r.pending_feedback or {}).get("type") == "like" and r.current_outfits:
         return "like"
     return "load_context"
