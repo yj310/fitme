@@ -580,3 +580,28 @@ def test_bag_tags_are_valid(h):
     assert r.json()["fit"] == "none" and r.json()["name"] == "베이지 토트백"
     counts = h.client.get("/api/v1/items").json()["counts"]
     assert counts["bag"] == 1 and counts["accessory"] == 0
+
+
+def test_reopened_chat_shows_current_saves_and_photos(h):
+    """Older results in a reopened chat: saved state as it is now, photo URLs signed again (2026-12-12)."""
+    from tests.fakes import WARDROBE
+    run(h.seed(wardrobe=[{**w, "image_path": f"{USER_A}/w{n}.webp"} for n, w in enumerate(WARDROBE)]))
+    evs = h.chat("내일 출근룩 짜줘")
+    conv = events_of(evs, "done")[0]["conversation_id"]
+    first = events_of(evs, "outfits")[-1]["outfits"][0]
+    assert h.client.post(f"/api/v1/outfits/{first['id']}/favorite").json()["is_favorite"] is True
+    h.chat("다른 거 보여줘", conv)
+    msgs = h.client.get(f"/api/v1/chat/conversations/{conv}").json()["messages"]
+    old = next(o for m in msgs for o in ((m.get("payload") or {}).get("outfits") or {}).get("outfits", [])
+               if o["id"] == first["id"])
+    assert old["is_favorite"] is True
+    assert all(i["image_url"] for i in old["items"])
+
+
+def test_refinement_does_not_repeat_a_shown_card(h):
+    """'좀 더 캐주얼하게' must not hand back the exact outfit already on screen (2026-12-12)."""
+    conv, before = _first_turn(h)
+    shown = {frozenset(i["id"] for i in o["items"]) for o in before["outfits"]}
+    after = events_of(h.chat("좀 더 캐주얼하게", conv), "outfits")[-1]
+    assert after["outfits"]
+    assert not shown & {frozenset(i["id"] for i in o["items"]) for o in after["outfits"]}

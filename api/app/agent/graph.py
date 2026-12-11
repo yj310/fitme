@@ -221,11 +221,20 @@ async def score_rank(state: GraphState, config) -> GraphState:
     t = r.step_start("score_outfits")
     sctx = r.sctx()
     cands = core.score_all(r.valid, sctx)
-    mains = len({r.div_key(e.items) for e in cands})
-    if mains < state.get("need", 3):
-        cands += core.fill_with_rules(r.search, r.vctx(), sctx, cands, avoid=r.avoid)
+    # A refinement ("신발은 스니커즈로") shouldn't hand back a card the user is already looking at:
+    # exact repeats of the shown outfits go last, used only when nothing else fills the three.
+    shown = {frozenset(i["id"] for i in o["items"]) for o in r.current_outfits}
+    def is_new(e) -> bool:
+        return frozenset(i["id"] for i in e.items) not in shown
+    def mains(es) -> int:
+        return len({r.div_key(e.items) for e in es})
+    fresh = [e for e in cands if is_new(e)]
+    if mains(fresh) < state.get("need", 3):
+        fresh += [e for e in core.fill_with_rules(r.search, r.vctx(), sctx, cands, avoid=r.avoid) if is_new(e)]
         r.used_rules_fill = True
-    r.final = core.top3(cands, key=r.div_key)
+    if mains(fresh) < state.get("need", 3):
+        fresh += [e for e in cands if not is_new(e)]
+    r.final = core.top3(fresh, key=r.div_key)
     if not r.final:
         r.step_fail(t, "score_outfits", "조건에 맞는 조합 없음")
         reason = rules.describe_fails(r.fails[:2]) if r.fails else ""

@@ -248,28 +248,39 @@ async def _chat_view(ctx: Ctx, conv: dict | None) -> dict:
     if not conv:
         return {"conversation": None, "messages": [], "current": None}
     msgs = await ctx.store.list_messages(conv["id"], limit=100)
-    current = None
-    # refresh signed image URLs for the latest outfits panel
+    # Stored payloads are snapshots from when the outfits were made: their photo URLs have expired and
+    # their saved state may have changed since. Re-read every outfit of the chat once and use that.
+    shown = {o["id"] for m in msgs for o in _payload_outfits(m)}
     ids = (conv.get("state") or {}).get("current_outfit_ids") or []
+    fresh: dict[str, dict] = {}
+    if shown or ids:
+        rows = [o for o in await ctx.store.list_outfits(conversation_id=conv["id"], limit=300)
+                if o["id"] in shown or o["id"] in ids]
+        fresh = {c["id"]: c for c in await core.outfit_cards(rows, ctx.storage)}
+    current = None
     if ids:
-        outfits = [o for o in [await ctx.store.get_outfit(i) for i in ids] if o]
-        cards = await core.outfit_cards(outfits, ctx.storage)
         last = next((m["payload"]["outfits"] for m in reversed(msgs)
                      if (m.get("payload") or {}).get("outfits")), None) or {}
-        current = {**last, "outfits": cards}
+        current = {**last, "outfits": [fresh[i] for i in ids if i in fresh]}
     summary = _chat_summary(_list_row(conv), await ctx.store.saved_conversation_ids())
     return {"conversation": summary,
             "messages": [{"id": m["id"], "role": m["role"], "content": m["content"], "created_at": m["created_at"],
-                          "payload": _strip_urls(m.get("payload"))} for m in msgs],
+                          "payload": _refresh(m.get("payload"), fresh)} for m in msgs],
             "current": current}
 
 
-def _strip_urls(payload: dict | None) -> dict | None:
-    """Old signed URLs in stored payloads expire; drop them (the panel uses `current`)."""
+def _payload_outfits(m: dict) -> list[dict]:
+    return (((m.get("payload") or {}).get("outfits") or {}).get("outfits")) or []
+
+
+def _refresh(payload: dict | None, fresh: dict[str, dict]) -> dict | None:
+    """The stored result with each outfit replaced by its current card (fresh photos, saved state).
+    An outfit that is gone keeps its snapshot without the expired photo URLs."""
     if not payload or not payload.get("outfits"):
         return payload
     ev = dict(payload["outfits"])
-    ev["outfits"] = [{**o, "items": [{**i, "image_url": None} for i in o.get("items", [])]}
+    ev["outfits"] = [{**o, **{k: fresh[o["id"]][k] for k in ("items", "is_favorite")}} if o.get("id") in fresh
+                     else {**o, "items": [{**i, "image_url": None} for i in o.get("items", [])]}
                      for o in ev.get("outfits", [])]
     return {**payload, "outfits": ev}
 
