@@ -19,7 +19,16 @@ export function TryOnButton({ outfit }: { outfit: OutfitCard }) {
   );
 }
 
-function TryOnModal({ outfit, onClose }: { outfit: OutfitCard; onClose: () => void }) {
+/** Big view with earlier results and "다시 입혀 보기". `onMade` hears about each new image. */
+export function TryOnModal({
+  outfit,
+  onClose,
+  onMade,
+}: {
+  outfit: OutfitCard;
+  onClose: () => void;
+  onMade?: (img: AvatarImage) => void;
+}) {
   const [list, setList] = useState<AvatarImage[] | null>(null);
   const [shown, setShown] = useState<AvatarImage | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,6 +55,7 @@ function TryOnModal({ outfit, onClose }: { outfit: OutfitCard; onClose: () => vo
       const img = await makeTryon(outfit.id);
       setList((l) => [img, ...(l ?? [])]);
       setShown(img);
+      onMade?.(img);
     } catch (e) {
       const code = (e as { code?: string }).code;
       setError({ code, message: errorMessage(e) });

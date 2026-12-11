@@ -7,9 +7,10 @@ words only inside <request> as data.
 
 from __future__ import annotations
 
+import uuid
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from app.agent import core
@@ -186,6 +187,24 @@ async def delete_avatar(aid: str, ctx: Ctx = Depends(get_ctx)):
     await ctx.store.delete_avatar(aid)
     await ctx.storage.remove([row["image_path"]])
     return Response(status_code=204)
+
+
+@router.get("/tryons/latest")
+async def latest_tryons(outfit_ids: str = Query(..., max_length=40 * 30), ctx: Ctx = Depends(get_ctx)):
+    """The newest try-on of each listed outfit, for the chat cards: {"tryons": {outfit_id: image}}."""
+    ids = list(dict.fromkeys(i for i in outfit_ids.split(",") if i))[:30]
+    for i in ids:
+        try:
+            uuid.UUID(i)
+        except ValueError:
+            raise ApiError("VALIDATION_ERROR", "코디 ID가 올바르지 않아요.", 422) from None
+    if not ids:
+        return {"tryons": {}}
+    newest: dict[str, dict] = {}
+    for r in await ctx.store.latest_tryons(ids):
+        newest.setdefault(r["outfit_id"], r)
+    views = await _views(ctx, list(newest.values()))
+    return {"tryons": {v["outfit_id"]: v for v in views}}
 
 
 @router.get("/outfits/{oid}/tryon")

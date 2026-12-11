@@ -344,6 +344,10 @@ class MemoryStore:
         rows = [r for r in self._mine("avatars") if r["kind"] == kind and (not outfit_id or r.get("outfit_id") == outfit_id)]
         return copy.deepcopy(sorted(rows, key=lambda r: r["created_at"], reverse=True)[:limit])
 
+    async def latest_tryons(self, outfit_ids):
+        rows = [r for r in self._mine("avatars") if r["kind"] == "tryon" and r.get("outfit_id") in outfit_ids]
+        return copy.deepcopy(sorted(rows, key=lambda r: r["created_at"], reverse=True))
+
     async def get_avatar(self, aid):
         return copy.deepcopy(self._find("avatars", aid))
 

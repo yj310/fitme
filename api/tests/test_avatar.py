@@ -63,6 +63,11 @@ def test_avatar_versions_and_tryon(h, fake_images):
     assert fake_images[-1]["n_images"] == 1 + len([i for i in outfit["items"] if i["image_url"]])
     assert len(h.client.get(f"/api/v1/outfits/{outfit['id']}/tryon").json()["tryons"]) == 1
     assert "both shoes must be completely inside the picture" in fake_images[-1]["prompt"]
+    # the chat cards ask for the newest try-on of several outfits at once
+    other = "00000000-0000-4000-8000-000000000000"
+    latest = h.client.get("/api/v1/tryons/latest", params={"outfit_ids": f"{outfit['id']},{other}"}).json()["tryons"]
+    assert list(latest) == [outfit["id"]] and latest[outfit["id"]]["image_url"]
+    assert h.client.get("/api/v1/tryons/latest", params={"outfit_ids": "x)"}).status_code == 422
     # usage is logged on the user's key
     rows = h.client.get("/api/v1/ai/usage").json()
     assert "gemini" in str(rows)

@@ -281,6 +281,12 @@ class SupabaseStore:
             p["outfit_id"] = eq(outfit_id)
         return await self.db.select("avatars", p)
 
+    async def latest_tryons(self, outfit_ids: list[str]) -> list[dict]:
+        """Try-on images of these outfits, newest first (the caller keeps the first per outfit)."""
+        return await self.db.select("avatars", {"user_id": eq(self.user_id), "kind": eq("tryon"),
+                                                "outfit_id": in_(outfit_ids), "order": "created_at.desc",
+                                                "limit": str(len(outfit_ids) * 5)})
+
     async def get_avatar(self, aid: str) -> dict | None:
         return await self.db.select_one("avatars", {"user_id": eq(self.user_id), "id": eq(aid)})
 

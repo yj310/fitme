@@ -309,3 +309,6 @@ export const deleteAvatarImage = (id: string) => request<void>("DELETE", `/avata
 export const getTryons = (outfitId: string) =>
   request<{ tryons: AvatarImage[] }>("GET", `/outfits/${outfitId}/tryon`);
 export const makeTryon = (outfitId: string) => request<AvatarImage>("POST", `/outfits/${outfitId}/tryon`);
+/** The newest try-on of each outfit, keyed by outfit id (outfits never tried on are left out). */
+export const getLatestTryons = (outfitIds: string[]) =>
+  request<{ tryons: Record<string, AvatarImage> }>("GET", "/tryons/latest", { query: { outfit_ids: outfitIds.join(",") } });
