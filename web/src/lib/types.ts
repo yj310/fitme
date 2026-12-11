@@ -196,6 +196,8 @@ export interface ImportedProduct {
   variants: { label: string; image: string }[];
   option_groups: { name: string; values: string[] }[];
   size_table?: SizeTable | null;
+  /** Came from an older saved 'FITME에 담기' bookmark that can't read everything yet. */
+  outdated?: boolean;
 }
 
 export interface TagResult {

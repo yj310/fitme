@@ -276,6 +276,12 @@ export function ImportModal({
               aria-label="옵션"
               className="flex flex-col gap-5 border-t border-line pt-5 md:sticky md:top-0 md:border-t-0 md:border-l md:pt-0 md:pl-7"
             >
+              {product.outdated && (
+                <div className="flex flex-col gap-2">
+                  <Banner tone="warn">예전 &apos;FITME에 담기&apos; 버튼 · 실측 사이즈 미포함. 아래 새 버튼을 북마크바에 다시 끌어다 놓기</Banner>
+                  <BookmarkletHelp highlight />
+                </div>
+              )}
               {sizeGroups(product.option_groups, product.size_table).map((g) => (
                 <div key={g.name} role="group" aria-label={g.name} className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-semibold text-muted">

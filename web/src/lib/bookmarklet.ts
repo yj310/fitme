@@ -37,12 +37,15 @@ var MR=/총장|기장|어깨|가슴|소매|허리|엉덩이|힙|허벅지|밑위
 function nm(c){c=String(c||"").replace(",",".");if(/^\\s*[-—]\\s*$/.test(c))return null;var m=c.match(/-?\\d+(\\.\\d+)?/);if(!m)return null;var v=parseFloat(m[0]);return v>0&&v<=500?v:null}
 function sz(){var tb=document.querySelectorAll("table");for(var i=0;i<tb.length;i++){var rows=[].map.call(tb[i].rows,function(r){return[].map.call(r.cells,function(c){return cl(c.innerText,40)})});for(var j=0;j<rows.length;j++){var names=rows[j].map(function(c){return c.replace(/^\\d+\\s*/,"")});if(names.filter(function(n){return MR.test(n)}).length<2)continue;var lab=names.length>0&&!MR.test(names[0]);var cols=(lab?names.slice(1):names).slice(0,12);var vr=rows.slice(j+1).filter(function(r){return r.length>=cols.length&&r.some(function(c){return nm(c)!==null})});var side=[];if(!lab){var a=tb[i].parentElement;for(var k=0;k<4&&a&&!side.length;k++){var kids=[].slice.call(a.children),ix=-1;for(var q=0;q<kids.length;q++)if(kids[q].contains(tb[i]))ix=q;for(var q2=ix-1;q2>=0&&!side.length;q2--){var tk=(kids[q2].innerText||"").split("\\n").map(function(x){return x.trim()}).filter(Boolean);if(tk.length>=vr.length&&tk.length<=vr.length+3)side=tk.slice(-vr.length)}a=a.parentElement}}var ro=[];vr.slice(0,15).forEach(function(r,n){var s=cl(lab?r[0]:(side[n]||""),20),cs=lab?r.slice(1):r;if(s)ro.push({size:s,values:cs.slice(0,cols.length).map(nm)})});if(cols.length&&ro.length)return{unit:"cm",columns:cols.map(function(c){return cl(c,20)}),rows:ro}}}return null}
 if(!out.length){alert("이 페이지에서 상품 사진을 찾지 못했어요. 쇼핑몰의 상품 페이지에서 눌러 주세요.");return}
-var d={v:1,url:location.href,title:cl(t,200),brand:cl(b,40),images:out.slice(0,16),variants:vars.slice(0,40),option_groups:order.slice(0,4).map(function(k){return{name:k,values:groups[k].slice(0,40)}}),size_table:sz()};
+var d={v:__BV__,url:location.href,title:cl(t,200),brand:cl(b,40),images:out.slice(0,16),variants:vars.slice(0,40),option_groups:order.slice(0,4).map(function(k){return{name:k,values:groups[k].slice(0,40)}}),size_table:sz()};
 window.open(O+"/closet#import="+encodeURIComponent(JSON.stringify(d)),"_blank")
 })()`;
 
+/** Bump when the bookmarklet learns something new: an older saved bookmark then shows "다시 끌어다 놓기". */
+export const BOOKMARKLET_VERSION = 2;
+
 export function bookmarkletHref(origin: string): string {
-  const code = SOURCE.replace("__ORIGIN__", JSON.stringify(origin)).replace(/\n/g, "");
+  const code = SOURCE.replace("__ORIGIN__", JSON.stringify(origin)).replace("__BV__", String(BOOKMARKLET_VERSION)).replace(/\n/g, "");
   return "javascript:" + encodeURIComponent(code);
 }
 
@@ -99,6 +102,8 @@ export function readImportHash(hash: string): ImportedProduct | null {
     variants,
     option_groups,
     size_table,
+    // The bookmark the user saved may predate the current code (2 = reads the 실측 사이즈 table).
+    outdated: !(typeof raw.v === "number" && raw.v >= BOOKMARKLET_VERSION),
   };
 }
 
