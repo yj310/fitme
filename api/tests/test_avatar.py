@@ -62,6 +62,7 @@ def test_avatar_versions_and_tryon(h, fake_images):
     assert r.status_code == 200, r.text
     assert fake_images[-1]["n_images"] == 1 + len([i for i in outfit["items"] if i["image_url"]])
     assert len(h.client.get(f"/api/v1/outfits/{outfit['id']}/tryon").json()["tryons"]) == 1
+    assert "both shoes must be completely inside the picture" in fake_images[-1]["prompt"]
     # usage is logged on the user's key
     rows = h.client.get("/api/v1/ai/usage").json()
     assert "gemini" in str(rows)

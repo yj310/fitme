@@ -28,6 +28,8 @@ IMAGE_PROVIDERS = ("gemini", "openai")
 
 SETTING = ("Photorealistic full-body fashion photo in 3:4 portrait. One person standing facing the camera, "
            "the whole body from head to shoes visible, plain light gray studio background, soft even light. "
+           "Frame the full figure with a little space above the head and below the feet: both shoes must be "
+           "completely inside the picture, never cropped at the ankles, knees or waist. "
            "Natural proportions. No text, no watermark, no other people.")
 BASICS = "Dress the person in simple fitted basics: a plain white t-shirt, straight light-blue jeans and white sneakers."
 
@@ -203,15 +205,21 @@ async def make_tryon(oid: str, ctx: Ctx = Depends(get_ctx)):
     images = [await _photo(ctx, avatar["image_path"])]
     lines = []
     for _role, it in rows:
+        what = (f"{tx.CATEGORY_LABEL.get(it['category'], it['category'])} — {it['name']} "
+                f"({tx.COLOR_LABEL.get(it['color'], it['color'])})")
         if it.get("image_path") and len(images) < 7:
             images.append(await _photo(ctx, it["image_path"]))
-            lines.append(f"Image {len(images)}: {tx.CATEGORY_LABEL.get(it['category'], it['category'])} — "
-                         f"{it['name']} ({tx.COLOR_LABEL.get(it['color'], it['color'])})")
+            lines.append(f"Image {len(images)}: {what}")
+        else:
+            lines.append(f"No photo, from the description only: {what}")
     if len(images) < 2:
         raise ApiError("NO_ITEM_PHOTOS", "이 코디의 옷 사진이 없어 입혀 볼 수 없어요.", 400)
+    shoes = "" if any(role == "shoes" for role, _ in rows) else (
+        "\nThe outfit lists no shoes: add simple shoes that suit it and show them fully.")
     prompt = (f"{SETTING} Image 1 is the user's avatar: keep their face, hair, skin tone and body exactly. "
               "Dress them in exactly these clothing items, matching each item's colour, pattern, length, "
-              "material and fit (ignore any people or backgrounds in the item photos):\n" + "\n".join(lines))
+              "material and fit (ignore any people or backgrounds in the item photos):\n" + "\n".join(lines)
+              + shoes)
     path = await _make(ctx, prompt, images)
     row = await ctx.store.insert_avatar({"kind": "tryon", "source": "tryon", "image_path": path,
                                          "outfit_id": oid, "parent_id": avatar["id"]})
