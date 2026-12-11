@@ -479,6 +479,132 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .tone-d .t-btn.pri{border-color:#111}
 .tone-d .thead h1{font-size:34px}
 .tone-d .t-item b{font-family:'Noto Serif KR',serif;font-weight:500}
+
+/* ───── design directions (spacing, size, layout — not just radius) ───── */
+.dx{min-height:900px;font-family:'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.01em}
+.dx img{display:block;width:100%;height:100%;object-fit:cover}
+.dx .ph{overflow:hidden;background:#F2F2F4}
+.dx svg.ic{width:20px;height:20px}
+/* D1 갤러리 */
+.d1{background:#fff;color:#141414}
+.d1 .nav{height:76px;display:flex;align-items:center;gap:40px;padding:0 56px;border-bottom:1px solid #F0F0F2}
+.d1 .logo{font-size:20px;font-weight:800;letter-spacing:.24em;margin-right:16px}
+.d1 .nav a{font-size:16px;font-weight:600;color:#A3A3A8}.d1 .nav a.on{color:#141414}
+.d1 .nav .r{margin-left:auto;display:flex;gap:22px;color:#141414}
+.d1 .pg{padding:48px 56px 72px;display:flex;flex-direction:column;gap:36px}
+.d1 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.d1 h1{font-size:40px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:0}
+.d1 h1 small{font-size:18px;font-weight:600;color:#A3A3A8;margin-left:12px;letter-spacing:-.01em}
+.d1 .b{height:52px;padding:0 26px;border-radius:26px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.d1 .b.pri{background:#141414;color:#fff}.d1 .b.sec{background:#F3F3F5;color:#141414}
+.d1 .b.sm{height:44px;padding:0 20px;font-size:15px;border-radius:22px}
+.d1 .cats{display:flex;gap:30px;align-items:center;border-bottom:1px solid #F0F0F2}
+.d1 .cats a{font-size:18px;font-weight:600;color:#A3A3A8;padding:0 0 16px;position:relative;white-space:nowrap}
+.d1 .cats a.on{color:#141414}.d1 .cats a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#141414}
+.d1 .cats a sup{font-size:12px;margin-left:3px;font-weight:700}
+.d1 .tools{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.d1 .pill{height:44px;padding:0 18px;border-radius:22px;background:#F3F3F5;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.d1 .seg{display:inline-flex;background:#F3F3F5;border-radius:22px;padding:4px}
+.d1 .seg span{width:44px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#8E8E93}
+.d1 .seg span.on{background:#fff;color:#141414;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.d1 .shelf{display:flex;flex-direction:column;gap:22px}
+.d1 .sh{display:flex;justify-content:space-between;align-items:baseline}
+.d1 .sh h2{font-size:24px;font-weight:800;margin:0;letter-spacing:-.03em}.d1 .sh h2 small{font-size:16px;color:#A3A3A8;font-weight:600;margin-left:8px}
+.d1 .sh a{font-size:15px;font-weight:600;color:#6E6E73}
+.d1 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 20px}
+.d1 .card .ph{aspect-ratio:4/5;border-radius:8px;position:relative}
+.d1 .card .hrt{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.d1 .card b{display:block;font-size:17px;font-weight:700;margin-top:16px;letter-spacing:-.02em}
+.d1 .card span{display:flex;gap:8px;align-items:center;font-size:15px;color:#8E8E93;margin-top:4px}
+.d1 .card i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.d1 .wx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:40px;align-items:center;padding:28px 36px;background:#F5F6F8;border-radius:16px}
+.d1 .wx .t{font-size:64px;font-weight:300;letter-spacing:-.05em;line-height:1}
+.d1 .wx .t small{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-left:8px}
+.d1 .wx .m{display:flex;gap:28px;font-size:16px;color:#55555A}.d1 .wx .m b{display:block;font-size:20px;color:#141414;margin-top:2px}
+.d1 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+.d1 .stage{background:#F5F6F8;border-radius:16px;aspect-ratio:1/1;position:relative;overflow:hidden}
+.d1 .stage .ph{position:absolute;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.d1 .lbl{font-size:15px;font-weight:700;color:#8E8E93}
+.d1 .ttl{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.2;margin:10px 0 0}
+.d1 .score{display:flex;align-items:baseline;gap:6px;margin-top:20px}.d1 .score b{font-size:48px;font-weight:800;letter-spacing:-.04em}.d1 .score span{font-size:16px;color:#8E8E93;font-weight:600}
+.d1 .why{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-direction:column;gap:14px;font-size:17px;color:#3A3A3C}
+.d1 .why li{display:flex;gap:12px;align-items:flex-start}.d1 .why li svg{margin-top:2px;color:#141414}
+.d1 .acts{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
+.d1 .alts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.d1 .alt{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;padding:20px;border-radius:16px;background:#F5F6F8}
+.d1 .alt .mini{display:grid;grid-template-columns:1fr 1fr;gap:6px}.d1 .alt .mini .ph{aspect-ratio:1/1;border-radius:8px}
+/* D2 앱 카드 */
+.d2{background:#F2F4F6;color:#191F28}
+.d2 .nav{height:68px;display:flex;align-items:center;gap:8px;padding:0 40px;background:#fff}
+.d2 .logo{font-size:19px;font-weight:800;letter-spacing:.2em;margin-right:28px}
+.d2 .nav a{height:40px;padding:0 16px;border-radius:10px;display:flex;align-items:center;font-size:16px;font-weight:600;color:#6B7684}
+.d2 .nav a.on{background:#F2F4F6;color:#191F28}
+.d2 .nav .r{margin-left:auto;display:flex;gap:8px}.d2 .nav .r span{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#4E5968}
+.d2 .pg{max-width:1160px;margin:0 auto;padding:36px 40px 72px;display:flex;flex-direction:column;gap:20px}
+.d2 .top{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px}
+.d2 h1{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0}.d2 h1 small{display:block;font-size:16px;font-weight:500;color:#6B7684;margin-top:6px;letter-spacing:-.01em}
+.d2 .b{height:52px;padding:0 22px;border-radius:14px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.d2 .b.pri{background:#191F28;color:#fff}.d2 .b.sec{background:#E5E8EB;color:#333D4B}.d2 .b.lt{background:#F2F4F6;color:#333D4B}
+.d2 .b.sm{height:40px;padding:0 14px;font-size:15px;border-radius:10px}
+.d2 .box{background:#fff;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:22px}
+.d2 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.d2 .chip{height:42px;padding:0 18px;border-radius:21px;background:#F2F4F6;font-size:15px;font-weight:600;color:#4E5968;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.d2 .chip.on{background:#191F28;color:#fff}.d2 .chip em{font-style:normal;opacity:.55}
+.d2 .bh{display:flex;justify-content:space-between;align-items:center}
+.d2 .bh h2{font-size:20px;font-weight:800;margin:0;letter-spacing:-.02em}.d2 .bh h2 small{font-size:15px;color:#8B95A1;font-weight:600;margin-left:6px}
+.d2 .bh a{font-size:15px;font-weight:600;color:#6B7684;display:flex;align-items:center;gap:2px}
+.d2 .g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.d2 .card .ph{aspect-ratio:1/1;border-radius:16px}
+.d2 .card b{display:block;font-size:15px;font-weight:700;margin-top:12px;line-height:1.35}
+.d2 .card span{display:block;font-size:14px;color:#8B95A1;margin-top:3px}
+.d2 .search{height:48px;border-radius:14px;background:#F2F4F6;display:flex;align-items:center;gap:10px;padding:0 16px;color:#8B95A1;font-size:16px;flex:1}
+.d2 .seg{display:inline-flex;background:#F2F4F6;border-radius:12px;padding:4px;gap:2px}.d2 .seg span{width:44px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#8B95A1}.d2 .seg span.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.d2 .two{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+.d2 .wt{font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1}.d2 .wt small{font-size:18px;font-weight:600;color:#4E5968;margin-left:6px;letter-spacing:-.01em}
+.d2 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.d2 .stats div{background:#F7F8FA;border-radius:14px;padding:14px;font-size:13px;color:#8B95A1}.d2 .stats b{display:block;font-size:18px;color:#191F28;margin-top:4px}
+.d2 .field{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600;color:#6B7684}
+.d2 .sel{height:52px;border-radius:14px;background:#F2F4F6;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px;font-weight:600;color:#191F28}
+.d2 .look{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}
+.d2 .look .pcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.d2 .look .pcs .ph{aspect-ratio:1/1;border-radius:18px}
+.d2 .badge{display:inline-flex;height:30px;padding:0 12px;border-radius:15px;background:#EBF1FF;color:#3065E5;font-size:14px;font-weight:700;align-items:center;align-self:flex-start}
+.d2 .sc{display:flex;align-items:baseline;gap:4px}.d2 .sc b{font-size:44px;font-weight:800;letter-spacing:-.04em}.d2 .sc span{font-size:16px;color:#8B95A1;font-weight:600}
+.d2 .why{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}.d2 .why li{background:#F7F8FA;border-radius:14px;padding:14px 16px;font-size:15px;color:#333D4B}
+.d2 .alts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.d2 .alt{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
+.d2 .alt .mini{display:grid;grid-template-columns:1fr 1fr;gap:4px}.d2 .alt .mini .ph{aspect-ratio:1/1;border-radius:10px}
+/* D3 무드보드 */
+.d3{background:#fff;color:#111}
+.d3 .nav{height:80px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;padding:0 32px}
+.d3 .logo{font-size:20px;font-weight:800;letter-spacing:.24em}
+.d3 .nav .mid{display:flex;align-items:center;gap:6px}
+.d3 .nav .mid a{height:48px;padding:0 18px;border-radius:24px;display:flex;align-items:center;font-size:16px;font-weight:700;color:#111;white-space:nowrap}
+.d3 .nav .mid a.on{background:#111;color:#fff}
+.d3 .q{height:48px;flex:1;border-radius:24px;background:#EFEFEF;display:flex;align-items:center;gap:10px;padding:0 20px;color:#767676;font-size:16px;margin-left:10px;white-space:nowrap}
+.d3 .nav .r{display:flex;gap:6px}.d3 .nav .r span{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.d3 .pg{padding:12px 32px 96px;display:flex;flex-direction:column;gap:24px;position:relative}
+.d3 .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.d3 .chip{height:48px;padding:0 22px;border-radius:24px;background:#EFEFEF;font-size:16px;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.d3 .chip.on{background:#111;color:#fff}.d3 .chip em{font-style:normal;opacity:.5;font-weight:600}
+.d3 .mas{columns:5;column-gap:16px}
+.d3 .pin{break-inside:avoid;margin-bottom:22px}
+.d3 .pin .ph{border-radius:20px;position:relative}
+.d3 .pin .ph .sv{position:absolute;right:12px;top:12px;height:40px;padding:0 16px;border-radius:20px;background:#111;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center}
+.d3 .pin b{display:block;font-size:15px;font-weight:700;margin:10px 4px 0}.d3 .pin span{display:block;font-size:14px;color:#767676;margin:2px 4px 0}
+.d3 .fab{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);height:60px;padding:0 30px;border-radius:30px;background:#111;color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.d3 .board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:stretch}
+.d3 .coll{position:relative;border-radius:28px;background:#EEF0F3;overflow:hidden;min-height:620px}
+.d3 .coll .ph{position:absolute;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.16)}
+.d3 .coll .tag{position:absolute;left:24px;top:24px;z-index:2;height:40px;padding:0 16px;border-radius:20px;background:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.d3 .side{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.d3 h1{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1.12;margin:0}
+.d3 .cond{display:flex;gap:10px;flex-wrap:wrap}
+.d3 .b{height:56px;padding:0 28px;border-radius:28px;font-size:17px;font-weight:700;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.d3 .b.pri{background:#111;color:#fff}.d3 .b.sec{background:#EFEFEF;color:#111}
+.d3 .why{font-size:17px;line-height:1.6;color:#333;margin:0}
+.d3 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.d3 .mb{border-radius:24px;background:#EEF0F3;aspect-ratio:4/3;position:relative;overflow:hidden}
+.d3 .mb .ph{position:absolute;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.d3 .mbt{font-size:16px;font-weight:700;margin:12px 4px 0}
 </style>
 </head>
 <body>
@@ -940,8 +1066,94 @@ const TONE = [
   { n: '안 D · 에디토리얼', d: '제목·점수·옷 이름에 명조(Noto Serif KR)를 써서 잡지 느낌. 본문은 Pretendard 그대로. 버튼은 알약 외곽선, 모서리는 얇게 4px.', f: () => toneSheet('tone-d') },
 ];
 
+
+/* ───── 디자인 방향 다시: 여백·크기·비율부터 ───── */
+const DXI = [
+  ['beige-trench-coat', '베이지 트렌치코트', '레귤러 · 베이지', '#C8B08A'], ['navy-knit', '네이비 니트', '루즈 · 네이비', '#2B3550'],
+  ['light-wide-denim', '연청 와이드 데님', '와이드 · 연청', '#9DB4CF'], ['black-loafers', '블랙 로퍼', '신발 · 블랙', '#1C1C1C'],
+  ['ivory-knit', '아이보리 니트', '레귤러 · 아이보리', '#EFE9DC'], ['white-shirt', '화이트 셔츠', '레귤러 · 화이트', '#FAFAFA'],
+  ['gray-sweatshirt', '그레이 맨투맨', '오버 · 그레이', '#9A9CA1'], ['black-slacks', '블랙 슬랙스', '슬림 · 블랙', '#222'],
+  ['navy-midi-dress', '네이비 미디 원피스', '원피스 · 네이비', '#26304A'], ['sky-blue-shirt', '스카이블루 셔츠', '레귤러 · 하늘', '#A9C6E4'],
+  ['white-sneakers', '화이트 스니커즈', '신발 · 화이트', '#F4F4F4'], ['beige-cotton-pants', '베이지 면바지', '스트레이트 · 베이지', '#D2BE9C'],
+];
+const dImg = (f) => `<img src="img/${f}.webp" alt="" loading="lazy">`;
+const dPh = (f, cls = '', style = '', extra = '') => `<div class="ph ${cls}" style="${style}">${dImg(f)}${extra}</div>`;
+const NAVL = ['대화', '옷장', '오늘의 코디', '저장한 코디', '내 프로필'];
+
+/* D1 갤러리 */
+const d1Nav = (on) => `<div class="nav"><span class="logo">FITME</span>${NAVL.map((l) => `<a class="${l === on ? 'on' : ''}">${l}</a>`).join('')}<span class="r">${ic('search')}${ic('heart')}${ic('user')}</span></div>`;
+const d1Closet = () => `<div class="dx d1">${d1Nav('옷장')}<div class="pg">
+  <div class="top"><h1>옷장<small>27벌</small></h1><div style="display:flex;gap:10px"><span class="b sec">${ic('link')}쇼핑몰에서 가져오기</span><span class="b pri">${ic('plus')}옷 등록</span></div></div>
+  <div class="cats">${[['전체', 27], ['아우터', 5], ['상의', 9], ['하의', 7], ['원피스', 1], ['신발', 5], ['가방', 0], ['액세서리', 0]].map(([n, c], i) => `<a class="${i === 0 ? 'on' : ''}">${n}<sup>${c}</sup></a>`).join('')}</div>
+  <div class="tools"><div style="display:flex;gap:8px"><span class="pill">색 · 계절 ▾</span><span class="pill">보관 포함</span></div><div style="display:flex;gap:12px;align-items:center"><span style="font-size:15px;font-weight:600;color:#6E6E73">최근 등록순 ▾</span><span class="seg"><span class="on">${ic('big')}</span><span>${ic('small')}</span><span>${ic('list')}</span></span></div></div>
+  ${[['아우터', 5, [0, 4, 6, 9]], ['상의', 9, [1, 5, 2, 8]]].map(([t, n, ix]) => `<section class="shelf"><div class="sh"><h2>${t}<small>${n}</small></h2><a>전체 보기 →</a></div><div class="g4">${ix.map((i) => { const [f, nm, m, hex] = DXI[i]; return `<div class="card">${dPh(f, '', '', `<span class="hrt">${ic('heart')}</span>`)}<b>${nm}</b><span><i style="background:${hex}"></i>${m}</span></div>`; }).join('')}</div></section>`).join('')}
+</div></div>`;
+const d1Today = () => `<div class="dx d1">${d1Nav('오늘의 코디')}<div class="pg">
+  <div class="top"><h1>오늘의 코디<small>12월 11일 금요일</small></h1><div style="display:flex;gap:10px"><span class="pill">서울 마포구 ▾</span><span class="pill">하루 전체 ▾</span><span class="b pri sm">${ic('refresh')}새로 만들기</span></div></div>
+  <div class="wx"><div class="t">9°<small>맑음</small></div><div class="m"><span>최저 · 최고<b>3° · 11°</b></span><span>강수<b>10%</b></span><span>바람<b>3.2m/s</b></span><span>일정<b>출근</b></span></div><span class="pill" style="background:#fff">조건 바꾸기</span></div>
+  <div class="hero"><div class="stage">
+      ${dPh('beige-trench-coat', '', 'left:6%;top:6%;width:44%;height:60%')}${dPh('ivory-knit', '', 'left:52%;top:8%;width:40%;height:38%')}
+      ${dPh('black-slacks', '', 'left:54%;top:50%;width:36%;height:44%')}${dPh('black-loafers', '', 'left:10%;top:70%;width:36%;height:24%')}</div>
+    <div><span class="lbl">추천 1 · 출근</span><h2 class="ttl">아이보리 니트에<br>블랙 슬랙스, 트렌치</h2><div class="score"><b>88</b><span>점 · 추구미 일치 높음</span></div>
+      <ul class="why"><li>${ic('sun')}9° 아침 바람, 트렌치로 막아요</li><li>${ic('check')}미니멀 추구미와 같은 톤</li><li>${ic('check')}로퍼로 출근 격식 맞춤</li></ul>
+      <div class="acts"><span class="b pri">${ic('heart')}저장</span><span class="b sec">${ic('refresh')}다시 짜기</span></div>
+      <div style="display:flex;gap:8px;margin-top:14px"><span class="pill">상의만 바꾸기</span><span class="pill">더 따뜻하게</span><span class="pill">너무 무난해</span></div></div></div>
+  <div class="sh" style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:24px;font-weight:800;margin:0">다른 코디</h2></div>
+  <div class="alts">${[[['navy-knit', 'light-wide-denim', 'white-sneakers', 'gray-sweatshirt'], '네이비 니트에 연청 데님', 81], [['white-shirt', 'beige-cotton-pants', 'black-loafers', 'beige-trench-coat'], '화이트 셔츠에 베이지 면바지', 78]].map(([fs, t, sc]) => `<div class="alt"><div class="mini">${fs.map((f) => dPh(f)).join('')}</div><div><span class="lbl">대안 · ${sc}점</span><h3 style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin:8px 0 16px">${t}</h3><span class="b sec sm">메인으로 보기</span></div></div>`).join('')}</div>
+</div></div>`;
+
+/* D2 앱 카드 */
+const d2Nav = (on) => `<div class="nav"><span class="logo">FITME</span>${NAVL.map((l) => `<a class="${l === on ? 'on' : ''}">${l}</a>`).join('')}<span class="r"><span>${ic('search')}</span><span>${ic('gear')}</span></span></div>`;
+const d2Closet = () => `<div class="dx d2">${d2Nav('옷장')}<div class="pg">
+  <div class="top"><h1>옷장<small>27벌 · 이번 주 2벌 추가</small></h1><div style="display:flex;gap:8px"><span class="b sec">${ic('link')}쇼핑몰에서 가져오기</span><span class="b pri">${ic('plus')}옷 등록</span></div></div>
+  <div class="box" style="gap:18px"><div style="display:flex;gap:10px;align-items:center"><span class="search">${ic('search')}옷 이름, 색, 브랜드</span><span class="seg"><span class="on">${ic('big')}</span><span>${ic('small')}</span><span>${ic('list')}</span></span></div>
+    <div class="chips">${[['전체', 27], ['아우터', 5], ['상의', 9], ['하의', 7], ['원피스', 1], ['신발', 5]].map(([n, c], i) => `<span class="chip ${i === 0 ? 'on' : ''}">${n} <em>${c}</em></span>`).join('')}<span class="chip">${ic('more')}필터</span></div></div>
+  ${[['아우터', 5, [0, 4, 6, 9, 11]], ['상의', 9, [1, 5, 2, 8, 10]]].map(([t, n, ix]) => `<div class="box"><div class="bh"><h2>${t}<small>${n}</small></h2><a>전체 보기 ›</a></div><div class="g5">${ix.map((i) => { const [f, nm, m] = DXI[i]; return `<div class="card">${dPh(f)}<b>${nm}</b><span>${m}</span></div>`; }).join('')}</div></div>`).join('')}
+</div></div>`;
+const d2Today = () => `<div class="dx d2">${d2Nav('오늘의 코디')}<div class="pg">
+  <div class="top"><h1>오늘의 코디<small>12월 11일 금요일 · 서울 마포구</small></h1><span class="b pri">${ic('refresh')}새로 만들기</span></div>
+  <div class="two">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="box"><div class="bh"><h2>날씨</h2><a>마포구 ›</a></div><div class="wt">9°<small>맑음</small></div><div class="stats"><div>최저·최고<b>3°·11°</b></div><div>강수<b>10%</b></div><div>바람<b>3.2</b></div></div></div>
+      <div class="box"><div class="bh"><h2>조건</h2></div><div class="field">시간<span class="sel">하루 전체 <span>⌄</span></span></div><div class="field">일정<span class="sel" style="color:#8B95A1;font-weight:500">예: 출근, 소개팅</span></div><div class="chips"><span class="chip on">단정하게</span><span class="chip">편하게</span><span class="chip">따뜻하게</span></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="box"><div class="look"><div class="pcs">${['ivory-knit', 'black-slacks', 'beige-trench-coat', 'black-loafers'].map((f) => dPh(f)).join('')}</div>
+        <div style="display:flex;flex-direction:column;gap:16px"><span class="badge">추천 1</span><h2 style="font-size:24px;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.3">아이보리 니트에 블랙 슬랙스</h2><div class="sc"><b>88</b><span>점</span></div><ul class="why"><li>아침 바람엔 트렌치</li><li>미니멀 추구미와 같은 톤</li></ul>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto"><span class="b sec">다시 짜기</span><span class="b pri">${ic('heart')}저장</span></div></div></div></div>
+      <div class="alts">${[[['navy-knit', 'light-wide-denim', 'white-sneakers', 'gray-sweatshirt'], '네이비 니트에 연청 데님', 81], [['white-shirt', 'beige-cotton-pants', 'black-loafers', 'beige-trench-coat'], '화이트 셔츠에 면바지', 78]].map(([fs, t, sc]) => `<div class="box" style="padding:20px"><div class="alt"><div class="mini">${fs.map((f) => dPh(f)).join('')}</div><div><span style="font-size:14px;color:#8B95A1;font-weight:600">대안 · ${sc}점</span><b style="display:block;font-size:17px;margin:6px 0 12px;line-height:1.35">${t}</b><span class="b lt sm">메인으로</span></div></div></div>`).join('')}</div>
+    </div></div>
+</div></div>`;
+
+/* D3 무드보드 */
+const d3Nav = (on) => `<div class="nav"><span class="logo">FITME</span><div class="mid">${NAVL.slice(0, 4).map((l) => `<a class="${l === on ? 'on' : ''}">${l}</a>`).join('')}<span class="q">${ic('search')}내 옷장에서 찾기</span></div><span class="r"><span>${ic('heart')}</span><span>${ic('user')}</span></span></div>`;
+const d3Closet = () => { const hs = ['4/5', '3/4', '1/1', '4/5', '2/3', '1/1', '3/4', '4/5', '1/1', '3/4', '2/3', '4/5']; return `<div class="dx d3">${d3Nav('옷장')}<div class="pg">
+  <div class="chips">${[['전체', 27], ['아우터', 5], ['상의', 9], ['하의', 7], ['원피스', 1], ['신발', 5], ['가방', 0]].map(([n, c], i) => `<span class="chip ${i === 0 ? 'on' : ''}">${n} <em>${c}</em></span>`).join('')}</div>
+  <div class="mas">${DXI.map(([f, nm, m], i) => `<div class="pin">${dPh(f, '', `aspect-ratio:${hs[i]}`, i === 1 ? '<span class="sv">코디에 쓰기</span>' : '')}<b>${nm}</b><span>${m}</span></div>`).join('')}</div>
+  <span class="fab">${ic('plus')}옷 등록</span>
+</div></div>`; };
+const d3Today = () => `<div class="dx d3">${d3Nav('오늘의 코디')}<div class="pg" style="gap:36px">
+  <div class="board"><div class="coll"><span class="tag">${ic('sun')}9° 맑음 · 출근</span>
+      ${dPh('beige-trench-coat', '', 'left:8%;top:12%;width:42%;height:56%;transform:rotate(-3deg)')}${dPh('ivory-knit', '', 'left:50%;top:9%;width:38%;height:36%;transform:rotate(2deg)')}
+      ${dPh('black-slacks', '', 'left:54%;top:48%;width:34%;height:44%;transform:rotate(-1deg)')}${dPh('black-loafers', '', 'left:14%;top:70%;width:34%;height:22%;transform:rotate(3deg)')}</div>
+    <div class="side"><span style="font-size:16px;font-weight:700;color:#767676">오늘의 코디 · 88점</span><h1>아이보리 니트에<br>블랙 슬랙스</h1><p class="why">아침 바람이 차서 트렌치를 걸쳤어요. 미니멀 추구미와 같은 톤이고, 로퍼로 출근 격식을 맞췄어요.</p>
+      <div class="cond"><span class="chip">${ic('sun')}서울 마포구</span><span class="chip">하루 전체</span><span class="chip">출근</span></div>
+      <div style="display:flex;gap:10px;margin-top:8px"><span class="b pri">${ic('heart')}저장</span><span class="b sec">${ic('refresh')}다시 짜기</span></div></div></div>
+  <div><h2 style="font-size:24px;font-weight:800;margin:0 0 16px;letter-spacing:-.03em">다른 코디</h2><div class="row3">${[[['navy-knit', 'light-wide-denim', 'white-sneakers'], '네이비 니트에 연청 데님 · 81'], [['white-shirt', 'beige-cotton-pants', 'black-loafers'], '화이트 셔츠에 면바지 · 78'], [['gray-sweatshirt', 'black-slacks', 'white-sneakers'], '그레이 맨투맨에 슬랙스 · 74']].map(([fs, t]) => `<div><div class="mb">${dPh(fs[0], '', 'left:8%;top:10%;width:40%;height:62%;transform:rotate(-3deg)')}${dPh(fs[1], '', 'left:52%;top:8%;width:38%;height:56%;transform:rotate(2deg)')}${dPh(fs[2], '', 'left:30%;top:62%;width:34%;height:30%')}</div><p class="mbt">${t}</p></div>`).join('')}</div></div>
+</div></div>`;
+
+const DIR = [
+  { n: '방향 1 · 갤러리 / 옷장', d: '사진이 주인공. 카드 테두리 없이 큰 사진(4:5)과 넉넉한 여백(섹션 사이 36–40px), 제목 40px 굵게. 버튼은 52px 알약, 보조 버튼은 회색 면. 카테고리는 큰 글자 탭.', f: d1Closet },
+  { n: '방향 1 · 갤러리 / 오늘의 코디', d: '날씨는 큰 숫자 한 줄 띠로, 추천 코디는 옷을 겹쳐 놓은 큰 무대 + 오른쪽에 큰 제목·점수·이유. 다른 코디는 회색 면 카드 2개.', f: d1Today },
+  { n: '방향 2 · 앱 카드 / 옷장', d: '옅은 회색 바탕 위에 흰 카드(모서리 24, 안쪽 여백 28). 버튼·입력 52px, 모서리 14, 보조는 회색 면. 칩 42px 알약. 사진 정사각 16 둥글게. 모바일 앱 같은 친근함.', f: d2Closet },
+  { n: '방향 2 · 앱 카드 / 오늘의 코디', d: '왼쪽에 날씨·조건 카드, 오른쪽에 추천 카드. 조건은 큰 입력 칸(52px)으로, 버튼은 카드 너비를 꽉 채워요.', f: d2Today },
+  { n: '방향 3 · 무드보드 / 옷장', d: '높이가 제각각인 사진을 벽돌처럼 쌓는 보드. 모서리 20, 상단 가운데 큰 검색, 칩 48px. 옷 등록은 아래 가운데 떠 있는 큰 버튼.', f: d3Closet },
+  { n: '방향 3 · 무드보드 / 오늘의 코디', d: '옷 사진을 살짝 기울여 겹친 콜라주가 화면 절반. 오른쪽 큰 제목(44px)과 한 문단 설명, 56px 버튼. 다른 코디도 작은 콜라주로.', f: d3Today },
+];
+
 const PAGES = [
-  { id: 'tone', name: '디자인 톤 · 결정 필요', opts: TONE, intro: '배치·흰 바탕·Pretendard는 그대로, 딱딱한 느낌만 바꾸는 4가지. 같은 부품(버튼·칩·입력·토글·배지)과 화면 조각(옷장·오늘의 코디·대화)에 적용해 비교해요. 어느 안이든 함께 넣을 것: 눌렀을 때 움직임, 마우스 올림 상태, 아이콘 있는 버튼, 빈 화면 그림.' },
+  { id: 'direction', name: '디자인 방향 · 결정 필요', opts: DIR, intro: '모서리만이 아니라 여백·크기·글자 크기·사진 비중을 처음부터 다르게 잡은 3가지. 방향마다 옷장과 오늘의 코디를 그렸어요. 고른 방향으로 나머지 화면과 디자인 시스템을 맞춰요.' },
+  { id: 'tone', name: '디자인 톤 (지난 안)', opts: TONE, intro: '배치·흰 바탕·Pretendard는 그대로, 딱딱한 느낌만 바꾸는 4가지. 같은 부품(버튼·칩·입력·토글·배지)과 화면 조각(옷장·오늘의 코디·대화)에 적용해 비교해요. 어느 안이든 함께 넣을 것: 눌렀을 때 움직임, 마우스 올림 상태, 아이콘 있는 버튼, 빈 화면 그림.' },
   { id: 'history', name: '대화 기록 · 안 1 확정', done: true, opts: HIST, intro: '대화가 많아져도 찾을 수 있게 4가지로 그렸어요. 공통: 왼쪽 위 제목은 지금 대화 이름(연필로 바꾸기), 위로 더 있으면 흐림 + ‘↑ 이전 메시지’ 버튼, 과정은 접어 두기, 버튼은 테두리로.' },
   { id: 'feedback', name: '피드백 창 2', done: true, opts: FB2, intro: '확정.' },
   { id: 'saved', name: '저장한 코디', done: true, opts: [SAVEDP[6]], intro: '안 G · 한 줄 스트립으로 확정.' },
