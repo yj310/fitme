@@ -41,6 +41,8 @@ class _Collector(HTMLParser):
         self._buf: list[str] = []
         self._select: dict | None = None
         self._option: list[str] | None = None
+        self.tables: list[list[list[str]]] = []
+        self._cell: list[str] | None = None
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
@@ -57,6 +59,12 @@ class _Collector(HTMLParser):
             self._select = {"hint": hint, "values": []}
         elif tag == "option" and self._select is not None:
             self._option = []
+        elif tag == "table" and len(self.tables) < 30:
+            self.tables.append([])
+        elif tag == "tr" and self.tables:
+            self.tables[-1].append([])
+        elif tag in ("td", "th") and self.tables and self.tables[-1]:
+            self._cell = []
 
     def handle_endtag(self, tag):
         if tag == "script" and self._in_ld:
@@ -71,12 +79,63 @@ class _Collector(HTMLParser):
         elif tag == "select" and self._select is not None:
             self.selects.append(self._select)
             self._select = None
+        elif tag in ("td", "th") and self._cell is not None:
+            self.tables[-1][-1].append(_clip("".join(self._cell), 40))
+            self._cell = None
 
     def handle_data(self, data):
         if self._in_ld or self._in_title:
             self._buf.append(data)
         elif self._option is not None:
             self._option.append(data)
+        if self._cell is not None:
+            self._cell.append(" " + data)
+
+
+_MEASURE = re.compile(r"총장|기장|어깨|가슴|소매|허리|엉덩이|힙|허벅지|밑위|밑단|단면|암홀|둘레|길이|너비|발볼|굽")
+_NUM = re.compile(r"-?\d+(?:\.\d+)?")
+MAX_SIZE_COLS = 12
+MAX_SIZE_ROWS = 15
+
+
+def _num(cell: str) -> float | None:
+    m = _NUM.search(cell.replace(",", "."))
+    if not m or cell.strip() in ("-", "—"):
+        return None
+    v = float(m.group())
+    return v if 0 < v <= 500 else None
+
+
+def parse_size_table(rows: list[list[str]], labels: list[str] | None = None) -> dict | None:
+    """A shop's 실측 사이즈 table → {"unit": "cm", "columns": [...], "rows": [{"size", "values"}]}.
+
+    The header row names at least two measurements (총장, 가슴단면 …; a leading "1 " index is dropped).
+    Each size row starts with its label, or the labels come from beside the table (무신사 keeps
+    "S / M / L" in a separate column next to the table)."""
+    for i, head in enumerate(rows):
+        names = [re.sub(r"^\d+\s*", "", c).strip() for c in head]
+        if sum(bool(_MEASURE.search(n)) for n in names) < 2:
+            continue
+        has_label_col = bool(names) and not _MEASURE.search(names[0])
+        cols = (names[1:] if has_label_col else names)[:MAX_SIZE_COLS]
+        out_rows: list[dict] = []
+        spare = list(labels or [])
+        data = [r for r in rows[i + 1:] if r]
+        value_rows = [r for r in data if sum(_num(c) is not None for c in r) >= 1 and len(r) >= len(cols)]
+        if not has_label_col and spare:
+            spare = spare[-len(value_rows):] if len(spare) >= len(value_rows) else []
+        for k, r in enumerate(value_rows[:MAX_SIZE_ROWS]):
+            if has_label_col:
+                size, cells = r[0], r[1:]
+            else:
+                size, cells = (spare[k] if k < len(spare) else ""), r
+            size = _clip(size, 20)
+            if not size or _num(size) is not None and len(cells) < len(cols):
+                continue
+            out_rows.append({"size": size, "values": [_num(c) for c in cells[:len(cols)]]})
+        if cols and out_rows:
+            return {"unit": "cm", "columns": [_clip(c, 20) for c in cols], "rows": out_rows}
+    return None
 
 
 def _types(node: dict) -> set[str]:
@@ -275,7 +334,9 @@ def parse_product_page(html: str, page_url: str) -> dict:
             groups.setdefault(name, [])
             groups[name] += [v for v in dict.fromkeys(vals) if v not in groups[name]]
 
+    size_table = next((t for t in (parse_size_table(tb) for tb in c.tables) if t), None)
     return {
+        "size_table": size_table,
         "url": page_url,
         "host": urlsplit(page_url).hostname or "",
         "title": _clip(title, 200),

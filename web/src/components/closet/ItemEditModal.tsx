@@ -261,6 +261,7 @@ export function ItemEditor({
           </Banner>
         )}
         <TagForm value={draft} onChange={setDraft} />
+        <ShopInfo item={item} />
         {error && <Banner tone="danger">{error}</Banner>}
 
         <div className="border-t border-line pt-4">
@@ -498,6 +499,43 @@ function Gallery({
       <p className="text-xs text-muted">
         &lsquo;내가 입은&rsquo; 사진은 AI가 가장 먼저 참고해요. 색이 다른 사진은 &lsquo;다른 색&rsquo;으로 표시해 주세요.
       </p>
+    </div>
+  );
+}
+
+/** What a shop import brought along: the garment's measurements for the owned size, and the page. */
+function ShopInfo({ item }: { item: Item }) {
+  const m = item.measurements;
+  const entries = m ? Object.entries(m.values) : [];
+  if (!entries.length && !item.source_url) return null;
+  let host = "";
+  try {
+    host = item.source_url ? new URL(item.source_url).hostname.replace(/^www\./, "") : "";
+  } catch {
+    host = "";
+  }
+  return (
+    <div className="flex flex-col gap-2 border-t border-line pt-4">
+      {entries.length > 0 && (
+        <>
+          <span className="text-[13px] font-semibold text-muted">
+            실측 · {m?.size} <span className="font-medium">· cm</span>
+          </span>
+          <dl className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2">
+            {entries.map(([k, v]) => (
+              <div key={k} className="flex flex-col bg-fill px-3 py-2">
+                <dt className="text-xs text-muted">{k}</dt>
+                <dd className="text-[15px] font-semibold tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {item.source_url && /^https?:\/\//.test(item.source_url) && (
+        <a href={item.source_url} target="_blank" rel="noopener noreferrer" className="self-start text-sm font-semibold underline underline-offset-4">
+          상품 페이지 · {host} ↗
+        </a>
+      )}
     </div>
   );
 }

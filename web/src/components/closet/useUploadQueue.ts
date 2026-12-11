@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, QUOTA_MESSAGE, createItem, errorMessage, tagItem, uploadImage } from "@/lib/api";
 import { resizeForUpload } from "@/lib/image";
 import { autoName } from "@/lib/taxonomy";
-import type { Item, PhotoRef, PhotoRole, TagSuggestion } from "@/lib/types";
+import type { Item, Measurements, PhotoRef, PhotoRole, TagSuggestion } from "@/lib/types";
 import { draftFromTags, emptyDraft, tagsChanged, type TagDraft } from "./TagForm";
 
 export const MAX_FILES = 10;
@@ -43,6 +43,9 @@ export interface QueueEntry {
   extras: ExtraPhoto[];
   /** Shop product name (import only): a hint for the AI. */
   hint?: string;
+  /** Shop import only: the size table's numbers for the size bought, and the product page. */
+  measurements?: Measurements;
+  sourceUrl?: string;
   /** Tagging failed (or quota) → manual form. */
   taggingError: string | null;
   error: string | null;
@@ -126,7 +129,13 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
     (
       files: FileList | File[],
       prefill: ImportPrefill = {},
-      photos: { mainRole?: PhotoRole; extras?: Omit<ExtraPhoto, "previewUrl" | "path">[]; hint?: string } = {},
+      photos: {
+        mainRole?: PhotoRole;
+        extras?: Omit<ExtraPhoto, "previewUrl" | "path">[];
+        hint?: string;
+        measurements?: Measurements;
+        sourceUrl?: string;
+      } = {},
     ) => {
       const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
       if (!list.length) return;
@@ -146,6 +155,8 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
         prefill,
         mainRole: photos.mainRole ?? "product",
         hint: list.length === 1 ? photos.hint?.slice(0, 200) : undefined,
+        measurements: list.length === 1 ? photos.measurements : undefined,
+        sourceUrl: list.length === 1 ? photos.sourceUrl : undefined,
         // extras belong to one item: only with a single photo
         extras:
           list.length === 1
@@ -202,6 +213,8 @@ export function useUploadQueue(onSaved: (item: Item) => void) {
           tag_source,
           ...(e.extras.some((x) => x.path) ? { photos: photoRefs(e.extras) } : {}),
           ...(e.mainRole !== "product" ? { main_role: e.mainRole } : {}),
+          ...(e.measurements ? { measurements: e.measurements } : {}),
+          ...(e.sourceUrl ? { source_url: e.sourceUrl } : {}),
         });
         update(id, { status: "saved" });
         onSaved(item);

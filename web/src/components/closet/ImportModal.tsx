@@ -5,7 +5,7 @@ import { ApiError, errorMessage, importImage, importPage } from "@/lib/api";
 import { bookmarkletHref } from "@/lib/bookmarklet";
 import { cx } from "@/lib/format";
 import { colorFromOption } from "@/lib/taxonomy";
-import type { ImportedProduct, PhotoRole } from "@/lib/types";
+import type { ImportedProduct, Measurements, PhotoRole, SizeTable } from "@/lib/types";
 import { Banner, Button, Chip, Modal, TextInput } from "../ui";
 import type { ImportPrefill } from "./useUploadQueue";
 
@@ -123,7 +123,13 @@ export function ImportModal({
           memo: memo.slice(0, 200),
           ...(color ? { color } : {}),
         },
-        { mainRole: main.role, extras, hint: product.title },
+        {
+          mainRole: main.role,
+          extras,
+          hint: product.title,
+          measurements: measurementsFor(product.size_table, size),
+          sourceUrl: product.url,
+        },
       );
       reset();
       setUrl("");
@@ -270,7 +276,7 @@ export function ImportModal({
               aria-label="옵션"
               className="flex flex-col gap-5 border-t border-line pt-5 md:sticky md:top-0 md:border-t-0 md:border-l md:pt-0 md:pl-7"
             >
-              {product.option_groups.map((g) => (
+              {sizeGroups(product.option_groups, product.size_table).map((g) => (
                 <div key={g.name} role="group" aria-label={g.name} className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-semibold text-muted">
                     {g.name} <span className="font-medium">· 선택</span>
@@ -295,6 +301,8 @@ export function ImportModal({
                   </div>
                 </div>
               ))}
+
+              {product.size_table && <SizeTableView table={product.size_table} size={options["사이즈"] ?? ""} />}
 
               {error && <Banner tone="danger">{error.message}</Banner>}
               <div className="flex flex-wrap items-center justify-end gap-2">
@@ -348,6 +356,76 @@ export interface PickedPhotos {
   extras: { file: File; role: PhotoRole; other_color: boolean }[];
   /** The shop's product name, passed to the AI as a hint. */
   hint?: string;
+  /** The size table's numbers for the size picked (or the only size). */
+  measurements?: Measurements;
+  /** The product page, kept with the item. */
+  sourceUrl?: string;
+}
+
+/** A shop with a size table but no size option still lets you pick the size you bought. */
+function sizeGroups(groups: ImportedProduct["option_groups"], table?: SizeTable | null) {
+  if (!table || table.rows.length < 2 || groups.some((g) => g.name === "사이즈")) return groups;
+  return [...groups, { name: "사이즈", values: table.rows.map((r) => r.size) }];
+}
+
+const norm = (v: string) => v.replace(/\s+/g, "").toUpperCase();
+
+/** The row for the picked size ("M", "m", "M(95)" …); a one-size table (OS, FREE) needs no pick. */
+function sizeRow(table: SizeTable | null | undefined, size: string) {
+  if (!table) return undefined;
+  if (table.rows.length === 1) return table.rows[0];
+  const want = norm(size);
+  if (!want) return undefined;
+  return table.rows.find((r) => norm(r.size) === want) ?? table.rows.find((r) => norm(r.size).startsWith(want));
+}
+
+function measurementsFor(table: SizeTable | null | undefined, size: string): Measurements | undefined {
+  const row = sizeRow(table, size);
+  if (!table || !row) return undefined;
+  const values: Record<string, number> = {};
+  table.columns.forEach((c, i) => {
+    const v = row.values[i];
+    if (v !== null && v !== undefined) values[c] = v;
+  });
+  return Object.keys(values).length ? { size: row.size, unit: "cm", values } : undefined;
+}
+
+function SizeTableView({ table, size }: { table: SizeTable; size: string }) {
+  const row = sizeRow(table, size);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[13px] font-semibold text-muted">
+        실측 <span className="font-medium">· cm</span>
+      </span>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[13px] tabular-nums">
+          <thead>
+            <tr>
+              <th className="border-b border-ink px-2 py-1.5 text-left font-semibold whitespace-nowrap text-muted">사이즈</th>
+              {table.columns.map((c) => (
+                <th key={c} className="border-b border-ink px-2 py-1.5 text-right font-semibold whitespace-nowrap text-muted">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((r) => (
+              <tr key={r.size} className={cx(r === row && "bg-fill font-semibold")}>
+                <td className="border-b border-line px-2 py-1.5 whitespace-nowrap">{r.size}</td>
+                {r.values.map((v, i) => (
+                  <td key={i} className="border-b border-line px-2 py-1.5 text-right">
+                    {v ?? "–"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <span className="text-xs text-muted">{row ? `${row.size} 실측 저장` : "사이즈 선택 시 실측 저장"}</span>
+    </div>
+  );
 }
 
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL"];

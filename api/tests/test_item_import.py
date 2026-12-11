@@ -283,3 +283,41 @@ def test_combined_colour_size_options_are_split_and_sizes_sorted():
     html2 = '<meta property="og:image" content="https://cdn.example.com/s.jpg"><script>' + sizes + "</script>"
     assert parse_product_page(html2, "https://www.29cm.co.kr/products/2")["option_groups"] == [
         {"name": "사이즈", "values": ["225", "230", "240"]}]
+
+
+def test_size_table_with_label_column():
+    from app.services.product_page import parse_product_page
+    html = ("<html><head><title>t</title><meta property='og:image' content='https://x/a.jpg'></head><body>"
+            "<table><tr><th>상품명</th><th>가격</th></tr><tr><td>a</td><td>1</td></tr></table>"
+            "<table><tr><th>cm</th><th>1 총장</th><th>2 허리단면</th></tr>"
+            "<tr><td>OS</td><td>73</td><td>34</td></tr></table></body></html>")
+    t = parse_product_page(html, "https://shop.example/p/1")["size_table"]
+    assert t == {"unit": "cm", "columns": ["총장", "허리단면"], "rows": [{"size": "OS", "values": [73.0, 34.0]}]}
+
+
+def test_size_table_with_labels_beside_it():
+    from app.services.product_page import parse_size_table
+    rows = [["1 총장", "2 가슴단면"], ["사이즈를 직접 입력해주세요"], ["74", "60"], ["76", "-"]]
+    t = parse_size_table(rows, ["cm", "내 사이즈", "S", "M"])
+    assert [r["size"] for r in t["rows"]] == ["S", "M"] and t["rows"][1]["values"] == [76.0, None]
+    assert parse_size_table([["색상", "재고"], ["블랙", "3"]]) is None
+
+
+def test_item_keeps_its_measurements(h):
+    asyncio.run(h.seed())
+    path = None
+    body = {"name": "실측 니트", "category": "top", "subcategory": "knit", "color": "navy",
+            "measurements": {"size": "M", "values": {"총장": 76, "가슴단면": 62.5, "이상한 값": 9999}},
+            "source_url": "https://www.musinsa.com/products/3065104"}
+    if path:
+        body["image_path"] = path
+    r = h.client.post("/api/v1/items", json=body)
+    assert r.status_code == 200, r.text
+    m = r.json()["measurements"]
+    assert m == {"size": "M", "unit": "cm", "values": {"총장": 76.0, "가슴단면": 62.5}}
+    assert r.json()["source_url"] == "https://www.musinsa.com/products/3065104"
+    bad = {**body, "source_url": "javascript:alert(1)"}
+    assert h.client.post("/api/v1/items", json=bad).status_code == 422
+    iid = r.json()["id"]
+    r = h.client.patch(f"/api/v1/items/{iid}", json={"measurements": None})
+    assert r.json()["measurements"] is None

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.agent.llm_tasks import tag_clothing_image
 from app.deps import Ctx, check_tagging_quota, get_ctx
@@ -16,7 +16,7 @@ router = APIRouter(tags=["items"])
 
 ITEM_KEYS = ("id", "image_path", "name", "category", "subcategory", "color", "pattern", "fit", "material",
              "seasons", "style_tags", "formality", "warmth", "brand", "size_label", "memo", "tag_confidence",
-             "tag_source", "is_active", "created_at")
+             "tag_source", "is_active", "created_at", "measurements", "source_url")
 
 
 def item_view(row: dict, urls: dict[str, str]) -> dict:
@@ -65,6 +65,26 @@ class PhotoRef(BaseModel):
     other_color: bool = False
 
 
+class Measurements(BaseModel):
+    """The garment's own measurements for the size the user owns, read from the shop's size table
+    ("실측 사이즈"), e.g. {"size": "M", "unit": "cm", "values": {"총장": 74, "가슴단면": 60}}."""
+    size: str = Field("", max_length=20)
+    unit: Literal["cm"] = "cm"
+    values: dict[str, float] = Field(default_factory=dict)
+
+    @field_validator("values")
+    @classmethod
+    def _values(cls, v: dict[str, float]) -> dict[str, float]:
+        if len(v) > 15:
+            raise ValueError("too many measurements")
+        out = {}
+        for k, x in v.items():
+            name = " ".join(str(k).split())[:20]
+            if name and 0 < x <= 500:
+                out[name] = round(float(x), 1)
+        return out
+
+
 class UploadReq(BaseModel):
     content_type: Literal["image/webp", "image/jpeg"]
 
@@ -98,6 +118,9 @@ class ItemBody(BaseModel):
     is_active: bool | None = None
     photos: list[PhotoRef] | None = Field(None, max_length=MAX_PHOTOS - 1)
     main_role: PhotoRole | None = None
+    measurements: Measurements | None = None
+    # The shop product page the item was imported from (http/https only).
+    source_url: str | None = Field(None, max_length=2048, pattern=r"^https?://\S+$")
 
 
 TAG_FIELDS = ("category", "subcategory", "color", "pattern", "fit", "material", "seasons", "style_tags",
@@ -163,6 +186,10 @@ async def create_item(body: ItemBody, ctx: Ctx = Depends(get_ctx)):
     photos = _clean_photos(ctx, body.photos or [], data.get("image_path"), body.main_role)
     if photos:  # only sent when used, so the API keeps working before the photos column exists
         row["photos"] = photos
+    if body.measurements and body.measurements.values:  # same: only sent when the shop had a size table
+        row["measurements"] = body.measurements.model_dump()
+    if body.source_url:  # only for shop imports
+        row["source_url"] = body.source_url
     saved = await ctx.store.insert_item(row)
     return item_view(saved, await ctx.storage.signed_urls(all_paths(saved)))
 
@@ -222,6 +249,9 @@ async def update_item(item_id: str, body: ItemBody, ctx: Ctx = Depends(get_ctx))
     for k in ("name", "brand", "size_label", "memo", "is_active"):
         if k in data:
             values[k] = data[k]
+    if "measurements" in data:
+        values["measurements"] = body.measurements.model_dump() if body.measurements and body.measurements.values \
+            else None
     if "name" in values and not (values["name"] or "").strip():
         values["name"] = tx.item_name(values.get("color", current["color"]),
                                       values.get("subcategory", current["subcategory"]))

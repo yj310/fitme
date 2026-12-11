@@ -119,6 +119,20 @@ export interface ItemPhoto extends PhotoRef {
   url: string | null;
 }
 
+/** A shop's 실측 사이즈 table: one row of numbers (cm) per size; null where the shop left it blank. */
+export interface SizeTable {
+  unit: "cm";
+  columns: string[];
+  rows: { size: string; values: (number | null)[] }[];
+}
+
+/** The garment's measurements for the size the user owns (from the size table). */
+export interface Measurements {
+  size: string;
+  unit: "cm";
+  values: Record<string, number>;
+}
+
 export interface Item extends TagSuggestion {
   id: string;
   image_path: string | null;
@@ -134,6 +148,9 @@ export interface Item extends TagSuggestion {
   tag_source: "ai" | "user_edited" | "manual";
   is_active: boolean;
   created_at: string;
+  measurements?: Measurements | null;
+  /** The shop product page it was imported from. */
+  source_url?: string | null;
 }
 
 export interface ItemCreate extends TagSuggestion {
@@ -146,6 +163,8 @@ export interface ItemCreate extends TagSuggestion {
   tag_source: "ai" | "user_edited" | "manual";
   photos?: PhotoRef[];
   main_role?: PhotoRole;
+  measurements?: Measurements | null;
+  source_url?: string | null;
 }
 
 export type ItemPatch = Partial<Omit<ItemCreate, "image_path">> & { is_active?: boolean; image_path?: string };
@@ -176,6 +195,7 @@ export interface ImportedProduct {
   images: string[];
   variants: { label: string; image: string }[];
   option_groups: { name: string; values: string[] }[];
+  size_table?: SizeTable | null;
 }
 
 export interface TagResult {
