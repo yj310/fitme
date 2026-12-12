@@ -397,13 +397,27 @@ class AgentRun:
             text += f" 바꿔 입을 수 있는 {tx.CATEGORY_LABEL.get(self.swap['category'], '옷')}이 {n}개뿐이에요."
         elif n < 3 and self.search and self.search.must_include:
             text += f" 넣기로 한 옷으로 만들 수 있는 조합이 {n}개예요."
-        elif n < 3:
-            text += f" 빼기로 한 조건에 맞는 조합이 {n}개뿐이에요."
+        elif n < 3 and any(self.excl):
+            # The 추구미's avoid list counts too, though the user never said "빼줘": name it.
+            avoid = (self.uc.attrs.get("avoid") or {}) if self.uc else {}
+            if any(avoid.values()) and not self._said_exclusions():
+                text += f" 추구미에서 피하는 옷을 빼면 만들 수 있는 조합이 {n}개뿐이에요."
+            else:
+                text += f" 빼기로 한 조건에 맞는 조합이 {n}개뿐이에요."
             subs = self.vctx().exclude_subcategories
             if set(tx.GROUPS["pants"]) <= subs and not any(
                     i["subcategory"] in tx.GROUPS["skirts"] for i in self.owned_all):
                 text += " 치마를 등록하면 더 다양하게 추천할 수 있어요."
+        elif n < 3 and self.temp is not None:
+            text += f" {round(self.temp)}° 기온에 맞는 조합이 {n}개뿐이에요."
+        elif n < 3:
+            text += f" 조건에 맞는 조합이 {n}개뿐이에요."
         return text.strip()
+
+    def _said_exclusions(self) -> bool:
+        c = self.constraints
+        return bool(c.exclude_item_ids or c.exclude_subcategories or c.exclude_colors
+                    or any(f.get("feedback_type", "").startswith("exclude") for f in self.uc.persistent))
 
     def _set_summary(self) -> str:
         """One short clause per card, in the final order: '1번은 셔츠로 단정하게, 2번은 …로 골랐어요.'"""

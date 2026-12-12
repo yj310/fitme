@@ -286,7 +286,9 @@ export function OutfitGridCard({
 }
 
 export function MissingNotice({ missing, count }: { missing?: MissingCategory[]; count: number }) {
-  if (!missing?.length && count >= 3) return null;
+  // Fewer than three cards with nothing short in the closet means a filter (weather, exclusions, 추구미)
+  // narrowed it: the message says which. Blaming the closet there sent users to add clothes for nothing.
+  if (!missing?.length && count > 0) return null;
   const text = (missing ?? [])
     .filter((m) => m.have < m.need)
     .map((m) => `${label("category", m.category)} ${m.need - m.have}벌 더`)

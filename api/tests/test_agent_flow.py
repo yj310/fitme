@@ -605,3 +605,17 @@ def test_refinement_does_not_repeat_a_shown_card(h):
     after = events_of(h.chat("좀 더 캐주얼하게", conv), "outfits")[-1]
     assert after["outfits"]
     assert not shown & {frozenset(i["id"] for i in o["items"]) for o in after["outfits"]}
+
+
+def test_short_result_names_the_real_reason(h):
+    """Feedback: one card plus "옷장이 부족해요" with 19 clothes. Nothing was short in the closet; the 추구미's
+    avoid list left one top. The message must say so and `missing` must stay empty (no closet banner)."""
+    run(h.seed())
+    tops = {i["subcategory"] for i in h.mdb.t["clothing_items"] if i["user_id"] == USER_A and i["category"] == "top"}
+    keep = "shirt"
+    attrs = {"style_tags": ["minimal"], "avoid": {"subcategories": sorted(tops - {keep}), "colors": []}}
+    h.client.post("/api/v1/style-profiles", json={"attributes": attrs})
+    r = h.client.post("/api/v1/outfits/generate", json={"temp_band": "t12"}).json()
+    assert 0 < len(r["outfits"]) < 3
+    assert r["missing"] == []
+    assert "추구미에서 피하는 옷" in r["message"] and "빼기로 한" not in r["message"]
