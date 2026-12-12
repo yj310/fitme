@@ -1,15 +1,17 @@
 # Free Supabase projects pause after ~7 days without activity.
-# Every 3 days this sends two tiny requests to the DEV project so it stays up.
+# Every 3 days this sends two tiny requests to the DEV and PROD projects so they stay up.
 #
-# Needs two repository secrets (Settings → Secrets and variables → Actions):
-#   DEV_SUPABASE_URL       e.g. https://<dev-ref>.supabase.co
-#   DEV_SUPABASE_ANON_KEY  the dev project's anon (public) key — never the service-role key
+# Needs four repository secrets (Settings → Secrets and variables → Actions):
+#   DEV_SUPABASE_URL,  DEV_SUPABASE_ANON_KEY
+#   PROD_SUPABASE_URL, PROD_SUPABASE_ANON_KEY
+# URL e.g. https://<project-ref>.supabase.co; key = that project's anon (public) key,
+# never the service-role key.
 #
 # The anon role can read no table (all revoked), so the REST call is answered by
 # Postgres with a permission error (42501). That still reaches the database,
-# which is what counts as activity. If the project is already paused or down,
-# the job fails and GitHub emails you.
-name: keep dev supabase awake
+# which is what counts as activity. If a project is already paused or down,
+# its job fails and GitHub emails you.
+name: keep supabase awake
 
 on:
   schedule:
@@ -22,18 +24,29 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [DEV, PROD]
+    name: ping ${{ matrix.target }}
     steps:
       - name: ping auth and database
         env:
-          URL: ${{ secrets.DEV_SUPABASE_URL }}
-          KEY: ${{ secrets.DEV_SUPABASE_ANON_KEY }}
+          TARGET: ${{ matrix.target }}
+          URL: ${{ secrets[format('{0}_SUPABASE_URL', matrix.target)] }}
+          KEY: ${{ secrets[format('{0}_SUPABASE_ANON_KEY', matrix.target)] }}
         run: |
           set -euo pipefail
           if [ -z "$URL" ] || [ -z "$KEY" ]; then
-            echo "::error::Set the DEV_SUPABASE_URL and DEV_SUPABASE_ANON_KEY secrets."
+            echo "::error::Set the ${TARGET}_SUPABASE_URL and ${TARGET}_SUPABASE_ANON_KEY secrets."
             exit 1
           fi
           base="${URL%/}"
+          host="${base#*://}"
+          # GitHub hides the whole secret, not parts of it. A paused project makes
+          # curl print "Could not resolve host: <host>", so hide the host too.
+          echo "::add-mask::$base"
+          echo "::add-mask::$host"
 
           auth=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $KEY" "$base/auth/v1/health")
           echo "auth health: $auth"
@@ -45,7 +58,7 @@ jobs:
           [ "$auth" = "200" ] || { echo "::error::Auth did not answer 200 — the project may be paused."; exit 1; }
           # 200 = readable, 401 + 42501 = Postgres ran the request and refused it (expected).
           if [ "$rest" = "200" ] || { [ "$rest" = "401" ] && grep -q '"42501"' body.json; }; then
-            echo "dev Supabase is awake"
+            echo "$TARGET Supabase is awake"
           else
             echo "::error::The database did not answer as expected — the project may be paused."
             exit 1
