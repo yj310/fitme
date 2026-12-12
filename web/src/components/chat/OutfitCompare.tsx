@@ -132,10 +132,10 @@ function CompareCard({
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`${outfit.rank}번 코디 입어 본 모습 크게 보기`}
-          className="aspect-[2/3] overflow-hidden bg-tile"
+          className="relative aspect-[2/3] overflow-hidden bg-tile"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- signed storage URL */}
-          <img src={tryon.image_url} alt={`${outfit.title} 입은 모습`} className="h-full w-full object-contain" />
+          <img src={tryon.image_url} alt={`${outfit.title} 입은 모습`} className="absolute inset-0 h-full w-full object-contain" />
         </button>
       ) : (
         /* Tiny thumbnails: photos only, names stay in the alt text. */

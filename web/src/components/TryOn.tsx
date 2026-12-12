@@ -67,7 +67,7 @@ export function TryOnModal({
   return (
     <Modal open title={`입어 보기 · ${outfit.title}`} onClose={onClose} width={760}>
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
-        <div className="grid aspect-[2/3] max-h-[72vh] w-full place-items-center overflow-hidden bg-tile">
+        <div className="relative mx-auto grid aspect-[2/3] w-full max-w-[48vh] place-items-center overflow-hidden bg-tile">
           {busy ? (
             <span className="flex flex-col items-center gap-3 text-sm text-muted">
               <Spinner />
@@ -75,7 +75,7 @@ export function TryOnModal({
             </span>
           ) : shown?.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
-            <img src={shown.image_url} alt={`${outfit.title} 입은 모습`} className="h-full w-full object-contain" />
+            <img src={shown.image_url} alt={`${outfit.title} 입은 모습`} className="absolute inset-0 h-full w-full object-contain" />
           ) : (
             <span className="px-6 text-center text-sm text-muted">{list === null ? "불러오는 중" : "아직 입혀 본 이미지 없음"}</span>
           )}
